@@ -6,7 +6,8 @@
         "httpMethod": "POST",
         "path": "agrotech-unificado",
         "responseMode": "responseNode",
-        "options": {}
+        "options": {},
+        "authentication": "headerAuth"
       },
       "id": "webhook-final",
       "name": "Webhook AgroTech",
@@ -16,7 +17,13 @@
         250,
         350
       ],
-      "webhookId": "agrotech-unificado"
+      "webhookId": "agrotech-unificado",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "AgroClaveWebhook01",
+          "name": "AgroTech - Clave de webhooks"
+        }
+      }
     },
     {
       "parameters": {
