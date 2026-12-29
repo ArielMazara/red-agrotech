@@ -16,6 +16,8 @@ y remito R, simulador "¿vendo la fruta o la elaboro?" y vitrina pública con QR
 
 ### Agregado
 
+- Carpeta `nube/`: N8N con Cloudflare Tunnel para un servidor, respaldo diario de base, documentos y N8N con
+  restauración de prueba semanal, y manual de recuperación. Todavía no está contratado.
 - Clave compartida entre la API y N8N (`N8N_CLAVE_WEBHOOK`): los webhooks aceptan solo los pedidos de la API.
 - Módulo Documentos (`documentos.html`, `/api/documentos`): fotos y PDF de facturas, remitos, DTV-e,
   certificados, contratos y extractos, unidos a su compra, gasto, ingreso, envío o certificación. Búsqueda,

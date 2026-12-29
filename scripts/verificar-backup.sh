@@ -32,11 +32,11 @@ trap limpiar EXIT
 asegurar_imagen
 docker run -d --name "$NOMBRE" -e POSTGRES_PASSWORD=verificar "$IMAGEN" >/dev/null
 echo "Esperando que arranque la base descartable..."
-for _ in $(seq 1 30); do
-  if docker exec "$NOMBRE" pg_isready -U postgres >/dev/null 2>&1; then break; fi
+for _ in $(seq 1 60); do
+  # Con -h: durante la instalación Postgres atiende solo por el socket y después se reinicia.
+  if docker exec "$NOMBRE" pg_isready -h 127.0.0.1 -U postgres >/dev/null 2>&1; then break; fi
   sleep 1
 done
-sleep 2
 
 echo "Restaurando $ARCHIVO ..."
 # El volcado trae su propio CREATE SCHEMA public: se parte de una base sin ese esquema.
@@ -53,9 +53,10 @@ for TABLA in $(docker exec "$NOMBRE" psql -U postgres -At -c "SELECT tablename F
 done
 
 echo
-if [ "$NUM" -ge 11 ]; then
+ESPERADAS=$(grep -c '^CREATE TABLE' "$ARCHIVO" || true)
+if [ "$NUM" -ge 11 ] && [ "$NUM" -eq "$ESPERADAS" ]; then
   echo "OK: el backup se restauró y tiene $NUM tablas."
 else
-  echo "ATENCIÓN: se restauraron solo $NUM tablas y se esperaban 11." >&2
+  echo "ATENCIÓN: se restauraron $NUM tablas y el archivo tiene $ESPERADAS." >&2
   exit 1
 fi

@@ -1,6 +1,7 @@
 // Cálculo del IVA. Las reglas están en docs/diseno/modulo-iva.md y en el ADR 0010.
 // Es una estimación para el productor y su contador: no reemplaza la declaración jurada.
 const db = require('../db');
+const { fallar } = require('./errores');
 
 const ALICUOTAS = [0, 2.5, 5, 10.5, 21, 27];
 const PERIODO = /^\d{4}-(0[1-9]|1[0-2])$/;
@@ -137,10 +138,6 @@ async function conBloqueo(productorId, tarea) {
     cliente.release();
   }
 }
-
-const fallar = (mensaje, status = 400) => {
-  throw Object.assign(new Error(mensaje), { status });
-};
 
 // Un mes cerrado, o anterior a uno cerrado, ya no cambia: movería saldos que el contador revisó.
 async function exigirAbierto(productorId, periodo, cliente) {
