@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgroTech — Maqueta de Contabilidad</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root {
+  --fondo: #f5f7f6; --papel: #ffffff; --linea: #dde3e0; --linea-fuerte: #b9c4bf;
+  --tinta: #15201b; --tinta-2: #52605a; --marca: #0b6349; --marca-suave: #e5f0eb; --sobre-marca: #ffffff;
+  --lateral: #12251e; --lateral-texto: #b7c7bf; --lateral-activo: #1f3b30;
+  --alerta: #8a5200; --alerta-suave: #fbf1df; --error: #a3301f; --barra-2: #a9b8b1;
+  --radio: 6px;
+}
+[data-theme='dark'] {
+  --fondo: #0f1614; --papel: #17211d; --linea: #2a3732; --linea-fuerte: #465650;
+  --tinta: #ecf2ef; --tinta-2: #a3b2ab; --marca: #63c39f; --marca-suave: #1c3a2f; --sobre-marca: #0c1a14;
+  --lateral: #0b110f; --lateral-activo: #1b2b25; --alerta: #e8b765; --alerta-suave: #33291a; --error: #f0917f; --barra-2: #53655d;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+body { font: 400 15px/1.45 'IBM Plex Sans', system-ui, sans-serif; color: var(--tinta); background: var(--fondo); display: grid; grid-template-columns: 224px minmax(0, 1fr); min-height: 100vh; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--marca); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+
+/* Menú */
+.lateral { background: var(--lateral); color: var(--lateral-texto); padding: 22px 12px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+.logo { color: #fff; font-size: 19px; font-weight: 600; padding: 0 12px 20px; }
+.lateral h2 { font-size: 13px; font-weight: 400; padding: 18px 12px 6px; color: #84988e; }
+.lateral button { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 8px 12px; border-radius: var(--radio); color: inherit; }
+.lateral button:hover { background: var(--lateral-activo); }
+.lateral button[aria-current] { background: var(--lateral-activo); color: #fff; font-weight: 500; }
+.inferior { display: none; }
+
+/* Página */
+main { padding: 28px 36px 60px; max-width: 1240px; width: 100%; }
+.cabecera { display: flex; flex-wrap: wrap; gap: 14px 20px; align-items: center; margin-bottom: 22px; }
+h1 { font-size: 26px; font-weight: 600; letter-spacing: -0.01em; }
+h2.t { font-size: 17px; font-weight: 600; margin-bottom: 12px; }
+.periodo { display: flex; align-items: center; border: 1px solid var(--linea); border-radius: var(--radio); background: var(--papel); }
+.periodo button { background: none; border: 0; padding: 8px 12px; }
+.periodo span { min-width: 124px; text-align: center; font-weight: 500; }
+.estado { color: var(--tinta-2); }
+.acciones { margin-left: auto; display: flex; gap: 10px; flex-wrap: wrap; }
+.btn { border: 1px solid var(--linea-fuerte); background: var(--papel); border-radius: var(--radio); padding: 9px 15px; font-weight: 500; }
+.btn:hover { border-color: var(--tinta-2); }
+.btn.p { background: var(--marca); border-color: var(--marca); color: var(--sobre-marca); }
+.btn.p:hover { filter: brightness(1.1); }
+.solapas { display: flex; gap: 26px; border-bottom: 1px solid var(--linea); margin-bottom: 24px; }
+.solapas button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 9px 0; color: var(--tinta-2); margin-bottom: -1px; }
+.solapas button[aria-selected='true'] { color: var(--tinta); border-color: var(--marca); font-weight: 500; }
+.dos { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr); gap: 36px; align-items: start; }
+.papel { background: var(--papel); border: 1px solid var(--linea); border-radius: var(--radio); }
+.papel + section { margin-top: 32px; }
+
+/* Liquidación */
+.resultado { padding: 22px 24px; border-bottom: 1px solid var(--linea); }
+.resultado p { color: var(--tinta-2); }
+.resultado strong { display: block; font-size: 38px; line-height: 1.2; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.liq { padding: 8px 24px 14px; }
+.liq div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--linea); }
+.liq div:last-child { border: 0; }
+.liq dt small { display: block; color: var(--tinta-2); font-size: 13px; }
+.liq dd { margin: 0; }
+.liq .sub { font-weight: 600; border-bottom-color: var(--linea-fuerte); }
+
+/* Tablas */
+.rueda { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-weight: 500; color: var(--tinta-2); font-size: 13px; padding: 11px 14px; border-bottom: 1px solid var(--linea-fuerte); white-space: nowrap; }
+th.num { text-align: right; }
+td { padding: 11px 14px; border-bottom: 1px solid var(--linea); vertical-align: top; }
+td small { color: var(--tinta-2); font-size: 13px; display: block; }
+tbody tr:hover { background: color-mix(in srgb, var(--marca-suave) 45%, transparent); }
+tfoot td { font-weight: 600; border: 0; border-top: 1px solid var(--linea-fuerte); }
+
+/* Pendientes y barras */
+.pend { list-style: none; padding: 0; }
+.pend li { padding: 14px 18px; border-bottom: 1px solid var(--linea); }
+.pend li:last-child { border: 0; }
+.pend b { font-weight: 600; display: block; }
+.pend p { color: var(--tinta-2); font-size: 14px; }
+.enlace { background: none; border: 0; padding: 4px 0 0; color: var(--marca); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+.barras { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; height: 150px; align-items: end; padding: 18px 18px 0; }
+.barras div { display: flex; gap: 3px; align-items: end; height: 100%; }
+.barras i { flex: 1; background: var(--marca); border-radius: 2px 2px 0 0; min-height: 2px; }
+.barras i + i { background: var(--barra-2); }
+.meses { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; padding: 6px 18px 12px; text-align: center; color: var(--tinta-2); font-size: 13px; }
+.ley { padding: 0 18px 14px; color: var(--tinta-2); font-size: 13px; display: flex; gap: 18px; }
+.ley span::before { content: ''; display: inline-block; width: 9px; height: 9px; border-radius: 2px; background: var(--marca); margin-right: 6px; }
+.ley span + span::before { background: var(--barra-2); }
+
+/* Inicio */
+.cifras { display: grid; grid-template-columns: repeat(4, 1fr); }
+.cifras div { padding: 18px 22px; border-right: 1px solid var(--linea); }
+.cifras div:last-child { border: 0; }
+.cifras p { color: var(--tinta-2); font-size: 14px; }
+.cifras b { font-size: 23px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+
+/* Formulario */
+dialog { border: 0; padding: 0; margin: 0 0 0 auto; height: 100vh; max-height: none; width: min(560px, 100vw); max-width: none; background: var(--papel); color: var(--tinta); }
+dialog::backdrop { background: rgb(10 20 16 / 0.45); }
+dialog form { display: flex; flex-direction: column; min-height: 100%; padding: 24px; gap: 18px; }
+.fila { display: grid; gap: 14px; grid-template-columns: 1fr 1fr; }
+label { display: block; font-size: 14px; font-weight: 500; }
+input, select { width: 100%; margin-top: 5px; padding: 9px 11px; border: 1px solid var(--linea-fuerte); border-radius: var(--radio); background: var(--papel); font-weight: 400; font-size: 15px; }
+.ia { background: var(--marca-suave); border-radius: var(--radio); padding: 14px 16px; display: flex; gap: 14px; align-items: center; justify-content: space-between; }
+.ia p { font-size: 14px; }
+.alic { display: grid; grid-template-columns: 1fr 96px 1fr; gap: 10px; align-items: end; }
+.alic output { padding: 10px 0; }
+.tot { border-top: 1px solid var(--linea-fuerte); padding-top: 14px; display: flex; justify-content: space-between; font-size: 18px; font-weight: 600; }
+.nota { color: var(--tinta-2); font-size: 14px; }
+.error { color: var(--error); font-size: 14px; font-weight: 500; }
+.aviso { background: var(--alerta-suave); color: var(--alerta); border-radius: var(--radio); padding: 11px 16px; margin-bottom: 20px; font-size: 14px; }
+#toast { position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%); background: var(--tinta); color: var(--papel); padding: 11px 18px; border-radius: var(--radio); }
+
+@media (max-width: 1000px) {
+  .dos { grid-template-columns: minmax(0, 1fr); }
+  .cifras { grid-template-columns: 1fr 1fr; }
+  .cifras div:nth-child(2) { border-right: 0; }
+  .cifras div:nth-child(-n + 2) { border-bottom: 1px solid var(--linea); }
+}
+@media (max-width: 760px) {
+  body { display: block; padding-bottom: 66px; }
+  .lateral { display: none; }
+  .inferior { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; inset: auto 0 0; background: var(--papel); border-top: 1px solid var(--linea); z-index: 2; }
+  .inferior button { background: none; border: 0; padding: 16px 2px; font-size: 14px; color: var(--tinta-2); }
+  .inferior button[aria-current] { color: var(--marca); font-weight: 600; box-shadow: inset 0 2px var(--marca); }
+  main { padding: 18px 16px 30px; }
+  .acciones { margin: 0; width: 100%; }
+  .acciones .btn { flex: 1; }
+  .resultado { padding: 18px; } .liq { padding: 4px 18px 10px; }
+  .resultado strong { font-size: 32px; }
+  #compras table, #ventas table { display: block; }
+  #compras thead, #ventas thead { display: none; }
+  #compras tbody, #ventas tbody, #compras tfoot, #ventas tfoot { display: block; }
+  #compras tr, #ventas tr { display: grid; grid-template-columns: 1fr auto; padding: 12px 16px; border-bottom: 1px solid var(--linea); gap: 2px 12px; }
+  #compras td, #ventas td { border: 0; padding: 0; }
+  #compras td.sec, #ventas td.sec { display: none; }
+  #toast { bottom: 80px; width: max-content; max-width: 90vw; }
+}
+@media (prefers-reduced-motion: no-preference) { dialog[open] { animation: entra 0.18s ease-out; } @keyframes entra { from { transform: translateX(24px); opacity: 0; } } }
+
+/* Libro diario */
+.asiento td { border-bottom: 0; padding: 5px 14px; }
+.asiento tr:first-child td { padding-top: 14px; }
+.asiento tr:last-child td { padding-bottom: 14px; border-bottom: 1px solid var(--linea); }
+.asiento .det { font-weight: 600; }
+.asiento .det small { display: inline; font-weight: 400; margin-left: 8px; }
+.asiento .haber { padding-left: 38px; }
+tbody.asiento tr:hover { background: none; }
+.duda { color: var(--alerta); font-weight: 500; }
+.grupo-c td { font-weight: 600; background: var(--fondo); }
+.elegir { max-width: 380px; margin-bottom: 18px; }
+.ren { display: grid; grid-template-columns: minmax(0, 1fr) 118px 118px; gap: 10px; }
+.cuadra { color: var(--marca); font-weight: 500; }
+@media (max-width: 760px) {
+  th, td { padding-left: 10px; padding-right: 10px; }
+  .asiento td { padding: 4px 10px; } .asiento .haber { padding-left: 22px; }
+  .solapas { gap: 14px; } .solapas button { font-size: 14px; white-space: nowrap; }
+  #diario table { font-size: 13.5px; } #diario th, #diario td { padding-left: 5px; padding-right: 5px; }
+  #diario th:first-child, #diario td:first-child { padding-left: 12px; } #diario th:last-child, #diario td:last-child { padding-right: 12px; }
+  #diario .asiento .haber { padding-left: 16px; }
+  .ren { grid-template-columns: 1fr 1fr; } .ren label:first-child { grid-column: 1 / -1; }
+}
+</style>
+</head>
+<body>
+<nav class="lateral" aria-label="Menú principal">
+  <div class="logo">AgroTech</div>
+  <button data-no>Inicio</button>
+  <h2>Finanzas</h2>
+  <button data-no>Gastos</button><button data-no>Ingresos</button><button data-no>Balance</button>
+  <button data-no>IVA</button><button aria-current="page">Contabilidad</button><button data-no>Inversiones</button>
+  <h2>Finca</h2>
+  <button data-no>Campo</button><button data-no>Envíos</button><button data-no>Ventas</button>
+  <h2>Comunidad</h2>
+  <button data-no>Red de productores</button>
+  <h2>Cuenta</h2>
+  <button data-no>Configuración</button><button data-tema>Cambiar a oscuro</button>
+</nav>
+
+<main>
+  <p class="aviso">Maqueta con datos inventados. Nada se guarda ni se envía.</p>
+  <header class="cabecera"><h1>Contabilidad</h1>
+    <div class="periodo"><button aria-label="Mes anterior" data-no>‹</button><span>Diciembre 2026</span><button aria-label="Mes siguiente" data-no>›</button></div>
+    <span class="estado" id="estado">Mes abierto</span>
+    <div class="acciones"><button class="btn" id="pdf">Descargar PDF</button><button class="btn p" id="nuevo">Cargar asiento</button></div></header>
+  <div class="solapas" role="tablist">
+    <button role="tab" data-sol="diario" aria-selected="true">Libro diario</button>
+    <button role="tab" data-sol="mayor" aria-selected="false">Mayor</button>
+    <button role="tab" data-sol="sumas" aria-selected="false">Sumas y saldos</button>
+    <button role="tab" data-sol="plan" aria-selected="false">Plan de cuentas</button>
+  </div>
+
+  <div id="diario" class="dos">
+    <div class="papel rueda"><table>
+      <thead><tr><th>Fecha</th><th>Cuenta</th><th class="num">Debe</th><th class="num">Haber</th></tr></thead>
+      <tbody hidden></tbody><tfoot id="pie-diario"></tfoot></table></div>
+    <div><h2 class="t">Antes de cerrar el mes</h2><ul class="papel pend" id="pend"></ul></div>
+  </div>
+  <div id="mayor" hidden><label class="elegir">Cuenta<select id="cuenta-mayor"></select></label><div class="papel rueda" id="tabla-mayor"></div></div>
+  <div id="sumas" class="papel rueda" hidden></div>
+  <div id="plan" class="papel rueda" hidden></div>
+</main>
+
+<nav class="inferior" aria-label="Menú"><button data-no>Inicio</button><button data-no>Gastos</button><button data-no>Ingresos</button><button data-no>IVA</button><button aria-current="page">Más</button></nav>
+
+<dialog id="dlg" aria-labelledby="dlg-t"><form id="form" novalidate>
+  <div class="cabecera" style="margin:0"><h2 class="t" id="dlg-t" style="margin:0;font-size:20px">Cargar asiento</h2><button type="button" class="btn" id="cerrar" style="margin-left:auto">Cancelar</button></div>
+  <p class="nota">Solo para ajustes y saldos iniciales. Los gastos, ingresos y facturas ya arman su asiento solos.</p>
+  <div class="fila"><label>Fecha<input name="fecha" type="date" value="2026-12-31" min="2026-12-01" max="2026-12-31"></label><label>Detalle<input name="detalle" autocomplete="off"></label></div>
+  <div id="renglones" style="display:grid;gap:14px"></div>
+  <button type="button" class="enlace" id="otro" style="text-align:left">Agregar otro renglón</button>
+  <div class="tot"><span>Diferencia</span><span class="num" id="dif"></span></div>
+  <p class="error" id="err" role="alert"></p>
+  <button class="btn p" style="padding:13px">Guardar asiento</button>
+</form></dialog>
+
+<dialog id="dlg-c" aria-labelledby="dlg-ct"><form id="form-c">
+  <div class="cabecera" style="margin:0"><h2 class="t" id="dlg-ct" style="margin:0;font-size:20px">Clasificar gasto</h2><button type="button" class="btn" id="cerrar-c" style="margin-left:auto">Cancelar</button></div>
+  <p class="nota">«Compra en ferretería», $ 45.000, del 20/12/2026.</p>
+  <label>Cuenta<select id="cuenta-c"></select></label>
+  <label style="display:flex;gap:10px;align-items:center;font-weight:400"><input type="checkbox" checked style="width:auto;margin:0"> Usar esta cuenta siempre que diga «ferretería»</label>
+  <button class="btn p" style="padding:13px">Guardar cuenta</button>
+</form></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const pesos = n => n.toLocaleString('es-AR', { maximumFractionDigits: 2 });
+const seguro = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const GRUPOS = { 1: 'Activo', 2: 'Pasivo', 3: 'Patrimonio', 4: 'Ingresos', 5: 'Egresos' };
+const cuentas = {
+  '1.01': 'Caja', '1.02': 'Banco', '1.03': 'Cheques en cartera', '1.04': 'Deudores por ventas', '1.05': 'IVA crédito fiscal',
+  '1.06': 'Percepciones y retenciones de IVA', '1.07': 'IVA saldo técnico a favor', '1.08': 'IVA de libre disponibilidad', '1.09': 'Inversiones', '1.10': 'Maquinaria y rodados',
+  '2.01': 'Proveedores', '2.02': 'IVA débito fiscal', '2.03': 'IVA a pagar', '3.01': 'Capital', '3.02': 'Retiros del titular',
+  '4.01': 'Venta de fruta', '4.02': 'Otros ingresos', '4.03': 'Resultado de inversiones',
+  '5.01': 'Insumos', '5.02': 'Combustibles', '5.03': 'Mano de obra', '5.04': 'Energía y riego', '5.05': 'Repuestos y mantenimiento',
+  '5.06': 'Fletes', '5.07': 'Impuestos y tasas', '5.08': 'Gastos financieros', '5.99': 'Gastos a clasificar'
+};
+// Cada renglón: [cuenta, debe, haber]
+let asientos = [
+  ['01', 'Saldos iniciales', 'Manual', [['1.01', 400000, 0], ['1.02', 4000000, 0], ['1.07', 100000, 0], ['3.01', 0, 4500000]]],
+  ['03', 'Fertilizante, Agroinsumos Ejemplo', 'Factura A', [['5.01', 1000000, 0], ['1.05', 210000, 0], ['1.02', 0, 1210000]]],
+  ['05', 'Gasoil, Combustibles Ejemplo', 'Factura A', [['5.02', 800000, 0], ['1.05', 168000, 0], ['5.07', 120000, 0], ['2.01', 0, 1088000]]],
+  ['10', 'Durazno para industria, Conservera Ejemplo', 'Factura A', [['1.04', 5525000, 0], ['4.01', 0, 5000000], ['2.02', 0, 525000]]],
+  ['15', 'Cobro con eCheq, Conservera Ejemplo', 'Ingreso', [['1.03', 5525000, 0], ['1.04', 0, 5525000]]],
+  ['18', 'Jornales de raleo', 'Gasto', [['5.03', 900000, 0], ['1.02', 0, 900000]]],
+  ['20', 'Compra en ferretería', 'Gasto', [['5.99', 45000, 0], ['1.01', 0, 45000]]],
+  ['22', 'Pago de gasoil, Combustibles Ejemplo', 'Gasto', [['2.01', 1088000, 0], ['1.02', 0, 1088000]]],
+  ['28', 'eCheq cobrado', 'Cheque', [['1.02', 5525000, 0], ['1.03', 0, 5525000]]],
+  ['31', 'Liquidación de IVA de diciembre', 'IVA', [['2.02', 525000, 0], ['1.05', 0, 378000], ['1.07', 0, 100000], ['2.03', 0, 47000]]]
+].map(([dia, detalle, origen, lineas]) => ({ dia, detalle, origen, lineas }));
+let cerrado = false;
+
+const suma = (lineas, i) => lineas.reduce((s, l) => s + l[i], 0);
+const todas = () => asientos.flatMap(a => a.lineas);
+const importe = n => (n ? pesos(n) : '');
+const opcionesCuenta = filtro => Object.entries(cuentas).filter(([c]) => filtro(c)).map(([c, n]) => `<option value="${c}">${c} ${seguro(n)}</option>`).join('');
+
+function dibujar() {
+  asientos.sort((a, b) => a.dia - b.dia);
+  document.querySelectorAll('.asiento').forEach(x => x.remove());
+  $('pie-diario').insertAdjacentHTML('beforebegin', asientos.map((a, i) => `<tbody class="asiento">
+    <tr><td>${a.dia}/12</td><td class="det" colspan="3">${i + 1}. ${seguro(a.detalle)}<small>${a.origen}</small></td></tr>
+    ${a.lineas.map(([c, d, h]) => `<tr><td></td><td class="${h ? 'haber' : ''}${c === '5.99' ? ' duda' : ''}">${seguro(cuentas[c])}</td><td class="num">${importe(d)}</td><td class="num">${importe(h)}</td></tr>`).join('')}</tbody>`).join(''));
+  $('pie-diario').innerHTML = `<tr><td></td><td>Total del mes</td><td class="num">${pesos(suma(todas(), 1))}</td><td class="num">${pesos(suma(todas(), 2))}</td></tr>`;
+
+  const dudas = todas().filter(l => l[0] === '5.99').length;
+  $('pend').innerHTML = (dudas ? '<li><b>1 gasto sin clasificar</b><p>«Compra en ferretería», por $ 45.000. No coincide con ninguna regla.</p><button class="enlace" id="clasificar">Elegir cuenta</button></li>' : '')
+    + `<li><b>El debe y el haber coinciden</b><p>Se controlan los ${asientos.length} asientos del mes.</p></li>`
+    + (cerrado ? '<li><b>Diciembre está cerrado</b><p>Los asientos ya tienen número definitivo. Para corregir algo, cargá un ajuste en enero.</p><button class="enlace" id="cierre">Reabrir mes</button></li>'
+      : '<li><b>Cerrar diciembre</b><p>Cuando el contador lo revise. Los asientos se numeran y ya no cambian.</p><button class="enlace" id="cierre">Cerrar mes</button></li>');
+  $('estado').textContent = cerrado ? 'Mes cerrado' : 'Mes abierto';
+  $('nuevo').disabled = cerrado; $('nuevo').style.opacity = cerrado ? 0.5 : 1;
+
+  const usadas = Object.keys(cuentas).filter(c => todas().some(l => l[0] === c));
+  const filas = usadas.map(c => { const l = todas().filter(x => x[0] === c), d = suma(l, 1), h = suma(l, 2); return [c, d, h, Math.max(d - h, 0), Math.max(h - d, 0)]; });
+  $('sumas').innerHTML = `<table><thead><tr><th>Cuenta</th><th class="num">Debe</th><th class="num">Haber</th><th class="num">Saldo deudor</th><th class="num">Saldo acreedor</th></tr></thead><tbody>
+    ${filas.map(f => `<tr><td>${seguro(cuentas[f[0]])}<small>${f[0]}</small></td>${f.slice(1).map(n => `<td class="num">${importe(n)}</td>`).join('')}</tr>`).join('')}</tbody>
+    <tfoot><tr><td>Total</td>${[1, 2, 3, 4].map(i => `<td class="num">${pesos(suma(filas, i))}</td>`).join('')}</tr></tfoot></table>`;
+
+  $('plan').innerHTML = `<table><thead><tr><th>Código</th><th>Cuenta</th><th class="num">Movimientos</th></tr></thead><tbody>${Object.entries(GRUPOS).map(([g, n]) =>
+    `<tr class="grupo-c"><td>${g}</td><td colspan="2">${n}</td></tr>` + Object.entries(cuentas).filter(([c]) => c[0] === g).map(([c, x]) =>
+      `<tr><td>${c}</td><td>${seguro(x)}</td><td class="num">${todas().filter(l => l[0] === c).length || ''}</td></tr>`).join('')).join('')}</tbody></table>`;
+
+  const elegida = $('cuenta-mayor').value || '1.02';
+  $('cuenta-mayor').innerHTML = opcionesCuenta(c => usadas.includes(c));
+  $('cuenta-mayor').value = usadas.includes(elegida) ? elegida : '1.02';
+  dibujarMayor();
+}
+
+function dibujarMayor() {
+  const c = $('cuenta-mayor').value, acreedora = '234'.includes(c[0]);
+  let saldo = 0;
+  const filas = asientos.flatMap((a, i) => a.lineas.filter(l => l[0] === c).map(l => {
+    saldo += acreedora ? l[2] - l[1] : l[1] - l[2];
+    return `<tr><td>${a.dia}/12</td><td>${seguro(a.detalle)}<small>Asiento ${i + 1}</small></td><td class="num">${importe(l[1])}</td><td class="num">${importe(l[2])}</td><td class="num">${pesos(saldo)}</td></tr>`;
+  }));
+  $('tabla-mayor').innerHTML = `<table><thead><tr><th>Fecha</th><th>Detalle</th><th class="num">Debe</th><th class="num">Haber</th><th class="num">Saldo</th></tr></thead><tbody>
+    <tr><td></td><td>Saldo anterior</td><td></td><td></td><td class="num">0</td></tr>${filas.join('')}</tbody>
+    <tfoot><tr><td></td><td colspan="3">Saldo al 31/12/2026</td><td class="num">${pesos(saldo)}</td></tr></tfoot></table>`;
+}
+
+let reloj;
+function avisar(t) { $('toast').textContent = t; $('toast').hidden = false; clearTimeout(reloj); reloj = setTimeout(() => ($('toast').hidden = true), 2600); }
+function renglon() {
+  $('renglones').insertAdjacentHTML('beforeend', `<div class="ren"><label>Cuenta<select>${opcionesCuenta(() => true)}</select></label>
+    <label>Debe<input class="debe" type="number" min="0" step="0.01" inputmode="decimal"></label><label>Haber<input class="haber-i" type="number" min="0" step="0.01" inputmode="decimal"></label></div>`);
+}
+const leer = () => [...document.querySelectorAll('.ren')].map(r => [r.querySelector('select').value, Number(r.querySelector('.debe').value), Number(r.querySelector('.haber-i').value)]).filter(l => l[1] || l[2]);
+const centavos = (l, i) => l.reduce((s, x) => s + Math.round(x[i] * 100), 0);
+function diferencia() {
+  const l = leer(), d = (centavos(l, 1) - centavos(l, 2)) / 100;
+  $('dif').textContent = l.length && !d ? 'Cuadra' : `$ ${pesos(Math.abs(d))}`;
+  $('dif').classList.toggle('cuadra', l.length > 0 && !d);
+}
+$('form').addEventListener('input', diferencia);
+$('form').addEventListener('submit', e => {
+  e.preventDefault();
+  const l = leer(), f = $('form').elements;
+  const error = !f.detalle.value.trim() ? 'Falta el detalle.' : !/^2026-12-/.test(f.fecha.value) ? 'La fecha tiene que ser de diciembre de 2026.'
+    : l.some(x => x[1] < 0 || x[2] < 0) ? 'Los importes no pueden ser negativos.' : l.some(x => x[1] && x[2]) ? 'Cada renglón lleva debe o haber, no los dos.'
+    : l.length < 2 ? 'Cargá al menos dos renglones.' : centavos(l, 1) !== centavos(l, 2) ? 'El debe y el haber no coinciden.' : '';
+  $('err').textContent = error;
+  if (error) return;
+  asientos.push({ dia: f.fecha.value.slice(8), detalle: f.detalle.value.trim(), origen: 'Manual', lineas: l });
+  $('dlg').close(); dibujar(); avisar('Asiento agregado a la maqueta');
+});
+$('form-c').addEventListener('submit', e => {
+  e.preventDefault();
+  todas().filter(l => l[0] === '5.99').forEach(l => (l[0] = $('cuenta-c').value));
+  $('dlg-c').close(); dibujar(); avisar('Gasto clasificado');
+});
+$('cuenta-mayor').addEventListener('change', dibujarMayor);
+document.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.sol) {
+    for (const s of ['diario', 'mayor', 'sumas', 'plan']) $(s).hidden = s !== b.dataset.sol;
+    document.querySelectorAll('[data-sol]').forEach(x => x.setAttribute('aria-selected', x === b));
+  } else if (b.id === 'nuevo') {
+    $('form').reset(); $('renglones').replaceChildren(); renglon(); renglon(); $('err').textContent = ''; diferencia(); $('dlg').showModal();
+  } else if (b.id === 'otro') renglon();
+  else if (b.id === 'cerrar') $('dlg').close();
+  else if (b.id === 'cerrar-c') $('dlg-c').close();
+  else if (b.id === 'clasificar') { $('cuenta-c').innerHTML = opcionesCuenta(c => c[0] === '5' && c !== '5.99'); $('cuenta-c').value = '5.05'; $('dlg-c').showModal(); }
+  else if (b.id === 'cierre') {
+    if (!cerrado && todas().some(l => l[0] === '5.99')) return avisar('Primero clasificá el gasto pendiente');
+    cerrado = !cerrado; dibujar();
+  } else if (b.id === 'pdf') avisar('En la app se descarga el PDF para el contador');
+  else if ('tema' in b.dataset) {
+    const oscuro = document.documentElement.dataset.theme !== 'dark';
+    document.documentElement.dataset.theme = oscuro ? 'dark' : 'light'; b.textContent = oscuro ? 'Cambiar a claro' : 'Cambiar a oscuro';
+  } else if ('no' in b.dataset) avisar('Esta parte no está en la maqueta');
+});
+dibujar();
+</script>
+</body>
+</html>

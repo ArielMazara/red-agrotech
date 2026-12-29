@@ -4,7 +4,11 @@ const { notificarN8N } = require('../services/n8n');
 const { loteEsDelProductor } = require('../services/lotes');
 const { errorMonto, errorFecha, errorOpcion, errorTexto, validarFiltrosId } = require('../services/validar');
 
+const { hoy } = require('../services/fechas');
+
 const ESTADOS = ['pagado', 'programado'];
+const MEDIOS = ['banco', 'efectivo'];
+const errorMedio = medio => (medio ? errorOpcion(medio, MEDIOS, 'medioPago') : null);
 
 router.use(validarFiltrosId('fincaId', 'loteId'));
 const { iaLimiter } = require('../middleware/rateLimit');
@@ -32,7 +36,7 @@ router.get('/', async (req, res) => {
   }
 
   const { rows } = await db.query(
-    `SELECT g.id, g.lote_id, g.concepto, g.monto, g.estado, g.fecha, g.creado_en, g.movimiento_stock_id, g.comprobante_id FROM gastos g ${join}
+    `SELECT g.id, g.lote_id, g.concepto, g.monto, g.estado, g.fecha, g.medio_pago, g.pagado_en, g.creado_en, g.movimiento_stock_id, g.comprobante_id FROM gastos g ${join}
      WHERE ${condiciones.join(' AND ')} ORDER BY g.creado_en DESC`,
     params
   );
@@ -49,7 +53,7 @@ router.get('/programados', async (req, res) => {
 });
 
 router.post('/', async (req, res) => {
-  const { loteId, concepto, monto, estado, fecha } = req.body;
+  const { loteId, concepto, monto, estado, fecha, medioPago } = req.body;
   if (!loteId || !concepto || !monto || !estado) {
     return res.status(400).json({ error: 'loteId, concepto, monto y estado son obligatorios' });
   }
@@ -57,6 +61,7 @@ router.post('/', async (req, res) => {
     errorMonto(monto) ||
     errorTexto(concepto, 120, 'concepto') ||
     errorOpcion(estado, ESTADOS, 'estado') ||
+    errorMedio(medioPago) ||
     errorFecha(fecha);
   if (errorEntrada) return res.status(400).json({ error: errorEntrada });
   if (estado === 'programado' && !fecha) {
@@ -68,9 +73,9 @@ router.post('/', async (req, res) => {
   }
 
   const { rows } = await db.query(
-    `INSERT INTO gastos (productor_id, lote_id, concepto, monto, estado, fecha)
-     VALUES ($1, $2, $3, $4, $5, $6) RETURNING id, lote_id, concepto, monto, estado, fecha`,
-    [req.productorId, loteId, concepto, monto, estado, fecha || null]
+    `INSERT INTO gastos (productor_id, lote_id, concepto, monto, estado, fecha, medio_pago)
+     VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id, lote_id, concepto, monto, estado, fecha, medio_pago`,
+    [req.productorId, loteId, concepto, monto, estado, fecha || null, medioPago || null]
   );
 
   const gasto = rows[0];
@@ -80,13 +85,14 @@ router.post('/', async (req, res) => {
   res.status(201).json(gasto);
 });
 
-// Editar: se pueden cambiar cuartel, concepto, monto, estado y fecha.
+// Editar: se pueden cambiar cuartel, concepto, monto, estado, fecha y cómo se pagó. Al pasar de programado a
+// pagado se anota el día del pago, porque `fecha` es el vencimiento.
 router.patch('/:id', async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id) || id <= 0) return res.status(404).json({ error: 'Gasto no encontrado' });
 
   const { rows: actual } = await db.query(
-    'SELECT lote_id, concepto, monto, estado, fecha FROM gastos WHERE id = $1 AND productor_id = $2',
+    'SELECT lote_id, concepto, monto, estado, fecha, medio_pago, pagado_en FROM gastos WHERE id = $1 AND productor_id = $2',
     [id, req.productorId]
   );
   if (actual.length === 0) return res.status(404).json({ error: 'Gasto no encontrado' });
@@ -97,11 +103,21 @@ router.patch('/:id', async (req, res) => {
   const monto = req.body.monto !== undefined ? Number(req.body.monto) : Number(g.monto);
   const estado = req.body.estado !== undefined ? req.body.estado : g.estado;
   const fecha = req.body.fecha !== undefined ? req.body.fecha || null : g.fecha;
+  const medioPago = req.body.medioPago !== undefined ? req.body.medioPago || null : g.medio_pago;
+  let pagadoEn = null;
+  // Un gasto que nunca estuvo a pagar no lleva pagado_en: su fecha ya es la del pago.
+  if (estado === 'pagado' && (g.estado === 'programado' || g.pagado_en)) {
+    pagadoEn = req.body.pagadoEn || g.pagado_en || hoy();
+  }
 
   if (!concepto) return res.status(400).json({ error: 'El concepto no puede quedar vacío' });
   if (!Number.isFinite(monto) || monto <= 0) return res.status(400).json({ error: 'El monto debe ser mayor a 0' });
   if (!['pagado', 'programado'].includes(estado)) return res.status(400).json({ error: 'estado inválido' });
-  const errorEntrada = errorTexto(concepto, 120, 'concepto') || errorFecha(req.body.fecha);
+  const errorEntrada =
+    errorTexto(concepto, 120, 'concepto') ||
+    errorFecha(req.body.fecha) ||
+    errorFecha(req.body.pagadoEn, 'pagadoEn') ||
+    errorMedio(medioPago);
   if (errorEntrada) return res.status(400).json({ error: errorEntrada });
   if (estado === 'programado' && !fecha)
     return res.status(400).json({ error: 'fecha es obligatoria para gastos programados' });
@@ -110,10 +126,11 @@ router.patch('/:id', async (req, res) => {
   }
 
   const { rows } = await db.query(
-    `UPDATE gastos SET lote_id = $1, concepto = $2, monto = $3, estado = $4, fecha = $5
-     WHERE id = $6 AND productor_id = $7
-     RETURNING id, lote_id, concepto, monto, estado, fecha`,
-    [loteId, concepto, monto, estado, fecha, id, req.productorId]
+    `UPDATE gastos SET lote_id = $1, concepto = $2, monto = $3, estado = $4, fecha = $5,
+            medio_pago = $6, pagado_en = $7
+     WHERE id = $8 AND productor_id = $9
+     RETURNING id, lote_id, concepto, monto, estado, fecha, medio_pago, pagado_en`,
+    [loteId, concepto, monto, estado, fecha, medioPago, pagadoEn, id, req.productorId]
   );
   await registrarEvento(req.productorId, 'gasto_editado', rows[0]);
   res.json(rows[0]);

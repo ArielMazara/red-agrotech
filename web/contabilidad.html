@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12251e">
+  <title>AgroTech — Contabilidad</title>
+  <link rel="manifest" href="manifest.json?v=2">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="css/tema.css?v=2">
+  <link rel="stylesheet" href="css/iva.css?v=4">
+  <link rel="stylesheet" href="css/contabilidad.css?v=1">
+</head>
+<body>
+<nav class="lateral" aria-label="Menú principal">
+  <div class="logo">AgroTech</div>
+  <a href="index.html">Inicio</a>
+  <h2>Finanzas</h2>
+  <a href="gastos.html">Gastos</a>
+  <a href="ingresos.html">Ingresos</a>
+  <a href="balance.html">Balance</a>
+  <a href="iva.html">IVA</a>
+  <a href="contabilidad.html" aria-current="page">Contabilidad</a>
+  <a href="inversiones.html">Inversiones</a>
+  <h2>Finca</h2>
+  <a href="campo.html">Campo</a>
+  <a href="envios.html">Envíos</a>
+  <a href="ventas.html">Ventas</a>
+  <h2>Comunidad</h2>
+  <a href="red.html">Red de productores</a>
+  <h2>Cuenta</h2>
+  <a href="n8n.html">WhatsApp y email</a>
+  <a href="configuracion.html">Configuración</a>
+</nav>
+
+<main>
+  <header class="cabecera">
+    <h1>Contabilidad</h1>
+    <div class="periodo">
+      <button type="button" id="mes-anterior" aria-label="Mes anterior">‹</button><span id="mes" aria-live="polite"></span><button type="button" id="mes-siguiente" aria-label="Mes siguiente">›</button>
+    </div>
+    <span class="estado" id="estado"></span>
+    <div class="acciones">
+      <button type="button" class="btn" id="btn-ajustes" data-accion="ajustes" hidden>Ajustes</button>
+      <button type="button" class="btn" id="btn-pdf" data-accion="pdf" hidden>Descargar PDF</button>
+      <button type="button" class="btn p" id="btn-nuevo" data-accion="nuevo" hidden>Cargar asiento</button>
+    </div>
+  </header>
+
+  <p class="aviso" id="error-carga" role="alert" hidden></p>
+
+  <div class="papel vacio" id="sin-empezar" hidden>
+    <p>AgroTech arma el libro diario con los gastos, ingresos y facturas que ya cargás. Solo falta elegir desde qué mes.</p>
+    <p style="margin-top:14px"><button type="button" class="btn p" data-accion="ajustes">Empezar</button></p>
+  </div>
+
+  <div id="contenido" class="contable" hidden>
+    <div class="solapas" role="tablist">
+      <button type="button" role="tab" data-solapa="diario" aria-controls="diario" aria-selected="true">Libro diario</button>
+      <button type="button" role="tab" data-solapa="mayor" aria-controls="mayor" aria-selected="false">Mayor</button>
+      <button type="button" role="tab" data-solapa="sumas" aria-controls="sumas" aria-selected="false">Sumas y saldos</button>
+      <button type="button" role="tab" data-solapa="plan" aria-controls="plan" aria-selected="false">Plan de cuentas</button>
+    </div>
+
+    <div id="diario" class="dos" role="tabpanel">
+      <div class="papel rueda" id="tabla-diario"></div>
+      <div>
+        <h2 class="t">Antes de cerrar el mes</h2>
+        <ul class="papel pend" id="pendientes"></ul>
+      </div>
+    </div>
+    <div id="mayor" role="tabpanel" hidden>
+      <label class="elegir" id="elegir-cuenta">Cuenta<select id="cuenta-mayor"></select></label>
+      <div class="papel rueda" id="tabla-mayor"></div>
+    </div>
+    <div id="sumas" class="papel rueda" role="tabpanel" hidden></div>
+    <div id="plan" role="tabpanel" hidden>
+      <div class="titulo-tabla"><h2 class="t">Cuentas</h2><button type="button" class="btn" data-accion="cuenta">Agregar cuenta</button></div>
+      <div class="papel rueda" id="tabla-plan"></div>
+      <section id="reglas">
+        <div class="titulo-tabla"><h2 class="t">Palabras que eligen la cuenta</h2><button type="button" class="btn" data-accion="regla">Agregar palabra</button></div>
+        <div class="papel rueda" id="tabla-reglas"></div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<nav class="inferior" aria-label="Menú">
+  <a href="index.html">Inicio</a>
+  <a href="gastos.html">Gastos</a>
+  <a href="ingresos.html">Ingresos</a>
+  <a href="iva.html">IVA</a>
+  <a href="configuracion.html" aria-current="page">Más</a>
+</nav>
+
+<dialog id="dlg-ajustes" class="panel" aria-labelledby="titulo-ajustes"><form id="form-ajustes" novalidate>
+  <div class="cabecera" style="margin:0"><h2 id="titulo-ajustes" style="font-size:20px;font-weight:600">Ajustes</h2><button type="button" class="btn" data-cerrar style="margin-left:auto">Cancelar</button></div>
+  <p class="nota">Desde qué mes llevás la contabilidad acá. Lo anterior no arma asientos. Con meses cerrados ya no se cambia.</p>
+  <label>Primer mes<select name="periodoInicial"></select></label>
+  <label>Los gastos los pagás casi siempre con<select name="medioHabitual"><option value="banco">Banco</option><option value="efectivo">Efectivo</option></select></label>
+  <p class="nota">Se usa en los gastos que no dicen cómo se pagaron.</p>
+  <p class="error" role="alert"></p>
+  <div class="pie"><button class="btn p">Guardar</button></div>
+</form></dialog>
+
+<dialog id="dlg-clasificar" class="panel" aria-labelledby="titulo-clasificar"><form id="form-clasificar" novalidate>
+  <div class="cabecera" style="margin:0"><h2 id="titulo-clasificar" style="font-size:20px;font-weight:600">Elegir cuenta</h2><button type="button" class="btn" data-cerrar style="margin-left:auto">Cancelar</button></div>
+  <p class="nota" id="texto-clasificar"></p>
+  <label>Cuenta<select name="cuenta"></select></label>
+  <label class="tilde" id="grupo-recordar"><input type="checkbox" name="recordar"><span>Usar esta cuenta siempre que el concepto diga una palabra</span></label>
+  <label id="grupo-palabra">Palabra<input name="palabra" maxlength="40" autocomplete="off"></label>
+  <p class="error" role="alert"></p>
+  <div class="pie"><button class="btn p">Guardar cuenta</button></div>
+</form></dialog>
+
+<dialog id="dlg-asiento" class="panel" aria-labelledby="titulo-asiento"><form id="form-asiento" novalidate>
+  <div class="cabecera" style="margin:0"><h2 id="titulo-asiento" style="font-size:20px;font-weight:600">Cargar asiento</h2><button type="button" class="btn" data-cerrar style="margin-left:auto">Cancelar</button></div>
+  <p class="nota">Solo para ajustes y saldos iniciales. Los gastos, ingresos y facturas ya arman su asiento solos.</p>
+  <div class="fila"><label>Fecha<input name="fecha" type="date"></label><label>Detalle<input name="detalle" maxlength="200" autocomplete="off"></label></div>
+  <div id="renglones"></div>
+  <button type="button" class="enlace" data-accion="renglon" style="text-align:left">Agregar otro renglón</button>
+  <div class="tot"><span>Diferencia</span><span class="num" id="diferencia"></span></div>
+  <p class="error" role="alert"></p>
+  <div class="pie"><button type="button" class="btn peligro" id="borrar-asiento" data-accion="borrar-asiento" hidden>Borrar</button><button class="btn p">Guardar asiento</button></div>
+</form></dialog>
+
+<dialog id="dlg-cuenta" class="panel" aria-labelledby="titulo-cuenta"><form id="form-cuenta" novalidate>
+  <div class="cabecera" style="margin:0"><h2 id="titulo-cuenta" style="font-size:20px;font-weight:600">Agregar cuenta</h2><button type="button" class="btn" data-cerrar style="margin-left:auto">Cancelar</button></div>
+  <label>Nombre<input name="nombre" maxlength="60" autocomplete="off"></label>
+  <div class="fila"><label>Grupo<select name="grupo"><option value="1">Activo</option><option value="2">Pasivo</option><option value="3">Patrimonio</option><option value="4">Ingresos</option><option value="5">Egresos</option></select></label><label>Código<input name="codigo" maxlength="5" placeholder="Automático" autocomplete="off"></label></div>
+  <label class="tilde" id="grupo-activa"><input type="checkbox" name="activa"><span>Activa. Si la desactivás no se ofrece más, pero los asientos viejos la conservan.</span></label>
+  <p class="nota" id="nota-fija">AgroTech usa esta cuenta para armar los asientos: podés cambiarle el nombre, pero no desactivarla.</p>
+  <p class="error" role="alert"></p>
+  <div class="pie"><button class="btn p">Guardar cuenta</button></div>
+</form></dialog>
+
+<dialog id="dlg-regla" class="panel" aria-labelledby="titulo-regla"><form id="form-regla" novalidate>
+  <div class="cabecera" style="margin:0"><h2 id="titulo-regla" style="font-size:20px;font-weight:600">Agregar palabra</h2><button type="button" class="btn" data-cerrar style="margin-left:auto">Cancelar</button></div>
+  <p class="nota">No importan las mayúsculas ni las tildes. Alcanza con el comienzo: «fertiliz» sirve para fertilizante y fertilización.</p>
+  <label>Si el concepto dice<input name="palabra" maxlength="40" autocomplete="off"></label>
+  <label>Va a la cuenta<select name="cuenta"></select></label>
+  <p class="error" role="alert"></p>
+  <div class="pie"><button class="btn p">Guardar palabra</button></div>
+</form></dialog>
+
+<dialog id="dlg-confirmar" class="caja" aria-labelledby="titulo-confirmar"><form method="dialog">
+  <h2 id="titulo-confirmar" style="font-size:18px;font-weight:600"></h2>
+  <p class="nota" id="texto-confirmar"></p>
+  <div class="acciones"><button class="btn" value="no">Cancelar</button><button class="btn p" value="si" id="si-confirmar"></button></div>
+</form></dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.js"></script>
+<script src="js/util.js?v=1"></script>
+<script src="js/api.js?v=30"></script>
+<script src="js/icons.js?v=4"></script>
+<script src="js/shared.js?v=18"></script>
+<script src="js/contable.js?v=1"></script>
+<script src="js/paginas/contabilidad.js?v=1"></script>
+</body>
+</html>

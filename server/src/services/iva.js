@@ -149,6 +149,16 @@ async function exigirAbierto(productorId, periodo, cliente) {
     periodo
   ]);
   if (rows.length) fallar(`El período ${periodo} está cerrado`, 409);
+  await exigirContableAbierto(productorId, periodo, cliente);
+}
+
+// Los asientos de un mes contable cerrado ya se guardaron: lo que los origina tampoco cambia.
+async function exigirContableAbierto(productorId, periodo, cliente) {
+  const { rows } = await cliente.query('SELECT 1 FROM periodos_contables WHERE productor_id = $1 AND periodo = $2', [
+    productorId,
+    periodo
+  ]);
+  if (rows.length) fallar(`El mes contable ${periodo} está cerrado: reabrilo primero en Contabilidad`, 409);
 }
 
 module.exports = {
@@ -164,5 +174,6 @@ module.exports = {
   posicionDelPeriodo,
   conBloqueo,
   exigirAbierto,
+  exigirContableAbierto,
   fallar
 };

@@ -236,6 +236,7 @@ router.post('/periodos/:periodo/reabrir', async (req, res) => {
       req.productorId
     ]);
     if (rows[0].ultimo !== periodo) fallar('Solo se puede reabrir el último mes cerrado', 409);
+    await iva.exigirContableAbierto(req.productorId, periodo, cliente);
     await cliente.query('DELETE FROM periodos_iva WHERE productor_id = $1 AND periodo = $2', [
       req.productorId,
       periodo

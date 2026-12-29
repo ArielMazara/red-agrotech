@@ -28,13 +28,21 @@ module.exports = [
   },
   {
     files: ['web/js/**/*.js'],
-    ignores: ['web/js/api.js', 'web/js/icons.js', 'web/js/util.js', 'web/js/simulador.js', 'web/js/shared.js'],
+    ignores: [
+      'web/js/api.js',
+      'web/js/icons.js',
+      'web/js/util.js',
+      'web/js/simulador.js',
+      'web/js/contable.js',
+      'web/js/shared.js'
+    ],
     languageOptions: {
       globals: {
         AgroAPI: 'readonly',
         AgroIcons: 'readonly',
         AgroTech: 'readonly',
         AgroSimulador: 'readonly',
+        Contable: 'readonly',
         escapeHtml: 'readonly',
         // Librerías de CDN
         Chart: 'readonly',

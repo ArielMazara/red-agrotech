@@ -37,7 +37,7 @@ router.post('/sincronizar', async (req, res) => {
 // pendiente y deja de disparar la alarma del scheduler ([estado = 'normal']).
 router.patch('/:id/cobrar', async (req, res) => {
   const { rows } = await db.query(
-    `UPDATE cheques_cartera SET estado = 'cobrado'
+    `UPDATE cheques_cartera SET estado = 'cobrado', cobrado_en = fecha_local(now())
      WHERE id = $1 AND productor_id = $2 AND estado = 'normal'
      RETURNING id, tipo, monto, estado, fecha_cobro AS fecha`,
     [req.params.id, req.productorId]

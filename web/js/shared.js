@@ -88,6 +88,8 @@ const AgroTech = (function () {
     monto: Number(g.monto),
     estado: g.estado,
     fecha: g.fecha,
+    medioPago: g.medio_pago || null,
+    pagadoEn: g.pagado_en || null,
     movimientoStockId: g.movimiento_stock_id || null
   });
   const normalizarIngreso = i => ({
@@ -99,6 +101,8 @@ const AgroTech = (function () {
     estado: i.estado,
     conDescuento: !!i.con_descuento,
     costoFinanciero: Number(i.costo_financiero || 0),
+    // Una fecha viene sin hora; si no la tiene, vale el día en que se cargó, según el reloj de acá.
+    fecha: i.fecha ? String(i.fecha).slice(0, 10) : new Date(i.creado_en).toLocaleDateString('en-CA'),
     fechaCobro: i.fecha_cobro
   });
   const normalizarCheque = c => ({ id: c.id, tipo: c.tipo, monto: Number(c.monto), estado: c.estado, fecha: c.fecha });
@@ -274,13 +278,14 @@ const AgroTech = (function () {
     return lote.id;
   }
 
-  async function addGasto(loteId, concepto, monto, estado, fecha) {
+  async function addGasto(loteId, concepto, monto, estado, fecha, medioPago) {
     const gasto = await AgroAPI.crearGasto({
       loteId: Number(loteId),
       concepto,
       monto,
       estado,
-      fecha: fecha || undefined
+      fecha: fecha || undefined,
+      medioPago: medioPago || undefined
     });
     await recargarMovimientos();
     return gasto.id;
@@ -320,7 +325,7 @@ const AgroTech = (function () {
     await recargarLotes();
   }
 
-  async function addIngreso(origen, monto, tipo, estado, descuento, montoNeto, fechaCobro) {
+  async function addIngreso(origen, monto, tipo, estado, descuento, montoNeto, fechaCobro, fecha) {
     const ingreso = await AgroAPI.crearIngreso({
       loteId: Number(origen),
       monto,
@@ -328,7 +333,8 @@ const AgroTech = (function () {
       estado,
       conDescuento: !!descuento,
       montoNeto,
-      fechaCobro: fechaCobro || undefined
+      fechaCobro: fechaCobro || undefined,
+      fecha: fecha || undefined
     });
     await recargarMovimientos();
     return ingreso.id;

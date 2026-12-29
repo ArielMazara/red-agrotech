@@ -45,7 +45,13 @@ router.get('/exportar', async (req, res) => {
     comprobantes,
     alicuotas,
     retencionesIva,
-    periodosIva
+    periodosIva,
+    configContable,
+    cuentas,
+    reglasCuenta,
+    asientos,
+    lineasAsiento,
+    periodosContables
   ] = await Promise.all([
     consulta('SELECT id, nombre, email, telefono, zona, cultivo_principal, creado_en FROM productores WHERE id = $1'),
     consulta('SELECT * FROM fincas WHERE productor_id = $1 ORDER BY id'),
@@ -88,7 +94,15 @@ router.get('/exportar', async (req, res) => {
       'SELECT a.* FROM comprobante_alicuotas a JOIN comprobantes c ON c.id = a.comprobante_id WHERE c.productor_id = $1 ORDER BY a.id'
     ),
     consulta('SELECT * FROM retenciones_iva WHERE productor_id = $1 ORDER BY fecha, id'),
-    consulta('SELECT * FROM periodos_iva WHERE productor_id = $1 ORDER BY periodo')
+    consulta('SELECT * FROM periodos_iva WHERE productor_id = $1 ORDER BY periodo'),
+    consulta('SELECT * FROM config_contable WHERE productor_id = $1'),
+    consulta('SELECT * FROM cuentas WHERE productor_id = $1 ORDER BY codigo'),
+    consulta('SELECT * FROM reglas_cuenta WHERE productor_id = $1 ORDER BY id'),
+    consulta('SELECT * FROM asientos WHERE productor_id = $1 ORDER BY fecha, id'),
+    consulta(
+      'SELECT l.* FROM lineas_asiento l JOIN asientos a ON a.id = l.asiento_id WHERE a.productor_id = $1 ORDER BY l.id'
+    ),
+    consulta('SELECT * FROM periodos_contables WHERE productor_id = $1 ORDER BY periodo')
   ]);
 
   const hoy = new Date().toISOString().slice(0, 10);
@@ -131,6 +145,13 @@ router.get('/exportar', async (req, res) => {
       comprobantes: comprobantes.map(c => ({ ...c, alicuotas: alicuotas.filter(a => a.comprobante_id === c.id) })),
       retenciones: retencionesIva,
       periodosCerrados: periodosIva
+    },
+    contabilidad: {
+      configuracion: configContable[0] || null,
+      cuentas,
+      reglas: reglasCuenta,
+      asientos: asientos.map(a => ({ ...a, lineas: lineasAsiento.filter(l => l.asiento_id === a.id) })),
+      mesesCerrados: periodosContables
     }
   });
 });

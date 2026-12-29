@@ -18,6 +18,7 @@
   <a href="ingresos.html">Ingresos</a>
   <a href="balance.html">Balance</a>
   <a href="iva.html">IVA</a>
+  <a href="contabilidad.html">Contabilidad</a>
   <a href="inversiones.html">Inversiones</a>
   <h2>Finca</h2>
   <a href="campo.html">Campo</a>
@@ -133,6 +134,11 @@
         <input type="date" id="input-fecha" class="form-input">
       </div>
 
+      <div class="form-group" id="grupo-medio">
+        <label class="form-label" for="input-medio">Pagado con</label>
+        <select id="input-medio" class="form-select"><option value="">Lo habitual</option><option value="banco">Banco</option><option value="efectivo">Efectivo</option></select>
+      </div>
+
       <div class="card" style="background:var(--marca-suave);border-color:var(--linea);margin-bottom:20px;">
         <p style="font-size:0.8125rem;font-weight:600;color:var(--primary-700);margin-bottom:8px;"><span class="ico" data-icon="bar-chart"></span> Impacto en caja</p>
         <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -192,9 +198,13 @@
           </select>
         </div>
         <div class="form-group">
-          <label class="form-label">Fecha de pago</label>
+          <label class="form-label" id="eg-label-fecha">Fecha de pago</label>
           <input type="date" class="form-input" id="eg-fecha">
         </div>
+      </div>
+      <div class="form-group" id="eg-grupo-medio">
+        <label class="form-label" for="eg-medio">Pagado con</label>
+        <select class="form-select" id="eg-medio"><option value="">Lo habitual</option><option value="banco">Banco</option><option value="efectivo">Efectivo</option></select>
       </div>
       <button class="btn btn-primary btn-full" id="eg-guardar" style="margin-top:8px;">Guardar cambios</button>
       <button class="btn btn-ghost btn-full" id="eg-cancelar" style="margin-top:8px;">Cancelar</button>
@@ -203,10 +213,10 @@
 </div>
 
 <script src="js/util.js?v=1"></script>
-<script src="js/api.js?v=29"></script>
+<script src="js/api.js?v=30"></script>
 <script src="js/icons.js?v=4"></script>
-<script src="js/shared.js?v=17"></script>
-<script src="js/paginas/gastos.js?v=1"></script>
+<script src="js/shared.js?v=18"></script>
+<script src="js/paginas/gastos.js?v=2"></script>
 <script src="js/registrar-sw.js?v=1"></script>
 </body>
 </html>

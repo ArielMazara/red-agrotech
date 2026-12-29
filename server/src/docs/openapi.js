@@ -268,6 +268,7 @@ const E409Iva = error('No se puede: mes cerrado, comprobante repetido o faltan l
 const periodoTexto = { type: 'string', pattern: '^\\d{4}-(0[1-9]|1[0-2])$', example: '2026-12' };
 const periodoQuery = { name: 'periodo', in: 'query', required: true, schema: periodoTexto };
 const periodoPath = { name: 'periodo', in: 'path', required: true, schema: periodoTexto };
+const E409Contable = error('No se puede: mes contable cerrado, algo sin clasificar o falta elegir el primer mes');
 const importeIva = { type: 'number', minimum: 0, example: 0 };
 const comprobanteCuerpo = {
   type: 'object',
@@ -351,6 +352,63 @@ const schemas = {
       saldoTecnico: { type: 'number' },
       saldoLibre: { type: 'number' },
       cerradoEn: { type: 'string', format: 'date-time', nullable: true }
+    }
+  },
+  ConfigContable: {
+    type: 'object',
+    required: ['periodoInicial'],
+    properties: {
+      periodoInicial: periodoTexto,
+      medioHabitual: { type: 'string', enum: ['banco', 'efectivo'], default: 'banco' },
+      ultimoCerrado: { ...periodoTexto, nullable: true, readOnly: true }
+    }
+  },
+  Cuenta: {
+    type: 'object',
+    properties: {
+      id: { type: 'integer' },
+      codigo: { type: 'string', example: '5.01' },
+      nombre: { type: 'string', maxLength: 60 },
+      grupo: { type: 'string', enum: ['activo', 'pasivo', 'patrimonio', 'ingreso', 'egreso'] },
+      fija: { type: 'boolean', description: 'La usa la app: se renombra, no se desactiva' },
+      aClasificar: { type: 'boolean' },
+      activa: { type: 'boolean' }
+    }
+  },
+  ReglaCuenta: {
+    type: 'object',
+    required: ['palabra', 'cuentaId'],
+    properties: {
+      id: { type: 'integer', readOnly: true },
+      palabra: { type: 'string', maxLength: 40, example: 'gasoil' },
+      cuentaId: { type: 'integer' },
+      cuenta: { type: 'string', readOnly: true }
+    }
+  },
+  Asiento: {
+    type: 'object',
+    required: ['fecha', 'detalle', 'lineas'],
+    properties: {
+      id: { type: 'integer', nullable: true, readOnly: true, description: 'null si todavía se calcula' },
+      numero: { type: 'integer', readOnly: true, description: 'Provisorio hasta cerrar el mes' },
+      fecha,
+      detalle: { type: 'string', maxLength: 200 },
+      origen: { type: 'string', readOnly: true, example: 'manual' },
+      origenId: { type: 'integer', nullable: true, readOnly: true },
+      lineas: {
+        type: 'array',
+        minItems: 2,
+        items: {
+          type: 'object',
+          required: ['cuentaId'],
+          properties: {
+            cuentaId: { type: 'integer' },
+            loteId: { type: 'integer', nullable: true },
+            debe: { type: 'number' },
+            haber: { type: 'number' }
+          }
+        }
+      }
     }
   },
   RetencionIva: {
@@ -1125,7 +1183,8 @@ const paths = {
           concepto: { type: 'string', maxLength: 120 },
           monto,
           estado: { type: 'string', enum: ['pagado', 'programado'] },
-          fecha: { ...fecha, description: 'Obligatoria si el gasto es programado' }
+          fecha: { ...fecha, description: 'Obligatoria si el gasto es programado' },
+          medioPago: { type: 'string', enum: ['banco', 'efectivo'], description: 'Si no viene, el medio habitual' }
         }
       }),
       responses: { 201: ok('Gasto creado', ref('Gasto')), 400: E400, 401: E401, 404: E404 }
@@ -2738,6 +2797,175 @@ const paths = {
     }
   },
 
+  // ---------- Contabilidad ----------
+  '/contabilidad/config': {
+    get: {
+      tags: ['Contabilidad'],
+      summary: 'Primer mes y medio de pago habitual (null si no se empezó)',
+      responses: { 200: ok('Configuración', ref('ConfigContable')), 401: E401 }
+    },
+    put: {
+      tags: ['Contabilidad'],
+      summary: 'Empezar la contabilidad: la primera vez crea el plan de cuentas',
+      requestBody: cuerpo(ref('ConfigContable')),
+      responses: { 200: ok('Configuración', ref('ConfigContable')), 400: E400, 401: E401, 409: E409Contable }
+    }
+  },
+  '/contabilidad/cuentas': {
+    get: {
+      tags: ['Contabilidad'],
+      summary: 'Plan de cuentas',
+      responses: { 200: ok('Cuentas', lista('Cuenta')), 401: E401, 409: E409Contable }
+    },
+    post: {
+      tags: ['Contabilidad'],
+      summary: 'Agregar una cuenta',
+      requestBody: cuerpo({
+        type: 'object',
+        required: ['nombre', 'grupo'],
+        properties: {
+          nombre: { type: 'string', maxLength: 60 },
+          grupo: { type: 'integer', minimum: 1, maximum: 5 },
+          codigo: { type: 'string', description: 'Si no viene, el primero libre del grupo' }
+        }
+      }),
+      responses: { 201: ok('Creada', ref('Cuenta')), 400: E400, 401: E401, 409: E409Contable }
+    }
+  },
+  '/contabilidad/cuentas/{id}': {
+    patch: {
+      tags: ['Contabilidad'],
+      summary: 'Renombrar, recodificar o desactivar una cuenta',
+      parameters: [idPath],
+      requestBody: cuerpo({
+        type: 'object',
+        properties: { nombre: { type: 'string' }, codigo: { type: 'string' }, activa: { type: 'boolean' } }
+      }),
+      responses: { 200: ok('Cuenta', ref('Cuenta')), 400: E400, 401: E401, 404: E404, 409: E409Contable }
+    }
+  },
+  '/contabilidad/reglas': {
+    get: {
+      tags: ['Contabilidad'],
+      summary: 'Qué palabra del concepto va a qué cuenta',
+      responses: { 200: ok('Reglas', lista('ReglaCuenta')), 401: E401 }
+    },
+    post: {
+      tags: ['Contabilidad'],
+      summary: 'Agregar o cambiar una regla',
+      requestBody: cuerpo(ref('ReglaCuenta')),
+      responses: { 201: ok('Regla', ref('ReglaCuenta')), 400: E400, 401: E401, 404: E404, 409: E409Contable }
+    }
+  },
+  '/contabilidad/reglas/{id}': {
+    delete: {
+      tags: ['Contabilidad'],
+      summary: 'Borrar una regla',
+      parameters: [idPath],
+      responses: { 200: ok('Borrada', borrado), 401: E401, 404: E404 }
+    }
+  },
+  '/contabilidad/diario': {
+    get: {
+      tags: ['Contabilidad'],
+      summary: 'Libro diario del mes y lista para revisar',
+      parameters: [periodoQuery],
+      responses: {
+        200: ok('Diario', {
+          type: 'object',
+          properties: {
+            periodo: periodoTexto,
+            cerrado: { type: 'boolean' },
+            siguiente: { ...periodoTexto, description: 'El primer mes que falta cerrar' },
+            asientos: lista('Asiento'),
+            totales: { type: 'object', properties: { debe: { type: 'number' }, haber: { type: 'number' } } },
+            revisar: { type: 'object' }
+          }
+        }),
+        400: E400,
+        401: E401,
+        409: E409Contable
+      }
+    }
+  },
+  '/contabilidad/asientos': {
+    post: {
+      tags: ['Contabilidad'],
+      summary: 'Cargar un asiento manual (tiene que balancear)',
+      requestBody: cuerpo(ref('Asiento')),
+      responses: { 201: ok('Creado', ref('Asiento')), 400: E400, 401: E401, 404: E404, 409: E409Contable }
+    }
+  },
+  '/contabilidad/asientos/{id}': {
+    put: {
+      tags: ['Contabilidad'],
+      summary: 'Corregir un asiento manual de un mes abierto',
+      parameters: [idPath],
+      requestBody: cuerpo(ref('Asiento')),
+      responses: { 200: ok('Corregido', ref('Asiento')), 400: E400, 401: E401, 404: E404, 409: E409Contable }
+    },
+    delete: {
+      tags: ['Contabilidad'],
+      summary: 'Borrar un asiento manual de un mes abierto',
+      parameters: [idPath],
+      responses: { 200: ok('Borrado', borrado), 401: E401, 404: E404, 409: E409Contable }
+    }
+  },
+  '/contabilidad/clasificar': {
+    post: {
+      tags: ['Contabilidad'],
+      summary: 'Elegir la cuenta de un gasto, un ingreso o una factura',
+      requestBody: cuerpo({
+        type: 'object',
+        required: ['origen', 'id', 'cuentaId'],
+        properties: {
+          origen: { type: 'string', enum: ['gasto', 'ingreso', 'comprobante'] },
+          id: { type: 'integer' },
+          cuentaId: { type: 'integer' },
+          medioPago: { type: 'string', enum: ['banco', 'efectivo'], description: 'Solo para gastos' },
+          palabra: { type: 'string', description: 'Si viene, se recuerda la cuenta para esa palabra' }
+        }
+      }),
+      responses: { 200: ok('Clasificado', { type: 'object' }), 400: E400, 401: E401, 404: E404, 409: E409Contable }
+    }
+  },
+  '/contabilidad/mayor': {
+    get: {
+      tags: ['Contabilidad'],
+      summary: 'Movimientos y saldo de una cuenta',
+      parameters: [
+        { name: 'cuenta', in: 'query', required: true, schema: { type: 'integer' } },
+        { name: 'desde', in: 'query', required: true, schema: periodoTexto },
+        { name: 'hasta', in: 'query', required: true, schema: periodoTexto }
+      ],
+      responses: { 200: ok('Mayor', { type: 'object' }), 400: E400, 401: E401, 404: E404, 409: E409Contable }
+    }
+  },
+  '/contabilidad/sumas-y-saldos': {
+    get: {
+      tags: ['Contabilidad'],
+      summary: 'Balance de sumas y saldos, acumulado desde el primer mes',
+      parameters: [periodoQuery],
+      responses: { 200: ok('Sumas y saldos', { type: 'object' }), 400: E400, 401: E401, 409: E409Contable }
+    }
+  },
+  '/contabilidad/periodos/{periodo}/cerrar': {
+    post: {
+      tags: ['Contabilidad'],
+      summary: 'Cerrar el mes: guarda y numera los asientos',
+      parameters: [periodoPath],
+      responses: { 200: ok('Cerrado', { type: 'object' }), 400: E400, 401: E401, 409: E409Contable }
+    }
+  },
+  '/contabilidad/periodos/{periodo}/reabrir': {
+    post: {
+      tags: ['Contabilidad'],
+      summary: 'Reabrir el último mes cerrado',
+      parameters: [periodoPath],
+      responses: { 200: ok('Reabierto', { type: 'object' }), 400: E400, 401: E401, 409: E409Contable }
+    }
+  },
+
   // ---------- Historial ----------
   '/historial': {
     get: {
@@ -2802,6 +3030,7 @@ module.exports = {
     },
     { name: 'Insumos', description: 'Precios de insumos para el simulador (a mano o leyendo una cotización con IA)' },
     { name: 'IVA', description: 'Comprobantes, posición mensual estimada y cierre de períodos' },
+    { name: 'Contabilidad', description: 'Plan de cuentas, libro diario, mayor, sumas y saldos y cierre mensual' },
     { name: 'Historial' }
   ],
   components: {

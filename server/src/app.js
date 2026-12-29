@@ -65,12 +65,14 @@ app.use('/api/bienes', requireAuth, require('./routes/bienes.routes'));
 app.use('/api/bins', requireAuth, require('./routes/bins.routes'));
 app.use('/api/comprobantes', requireAuth, require('./routes/comprobantes.routes'));
 app.use('/api/iva', requireAuth, require('./routes/iva.routes'));
+app.use('/api/contabilidad', requireAuth, require('./routes/contabilidad.routes'));
 // Sin login: la vitrina pública que ven los compradores y el QR de las etiquetas.
 app.use('/api/vitrina-publica', require('./routes/vitrinaPublica.routes'));
 
 // Express reconoce el manejador de errores por sus 4 parámetros: `_next` tiene que estar aunque no se use.
 app.use((err, req, res, _next) => {
-  const status = err.status || err.statusCode;
+  // AG001: la base rechazó un cambio en un mes contable cerrado (migración 016).
+  const status = err.code === 'AG001' ? 409 : err.status || err.statusCode;
   // Un 4xx es un dato mal cargado, no una falla del servidor: no ensucia el log.
   if (!status || status >= 500) console.error(err);
   if (status) {
