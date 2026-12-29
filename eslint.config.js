@@ -34,6 +34,7 @@ module.exports = [
       'web/js/util.js',
       'web/js/simulador.js',
       'web/js/contable.js',
+      'web/js/factura-pdf.js',
       'web/js/shared.js'
     ],
     languageOptions: {
@@ -43,6 +44,7 @@ module.exports = [
         AgroTech: 'readonly',
         AgroSimulador: 'readonly',
         Contable: 'readonly',
+        FacturaPDF: 'readonly',
         escapeHtml: 'readonly',
         // Librerías de CDN
         Chart: 'readonly',
@@ -53,6 +55,10 @@ module.exports = [
   {
     files: ['web/js/shared.js'],
     languageOptions: { globals: { AgroAPI: 'readonly', AgroIcons: 'readonly' } }
+  },
+  {
+    files: ['web/js/factura-pdf.js'],
+    languageOptions: { globals: { AgroTech: 'readonly', Contable: 'readonly', QRCode: 'readonly' } }
   },
   {
     files: ['web/sw.js'],

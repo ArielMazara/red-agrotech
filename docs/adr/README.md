@@ -18,6 +18,7 @@ el sistema es como es, sin tener que adivinarlo.
 | [0010](0010-modulo-iva.md) | El IVA se calcula desde los comprobantes, como estimación, y el mes se cierra | Aceptada |
 | [0011](0011-estructura-del-repositorio.md) | El frontend va en `web/`, con el JavaScript y los estilos fuera de los HTML | Aceptada |
 | [0012](0012-contabilidad.md) | Los asientos se calculan desde los movimientos y se guardan al cerrar el mes | Aceptada |
+| [0013](0013-facturacion-arca.md) | La factura se guarda antes de pedir el CAE, y cada productor usa su propio certificado | Aceptada |
 
 ## Cómo agregar uno
 

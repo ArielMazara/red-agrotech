@@ -187,6 +187,8 @@ document.addEventListener('DOMContentLoaded', async function () {
       comprobante_registrado: 'receipt',
       comprobante_corregido: 'pencil',
       comprobante_anulado: 'trash',
+      factura_emitida: 'receipt',
+      facturacion_modo: 'key',
       password_cambiada: 'key'
     };
     const nombres = {
@@ -207,6 +209,8 @@ document.addEventListener('DOMContentLoaded', async function () {
       comprobante_registrado: 'Comprobante registrado',
       comprobante_corregido: 'Comprobante corregido',
       comprobante_anulado: 'Comprobante anulado',
+      factura_emitida: 'Factura emitida',
+      facturacion_modo: 'Modo de facturación cambiado',
       password_cambiada: 'Contraseña cambiada'
     };
 

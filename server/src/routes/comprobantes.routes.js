@@ -13,12 +13,18 @@ const LISTA = `
   SELECT c.id, c.operacion, c.tipo, c.punto_venta, c.numero, to_char(c.fecha, 'YYYY-MM-DD') AS fecha, c.periodo,
          c.cuit, c.razon_social, c.detalle, c.no_gravado::float, c.percepcion_iva::float, c.otros_tributos::float,
          c.total::float, c.anulado_en,
+         (SELECT f.id FROM facturas f WHERE f.comprobante_id = c.id) AS factura_id,
          COALESCE((SELECT json_agg(json_build_object('alicuota', a.alicuota, 'neto', a.neto, 'iva', a.iva,
                                                      'ivaComputable', a.iva_computable) ORDER BY a.alicuota)
                    FROM comprobante_alicuotas a WHERE a.comprobante_id = c.id), '[]') AS alicuotas,
          (SELECT COUNT(*)::int FROM gastos g WHERE g.comprobante_id = c.id)
            + (SELECT COUNT(*)::int FROM ingresos i WHERE i.comprobante_id = c.id) AS movimientos
   FROM comprobantes c`;
+
+// Lo que ya autorizó ARCA no se toca acá: se corrige con una nota de crédito.
+const exigirSinCae = c => {
+  if (c.factura_id) fallar('Tiene CAE de ARCA: corregila con una nota de crédito en Facturas', 409);
+};
 
 const buscar = async (id, productorId, cliente = db) =>
   (await cliente.query(`${LISTA} WHERE c.id = $1 AND c.productor_id = $2`, [id, productorId])).rows[0];
@@ -186,6 +192,7 @@ router.put('/:id', async (req, res) => {
     const actual = await buscar(id, req.productorId, cliente);
     if (!actual) fallar('Comprobante no encontrado', 404);
     if (actual.anulado_en) fallar('El comprobante está anulado', 409);
+    exigirSinCae(actual);
     if (actual.operacion !== c.operacion) fallar('No se puede pasar de compra a venta: anulalo y cargalo de nuevo');
     await exigirAbierto(req.productorId, actual.periodo, cliente);
     await exigirAbierto(req.productorId, c.periodo, cliente);
@@ -221,6 +228,7 @@ router.post('/:id/anular', async (req, res) => {
     const actual = await buscar(id, req.productorId, cliente);
     if (!actual) fallar('Comprobante no encontrado', 404);
     if (actual.anulado_en) fallar('El comprobante ya está anulado', 409);
+    exigirSinCae(actual);
     await exigirAbierto(req.productorId, actual.periodo, cliente);
     await cliente.query('UPDATE comprobantes SET anulado_en = now() WHERE id = $1', [id]);
     await cliente.query('DELETE FROM gastos WHERE comprobante_id = $1 AND creado_por_comprobante', [id]);

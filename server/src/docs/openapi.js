@@ -269,6 +269,12 @@ const periodoTexto = { type: 'string', pattern: '^\\d{4}-(0[1-9]|1[0-2])$', exam
 const periodoQuery = { name: 'periodo', in: 'query', required: true, schema: periodoTexto };
 const periodoPath = { name: 'periodo', in: 'path', required: true, schema: periodoTexto };
 const E409Contable = error('No se puede: mes contable cerrado, algo sin clasificar o falta elegir el primer mes');
+const E409Factura = error(
+  'No se puede: falta configurar algo, mes cerrado, factura pendiente o corresponde otro comprobante'
+);
+const E422Factura = error('ARCA rechazó la factura; `error` trae el motivo');
+const E503Arca = error('No se pudo conectar con ARCA');
+const ambiente = { type: 'string', enum: ['prueba', 'produccion'] };
 const importeIva = { type: 'number', minimum: 0, example: 0 };
 const comprobanteCuerpo = {
   type: 'object',
@@ -324,6 +330,75 @@ const comprobantePropiedades = {
 
 const schemas = {
   Comprobante: { type: 'object', properties: comprobantePropiedades },
+  ConexionArca: {
+    type: 'object',
+    description: 'Las claves privadas y el permiso de ARCA se guardan cifrados y no se devuelven',
+    properties: {
+      puntoVenta: { type: 'integer', nullable: true },
+      pedido: { type: 'string', nullable: true, description: 'Pedido de certificado (CSR) para subir a ARCA' },
+      certificado: { type: 'boolean' },
+      cuit: { type: 'string', nullable: true },
+      venceEn: { type: 'string', format: 'date-time', nullable: true },
+      probadaEn: { type: 'string', format: 'date-time', nullable: true }
+    }
+  },
+  ConfigFacturacion: {
+    type: 'object',
+    properties: {
+      disponible: { type: 'boolean', description: 'El servidor tiene la llave de cifrado' },
+      fiscal: { type: 'object', nullable: true },
+      emisor: { type: 'object', nullable: true },
+      ambiente,
+      conexiones: { type: 'object', properties: { prueba: ref('ConexionArca'), produccion: ref('ConexionArca') } },
+      facturaDePrueba: { type: 'boolean' },
+      fechas: { type: 'object', properties: { desde: fecha, hasta: fecha } },
+      topes: {
+        type: 'object',
+        properties: { credito: { type: 'number' }, sinIdentificar: { type: 'number' } }
+      }
+    }
+  },
+  ClienteFiscal: {
+    type: 'object',
+    required: ['razonSocial', 'documento', 'condicion'],
+    properties: {
+      id: { type: 'integer', readOnly: true },
+      razonSocial: { type: 'string', maxLength: 120 },
+      documento: { type: 'string', description: 'CUIT, o DNI si es consumidor final', example: '30-71234567-1' },
+      condicion: { type: 'string', enum: ['responsable_inscripto', 'monotributo', 'exento', 'consumidor_final'] },
+      domicilio: { type: 'string', maxLength: 160, nullable: true },
+      empresaGrande: { type: 'boolean', description: 'Según ARCA: puede corresponder Factura de Crédito Electrónica' },
+      activo: { type: 'boolean' }
+    }
+  },
+  Factura: {
+    type: 'object',
+    properties: {
+      id: { type: 'integer' },
+      ambiente,
+      estado: { type: 'string', enum: ['pendiente', 'autorizada', 'rechazada', 'descartada'] },
+      tipo: { type: 'string', enum: ['FA', 'FB', 'NCA', 'NCB'] },
+      puntoVenta: { type: 'integer' },
+      numero: { type: 'integer' },
+      fecha,
+      emisor: { type: 'object' },
+      cliente: { type: 'object' },
+      renglones: { type: 'array', items: { type: 'object' } },
+      alicuotas: { type: 'array', items: { type: 'object' } },
+      neto: { type: 'number' },
+      iva: { type: 'number' },
+      total: { type: 'number' },
+      cae: { type: 'string', nullable: true },
+      caeVencimiento: { ...fecha, nullable: true },
+      motivo: { type: 'string', nullable: true },
+      consultable: { type: 'boolean', description: 'Pendiente, y ya pasó la espera para consultarla' },
+      envioId: { type: 'integer', nullable: true },
+      comprobanteId: { type: 'integer', nullable: true, description: 'Su renglón en el libro IVA' },
+      acreditado: { type: 'number', description: 'Neto ya corregido con notas de crédito' },
+      asociada: { type: 'object', nullable: true, description: 'La factura que corrige' },
+      qr: { type: 'string', nullable: true, description: 'Texto del QR fiscal; vacío en modo prueba' }
+    }
+  },
   ConfigFiscal: {
     type: 'object',
     required: ['cuit', 'razonSocial', 'condicion', 'periodoInicial'],
@@ -2963,6 +3038,239 @@ const paths = {
       summary: 'Reabrir el último mes cerrado',
       parameters: [periodoPath],
       responses: { 200: ok('Reabierto', { type: 'object' }), 400: E400, 401: E401, 409: E409Contable }
+    }
+  },
+
+  // ---------- Facturación ARCA ----------
+  '/facturacion/config': {
+    get: {
+      tags: ['Facturación'],
+      summary: 'Emisor, modo de trabajo y estado de la conexión con ARCA',
+      responses: { 200: ok('Configuración', ref('ConfigFacturacion')), 401: E401 }
+    },
+    put: {
+      tags: ['Facturación'],
+      summary: 'Guardar los datos del emisor que lleva la factura',
+      requestBody: cuerpo({
+        type: 'object',
+        required: ['domicilio', 'ingresosBrutos', 'inicioActividades'],
+        properties: {
+          domicilio: { type: 'string', maxLength: 160 },
+          ingresosBrutos: { type: 'string', maxLength: 30 },
+          inicioActividades: fecha
+        }
+      }),
+      responses: { 200: ok('Configuración', ref('ConfigFacturacion')), 400: E400, 401: E401, 409: E409Factura }
+    }
+  },
+  '/facturacion/ambiente': {
+    put: {
+      tags: ['Facturación'],
+      summary: 'Pasar a prueba o a producción',
+      description: 'A producción se pasa con una factura de prueba emitida, la conexión probada y `confirmar: true`.',
+      requestBody: cuerpo({
+        type: 'object',
+        required: ['ambiente'],
+        properties: { ambiente, confirmar: { type: 'boolean' } }
+      }),
+      responses: { 200: ok('Configuración', ref('ConfigFacturacion')), 400: E400, 401: E401, 409: E409Factura }
+    }
+  },
+  '/facturacion/conexion': {
+    put: {
+      tags: ['Facturación'],
+      summary: 'Guardar el punto de venta de un modo',
+      requestBody: cuerpo({
+        type: 'object',
+        required: ['ambiente', 'puntoVenta'],
+        properties: { ambiente, puntoVenta: { type: 'integer', minimum: 1, maximum: 99998 } }
+      }),
+      responses: { 200: ok('Configuración', ref('ConfigFacturacion')), 400: E400, 401: E401, 409: E409Factura }
+    }
+  },
+  '/facturacion/conexion/pedido': {
+    post: {
+      tags: ['Facturación'],
+      summary: 'Generar la clave privada y el pedido de certificado',
+      requestBody: cuerpo({ type: 'object', required: ['ambiente'], properties: { ambiente } }),
+      responses: { 201: ok('Configuración', ref('ConfigFacturacion')), 400: E400, 401: E401, 409: E409Factura }
+    }
+  },
+  '/facturacion/conexion/certificado': {
+    put: {
+      tags: ['Facturación'],
+      summary: 'Subir el certificado que emitió ARCA para el último pedido',
+      requestBody: cuerpo({
+        type: 'object',
+        required: ['ambiente', 'certificado'],
+        properties: { ambiente, certificado: { type: 'string', description: 'Contenido del archivo .crt' } }
+      }),
+      responses: { 200: ok('Configuración', ref('ConfigFacturacion')), 400: E400, 401: E401, 409: E409Factura }
+    }
+  },
+  '/facturacion/conexion/probar': {
+    post: {
+      tags: ['Facturación'],
+      summary: 'Probar la conexión con ARCA; sin certificado, solo si sus servidores responden',
+      requestBody: cuerpo({ type: 'object', required: ['ambiente'], properties: { ambiente } }),
+      responses: {
+        200: ok('Resultado', {
+          type: 'object',
+          properties: {
+            servidores: { type: 'boolean' },
+            lista: { type: 'boolean' },
+            puntoVenta: { type: 'integer' },
+            ultimaFacturaA: { type: 'integer' }
+          }
+        }),
+        400: E400,
+        401: E401,
+        409: E409Factura,
+        503: E503Arca
+      }
+    }
+  },
+  '/facturacion/clientes': {
+    get: {
+      tags: ['Facturación'],
+      summary: 'Clientes a los que se factura',
+      responses: { 200: ok('Clientes', lista('ClienteFiscal')), 401: E401 }
+    },
+    post: {
+      tags: ['Facturación'],
+      summary: 'Agregar un cliente',
+      requestBody: cuerpo(ref('ClienteFiscal')),
+      responses: { 201: ok('Creado', ref('ClienteFiscal')), 400: E400, 401: E401, 409: E409Factura }
+    }
+  },
+  '/facturacion/clientes/{id}': {
+    put: {
+      tags: ['Facturación'],
+      summary: 'Corregir o desactivar un cliente (las facturas emitidas no cambian)',
+      parameters: [idPath],
+      requestBody: cuerpo(ref('ClienteFiscal')),
+      responses: { 200: ok('Cliente', ref('ClienteFiscal')), 400: E400, 401: E401, 404: E404, 409: E409Factura }
+    }
+  },
+  '/facturas': {
+    get: {
+      tags: ['Facturación'],
+      summary: 'Facturas del mes, las que quedaron sin respuesta y los envíos sin facturar',
+      parameters: [periodoQuery],
+      responses: {
+        200: ok('Facturas', {
+          type: 'object',
+          properties: { ambiente, facturas: lista('Factura'), envios: { type: 'array', items: { type: 'object' } } }
+        }),
+        400: E400,
+        401: E401
+      }
+    },
+    post: {
+      tags: ['Facturación'],
+      summary: 'Emitir una factura A o B',
+      description:
+        'La letra sale de la condición del cliente. En producción entra sola en IVA ventas y en el libro diario.',
+      requestBody: cuerpo({
+        type: 'object',
+        required: ['renglones'],
+        properties: {
+          clienteId: { type: 'integer', nullable: true, description: 'Vacío: consumidor final sin identificar' },
+          fecha: { ...fecha, description: 'Hasta 5 días antes o después de hoy. Si no viene, hoy' },
+          envioId: { type: 'integer', nullable: true },
+          renglones: {
+            type: 'array',
+            items: {
+              type: 'object',
+              required: ['descripcion', 'cantidad', 'precio', 'alicuota'],
+              properties: {
+                descripcion: { type: 'string', maxLength: 120 },
+                cantidad: { type: 'number' },
+                unidad: { type: 'string', example: 'kg' },
+                precio: { type: 'number', description: 'Sin IVA' },
+                alicuota: { type: 'number', example: 10.5 }
+              }
+            }
+          }
+        }
+      }),
+      responses: {
+        201: ok('Autorizada', ref('Factura')),
+        202: ok('ARCA no respondió: quedó pendiente', ref('Factura')),
+        400: E400,
+        401: E401,
+        404: E404,
+        409: E409Factura,
+        422: E422Factura,
+        503: E503Arca
+      }
+    }
+  },
+  '/facturas/{id}/nota-de-credito': {
+    post: {
+      tags: ['Facturación'],
+      summary: 'Corregir una factura, entera o en parte',
+      parameters: [idPath],
+      requestBody: cuerpo({
+        type: 'object',
+        required: ['motivo'],
+        properties: {
+          motivo: { type: 'string', maxLength: 120 },
+          netos: {
+            type: 'array',
+            description: 'Cuánto acreditar de cada alícuota, sin IVA. Si no viene, todo lo que falte',
+            items: { type: 'object', properties: { alicuota: { type: 'number' }, neto: { type: 'number' } } }
+          }
+        }
+      }),
+      responses: {
+        201: ok('Autorizada', ref('Factura')),
+        202: ok('ARCA no respondió: quedó pendiente', ref('Factura')),
+        400: E400,
+        401: E401,
+        404: E404,
+        409: E409Factura,
+        422: E422Factura,
+        503: E503Arca
+      }
+    }
+  },
+  '/facturas/{id}/consultar': {
+    post: {
+      tags: ['Facturación'],
+      summary: 'Preguntar a ARCA si autorizó una factura sin respuesta',
+      parameters: [idPath],
+      responses: {
+        200: ok('Resultado', { type: 'object', properties: { enArca: { type: 'boolean' }, factura: ref('Factura') } }),
+        401: E401,
+        404: E404,
+        409: E409Factura,
+        503: E503Arca
+      }
+    }
+  },
+  '/facturas/{id}/reintentar': {
+    post: {
+      tags: ['Facturación'],
+      summary: 'Volver a enviar una factura que ARCA no tiene',
+      parameters: [idPath],
+      responses: {
+        201: ok('Autorizada', ref('Factura')),
+        202: ok('ARCA no respondió: sigue pendiente', ref('Factura')),
+        401: E401,
+        404: E404,
+        409: E409Factura,
+        422: E422Factura,
+        503: E503Arca
+      }
+    }
+  },
+  '/facturas/{id}/descartar': {
+    post: {
+      tags: ['Facturación'],
+      summary: 'Abandonar una factura sin respuesta, si ARCA no la tiene',
+      parameters: [idPath],
+      responses: { 200: ok('Factura', ref('Factura')), 401: E401, 404: E404, 409: E409Factura, 503: E503Arca }
     }
   },
 

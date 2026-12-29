@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12251e">
+  <title>AgroTech — Facturas</title>
+  <link rel="manifest" href="manifest.json?v=2">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="css/tema.css?v=2">
+  <link rel="stylesheet" href="css/iva.css?v=4">
+  <link rel="stylesheet" href="css/facturas.css?v=1">
+</head>
+<body>
+<nav class="lateral" aria-label="Menú principal">
+  <div class="logo">AgroTech</div>
+  <a href="index.html">Inicio</a>
+  <h2>Finanzas</h2>
+  <a href="gastos.html">Gastos</a>
+  <a href="ingresos.html">Ingresos</a>
+  <a href="balance.html">Balance</a>
+  <a href="facturas.html" aria-current="page">Facturas</a>
+  <a href="iva.html">IVA</a>
+  <a href="contabilidad.html">Contabilidad</a>
+  <a href="inversiones.html">Inversiones</a>
+  <h2>Finca</h2>
+  <a href="campo.html">Campo</a>
+  <a href="envios.html">Envíos</a>
+  <a href="ventas.html">Ventas</a>
+  <h2>Comunidad</h2>
+  <a href="red.html">Red de productores</a>
+  <h2>Cuenta</h2>
+  <a href="n8n.html">WhatsApp y email</a>
+  <a href="configuracion.html">Configuración</a>
+</nav>
+
+<main>
+  <header class="cabecera">
+    <h1>Facturas</h1>
+    <div class="periodo">
+      <button type="button" id="mes-anterior" aria-label="Mes anterior">‹</button><span id="mes" aria-live="polite"></span><button type="button" id="mes-siguiente" aria-label="Mes siguiente">›</button>
+    </div>
+    <span class="estado" id="estado"></span>
+    <div class="acciones"><button type="button" class="btn p" data-accion="nueva" id="btn-nueva" hidden>Nueva factura</button></div>
+  </header>
+  <p class="aviso" id="error-carga" role="alert" hidden></p>
+  <p class="aviso" id="aviso-prueba" hidden>Modo prueba: las facturas van al ARCA de prueba. No tienen validez fiscal y no entran en IVA ni en Contabilidad.</p>
+
+  <div class="papel vacio" id="sin-empezar" hidden></div>
+
+  <div id="contenido" hidden>
+    <div class="solapas" role="tablist">
+      <button type="button" role="tab" data-solapa="emitidas" aria-controls="emitidas" aria-selected="true">Emitidas</button>
+      <button type="button" role="tab" data-solapa="clientes" aria-controls="clientes" aria-selected="false">Clientes</button>
+      <button type="button" role="tab" data-solapa="conexion" aria-controls="conexion" aria-selected="false">Conexión con ARCA</button>
+    </div>
+
+    <div id="emitidas" class="dos" role="tabpanel">
+      <div class="papel rueda" id="tabla-facturas"></div>
+      <div>
+        <h2 class="t">Para resolver</h2>
+        <ul class="papel pend" id="pendientes"></ul>
+      </div>
+    </div>
+    <div id="clientes" role="tabpanel" hidden>
+      <div class="titulo-tabla"><h2 class="t">A quién le facturás</h2><button type="button" class="btn" data-accion="cliente">Agregar cliente</button></div>
+      <div class="papel rueda" id="tabla-clientes"></div>
+    </div>
+    <div id="conexion" class="dos" role="tabpanel" hidden>
+      <div>
+        <label class="elegir">Conexión de<select id="conexion-de"><option value="prueba">Prueba</option><option value="produccion">Producción</option></select></label>
+        <ol class="papel pasos" id="pasos"></ol>
+      </div>
+      <div>
+        <h2 class="t">Modo de trabajo</h2>
+        <ul class="papel pend" id="modo"></ul>
+      </div>
+    </div>
+  </div>
+</main>
+
+<nav class="inferior" aria-label="Menú">
+  <a href="index.html">Inicio</a>
+  <a href="gastos.html">Gastos</a>
+  <a href="ingresos.html">Ingresos</a>
+  <a href="iva.html">IVA</a>
+  <a href="configuracion.html" aria-current="page">Más</a>
+</nav>
+
+<dialog id="dlg-factura" class="panel" aria-labelledby="titulo-factura"><form id="form-factura" novalidate>
+  <div class="cabecera" style="margin:0"><h2 id="titulo-factura" style="font-size:20px;font-weight:600">Nueva factura</h2><button type="button" class="btn" data-cerrar style="margin-left:auto">Cancelar</button></div>
+  <div id="datos-factura" class="campos">
+    <label id="grupo-envio">Traer datos de un envío<select name="envio"></select></label>
+    <div class="fila"><label>Cliente<select name="cliente"></select></label><label>Fecha<input name="fecha" type="date"></label></div>
+    <p class="nota" id="letra"></p>
+    <div id="renglones"></div>
+    <button type="button" class="enlace" data-accion="renglon" style="text-align:left">Agregar otro renglón</button>
+  </div>
+  <div id="repaso" class="campos" hidden></div>
+  <div class="sumas" id="sumas"></div>
+  <div class="tot"><span>Total</span><span class="num" id="total"></span></div>
+  <div class="freno" id="freno" role="alert" hidden></div>
+  <p class="error" role="alert"></p>
+  <div class="pie"><button type="button" class="btn" id="volver" data-accion="volver" hidden>Volver</button><button class="btn p">Revisar factura</button></div>
+</form></dialog>
+
+<dialog id="dlg-ver" class="panel" aria-labelledby="titulo-ver"><form method="dialog">
+  <div class="cabecera" style="margin:0"><h2 id="titulo-ver" style="font-size:20px;font-weight:600"></h2><button class="btn" style="margin-left:auto">Cerrar</button></div>
+  <div class="hoja" id="hoja"></div>
+  <p class="nota" id="registro"></p>
+  <div class="pie"><button type="button" class="btn" data-accion="corregir" id="btn-corregir">Corregir</button><button type="button" class="btn p" data-accion="pdf">Descargar PDF</button></div>
+</form></dialog>
+
+<dialog id="dlg-nota" class="panel" aria-labelledby="titulo-nota"><form id="form-nota" novalidate>
+  <div class="cabecera" style="margin:0"><h2 id="titulo-nota" style="font-size:20px;font-weight:600">Nota de crédito</h2><button type="button" class="btn" data-cerrar style="margin-left:auto">Cancelar</button></div>
+  <p class="nota" id="nota-de"></p>
+  <label>Motivo<input name="motivo" maxlength="120" autocomplete="off" placeholder="Por ejemplo, descuento por calidad"></label>
+  <div id="netos" class="campos"></div>
+  <div class="tot"><span>Total a acreditar</span><span class="num" id="total-nota"></span></div>
+  <p class="error" role="alert"></p>
+  <div class="pie"><button class="btn p">Emitir nota de crédito</button></div>
+</form></dialog>
+
+<dialog id="dlg-cliente" class="panel" aria-labelledby="titulo-cliente"><form id="form-cliente" novalidate>
+  <div class="cabecera" style="margin:0"><h2 id="titulo-cliente" style="font-size:20px;font-weight:600">Agregar cliente</h2><button type="button" class="btn" data-cerrar style="margin-left:auto">Cancelar</button></div>
+  <label>Condición ante el IVA<select name="condicion"><option value="responsable_inscripto">Responsable inscripto</option><option value="monotributo">Monotributo</option><option value="exento">Exento</option><option value="consumidor_final">Consumidor final</option></select></label>
+  <label>Razón social o nombre<input name="razonSocial" maxlength="120" autocomplete="off"></label>
+  <label><span id="rotulo-documento">CUIT</span><input name="documento" inputmode="numeric" autocomplete="off"></label>
+  <label>Domicilio<input name="domicilio" maxlength="160" autocomplete="off"></label>
+  <label class="tilde"><input type="checkbox" name="empresaGrande"><span>ARCA lo tiene como empresa grande. Desde cierto importe hay que hacerle Factura de Crédito Electrónica. Si no sabés, preguntale a tu contador.</span></label>
+  <label class="tilde" id="grupo-activo"><input type="checkbox" name="activo"><span>Activo. Si lo desactivás no se ofrece más; las facturas ya emitidas no cambian.</span></label>
+  <p class="error" role="alert"></p>
+  <div class="pie"><button class="btn p">Guardar cliente</button></div>
+</form></dialog>
+
+<dialog id="dlg-emisor" class="panel" aria-labelledby="titulo-emisor"><form id="form-emisor" novalidate>
+  <div class="cabecera" style="margin:0"><h2 id="titulo-emisor" style="font-size:20px;font-weight:600">Datos del emisor</h2><button type="button" class="btn" data-cerrar style="margin-left:auto">Cancelar</button></div>
+  <p class="nota">Salen impresos en la factura. El CUIT y la razón social son los que cargaste en IVA.</p>
+  <label>Domicilio comercial<input name="domicilio" maxlength="160" autocomplete="off"></label>
+  <div class="fila"><label>Ingresos Brutos<input name="ingresosBrutos" maxlength="30" autocomplete="off"></label><label>Inicio de actividades<input name="inicioActividades" type="date"></label></div>
+  <p class="error" role="alert"></p>
+  <div class="pie"><button class="btn p">Guardar datos</button></div>
+</form></dialog>
+
+<dialog id="dlg-certificado" class="panel" aria-labelledby="titulo-certificado"><form id="form-certificado" novalidate>
+  <div class="cabecera" style="margin:0"><h2 id="titulo-certificado" style="font-size:20px;font-weight:600">Certificado de ARCA</h2><button type="button" class="btn" data-cerrar style="margin-left:auto">Cancelar</button></div>
+  <div class="campos" id="ayuda-certificado"></div>
+  <label>Pedido de AgroTech<textarea id="texto-pedido" rows="5" readonly></textarea></label>
+  <div class="fila"><button type="button" class="btn" data-accion="copiar-pedido">Copiar pedido</button><button type="button" class="btn" data-accion="bajar-pedido">Descargar pedido</button></div>
+  <label>Archivo que te dio ARCA<input type="file" name="archivo" accept=".crt,.cer,.pem,.txt"></label>
+  <label>O pegá su texto<textarea name="certificado" rows="5" placeholder="-----BEGIN CERTIFICATE-----"></textarea></label>
+  <p class="error" role="alert"></p>
+  <div class="pie"><button class="btn p">Guardar certificado</button></div>
+</form></dialog>
+
+<dialog id="dlg-punto" class="panel" aria-labelledby="titulo-punto"><form id="form-punto" novalidate>
+  <div class="cabecera" style="margin:0"><h2 id="titulo-punto" style="font-size:20px;font-weight:600">Punto de venta</h2><button type="button" class="btn" data-cerrar style="margin-left:auto">Cancelar</button></div>
+  <p class="nota" id="ayuda-punto"></p>
+  <label>Número<input name="puntoVenta" type="number" min="1" max="99998" inputmode="numeric"></label>
+  <p class="error" role="alert"></p>
+  <div class="pie"><button class="btn p">Guardar</button></div>
+</form></dialog>
+
+<dialog id="dlg-confirmar" class="caja" aria-labelledby="titulo-confirmar"><form method="dialog">
+  <h2 id="titulo-confirmar" style="font-size:18px;font-weight:600"></h2>
+  <p class="nota" id="texto-confirmar"></p>
+  <div class="acciones"><button class="btn" value="no">Cancelar</button><button class="btn p" value="si" id="si-confirmar"></button></div>
+</form></dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script src="js/util.js?v=1"></script>
+<script src="js/api.js?v=31"></script>
+<script src="js/icons.js?v=4"></script>
+<script src="js/shared.js?v=18"></script>
+<script src="js/contable.js?v=1"></script>
+<script src="js/factura-pdf.js?v=1"></script>
+<script src="js/paginas/facturas.js?v=1"></script>
+</body>
+</html>
