@@ -192,6 +192,7 @@ red-agrotech/
 │   └── tests/               # Tests de la API (jest + supertest)
 ├── n8n/                     # Workflows para importar en N8N
 ├── scripts/                 # Backups de la base
+├── nube/                    # Servidor de N8N y respaldos diarios (ver nube/README.md)
 ├── docker/, docker-compose.yml  # Base + API + frontend + N8N con un comando
 ├── docs/                    # Decisiones (adr/), diseño y capturas
 └── .github/workflows/       # CI: lint y tests en cada PR
@@ -394,6 +395,8 @@ read -r -s -p "Pegá la DATABASE_URL: " U; echo
 (umask 077; printf '%s' "$U" > ~/.config/agrotech/db_url); unset U
 ./scripts/instalar-backup-semanal.sh            # instalar (también: --ver, --desinstalar)
 ```
+
+**En la nube:** [`nube/`](nube/README.md) tiene preparado el respaldo diario de la base, los documentos y N8N para cuando se contrate el servidor.
 
 La `DATABASE_URL` queda guardada en `~/.config/agrotech/db_url`; el script se niega a usarla si el archivo no es solo del usuario (`chmod 600`). Solo funciona con la PC encendida y Docker activo, y los backups se quedan en esa misma PC: hay que copiarlos a una carpeta privada de Drive.
 

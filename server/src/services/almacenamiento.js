@@ -1,6 +1,6 @@
 // Archivos en Supabase Storage, en un espacio privado (ver docs/adr/0014).
 // Es el único archivo que sabe dónde se guardan: para mudarse a otro servicio, se cambia acá.
-const { fallar } = require('./iva');
+const { fallar } = require('./errores');
 
 const ESPACIO = 'documentos';
 const SEGUNDOS_ENLACE = 300;

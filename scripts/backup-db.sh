@@ -20,7 +20,7 @@ set -euo pipefail
 DESTINO="${BACKUP_DIR:-$HOME/agrotech-backups}"
 ARCHIVO_URL="${AGROTECH_DB_URL_FILE:-$HOME/.config/agrotech/db_url}"
 IMAGEN="postgres:17-alpine"
-TABLAS_ESPERADAS=11
+TABLAS_ESPERADAS=40
 ARCHIVO=""
 PARCIAL=""
 

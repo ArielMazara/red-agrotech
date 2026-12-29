@@ -66,9 +66,9 @@ flowchart LR
 
 ### Backups
 
-1. Todas las madrugadas el servidor copia la base y los documentos nuevos. Guarda 30 días.
+1. Todas las madrugadas el servidor copia la base, los documentos nuevos y N8N. Guarda 30 días.
 2. Una vez por semana restaura la última copia en una base descartable y cuenta las filas, como hace hoy `verificar-backup.sh`.
-3. Si algo falla, manda un email.
+3. Si algo falla, o si el servidor se apagó y no avisa que salió bien, Healthchecks.io (gratis) manda un email.
 4. El backup de los viernes en la PC sigue: es la segunda copia, en otro lugar.
 
 Como máximo se puede perder un día de datos. Los backups tienen datos personales, así que **no se guardan en GitHub**: el repositorio es público.
@@ -81,7 +81,7 @@ Un monitor externo gratuito (UptimeRobot) revisa la API y N8N y manda un email. 
 
 | Paso | Horas | Quién | ¿Cuesta? |
 |---|---|---|---|
-| 1. Preparar y probar en la PC los archivos del servidor, los backups y la llave compartida | 3 | Claude y Ariel | No |
+| 1. Preparar y probar en la PC los archivos del servidor, los backups y la llave compartida (**hecho**, en `nube/`) | 3 | Claude y Ariel | No |
 | 2. Pasar la API al plan pago en Render | 0,5 | Ariel (es un pago) | Sí |
 | 3. Crear la cuenta y el servidor | 1 | Ariel, con guía | Sí |
 | 4. Instalar N8N, copiar los flujos y cambiar el túnel | 1,5 | Los dos | No |
@@ -112,4 +112,5 @@ En el paso 4 los avisos se cortan unos minutos: se detiene el N8N de la PC, se c
 - Supabase: <https://supabase.com/pricing>, <https://supabase.com/docs/guides/platform/backups>
 - DigitalOcean: <https://www.digitalocean.com/pricing/droplets>, <https://docs.digitalocean.com/platform/regional-availability/>
 - Hetzner: <https://www.hetzner.com/cloud/regular-performance/>
+- Healthchecks.io: <https://healthchecks.io/pricing/>
 - N8N: <https://n8n.io/pricing>, <https://docs.n8n.io/deploy/host-n8n/keep-n8n-running/backup-and-restore.md>
