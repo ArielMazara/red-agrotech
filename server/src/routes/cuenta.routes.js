@@ -2,6 +2,7 @@ const router = require('express').Router();
 const bcrypt = require('bcryptjs');
 const db = require('../db');
 const { loginLimiter } = require('../middleware/rateLimit');
+const almacenamiento = require('../services/almacenamiento');
 
 // Derecho de acceso: todo lo que AgroTech guarda del productor, en un JSON descargable.
 // Nunca incluye el hash de la contraseña ni los tokens de recuperación.
@@ -51,7 +52,8 @@ router.get('/exportar', async (req, res) => {
     reglasCuenta,
     asientos,
     lineasAsiento,
-    periodosContables
+    periodosContables,
+    documentos
   ] = await Promise.all([
     consulta('SELECT id, nombre, email, telefono, zona, cultivo_principal, creado_en FROM productores WHERE id = $1'),
     consulta('SELECT * FROM fincas WHERE productor_id = $1 ORDER BY id'),
@@ -102,7 +104,12 @@ router.get('/exportar', async (req, res) => {
     consulta(
       'SELECT l.* FROM lineas_asiento l JOIN asientos a ON a.id = l.asiento_id WHERE a.productor_id = $1 ORDER BY l.id'
     ),
-    consulta('SELECT * FROM periodos_contables WHERE productor_id = $1 ORDER BY periodo')
+    consulta('SELECT * FROM periodos_contables WHERE productor_id = $1 ORDER BY periodo'),
+    consulta(
+      `SELECT id, tipo, fecha, cuit, nombre, detalle, archivo, formato, tamano, comprobante_id, gasto_id, ingreso_id,
+              envio_id, certificacion_id, creado_en
+       FROM documentos WHERE productor_id = $1 ORDER BY fecha, id`
+    )
   ]);
 
   const hoy = new Date().toISOString().slice(0, 10);
@@ -152,7 +159,8 @@ router.get('/exportar', async (req, res) => {
       reglas: reglasCuenta,
       asientos: asientos.map(a => ({ ...a, lineas: lineasAsiento.filter(l => l.asiento_id === a.id) })),
       mesesCerrados: periodosContables
-    }
+    },
+    documentos
   });
 });
 
@@ -172,6 +180,8 @@ router.delete('/', loginLimiter, async (req, res) => {
     return res.status(403).json({ error: 'La contraseña no es correcta' });
   }
 
+  // Primero los archivos: si no se pueden borrar, la cuenta queda y se puede reintentar.
+  if (almacenamiento.disponible()) await almacenamiento.vaciar(req.productorId);
   await db.query('DELETE FROM productores WHERE id = $1', [req.productorId]);
   res.json({ message: 'Tu cuenta y todos tus datos fueron eliminados' });
 });

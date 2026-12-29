@@ -201,6 +201,13 @@ const AgroAPI = (function () {
     reintentarFactura: id => post(`/facturas/${id}/reintentar`, {}),
     descartarFactura: id => post(`/facturas/${id}/descartar`, {}),
 
+    getDocumentos: filtro => get(`/documentos?${new URLSearchParams(filtro)}`),
+    getMovimientosDocumentos: () => get('/documentos/movimientos'),
+    subirDocumento: datos => post('/documentos', datos),
+    corregirDocumento: (id, datos) => put(`/documentos/${id}`, datos),
+    getEnlaceDocumento: id => get(`/documentos/${id}/enlace`),
+    borrarDocumento: id => del(`/documentos/${id}`),
+
     getConfigContable: () => get('/contabilidad/config'),
     guardarConfigContable: datos => put('/contabilidad/config', datos),
     getCuentas: () => get('/contabilidad/cuentas'),

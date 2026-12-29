@@ -1,4 +1,4 @@
-const CACHE_NAME = 'agrotech-v43-2026';
+const CACHE_NAME = 'agrotech-v44-2026';
 const urlsToCache = [
   './',
   './login.html',
@@ -19,9 +19,11 @@ const urlsToCache = [
   './facturas.html',
   './iva.html',
   './contabilidad.html',
+  './documentos.html',
   './css/acceso.css',
   './css/campo.css',
   './css/contabilidad.css',
+  './css/documentos.css',
   './css/envios.css',
   './css/facturas.css',
   './css/iva.css',
@@ -30,6 +32,7 @@ const urlsToCache = [
   './css/tema.css',
   './css/ventas.css',
   './js/api.js',
+  './js/archivos.js',
   './js/campo-cosecha.js',
   './js/campo-maquinaria.js',
   './js/campo-stock.js',
@@ -46,6 +49,7 @@ const urlsToCache = [
   './js/paginas/campo.js',
   './js/paginas/configuracion.js',
   './js/paginas/contabilidad.js',
+  './js/paginas/documentos.js',
   './js/paginas/envios.js',
   './js/paginas/facturas.js',
   './js/paginas/forgot-password.js',
@@ -127,9 +131,9 @@ self.addEventListener('fetch', event => {
         })
         .catch(() => caches.match(request, { ignoreSearch: true }))
     );
-  } else {
+  } else if (['cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'].includes(url.hostname)) {
     // 3. "Cache First" para las librerías de CDN (Chart.js, jsPDF): tienen la versión en la URL
-    // y nunca cambian.
+    // y nunca cambian. Lo demás (los documentos del productor) no se guarda en el navegador.
     event.respondWith(
       caches.match(request).then(response => {
         return (

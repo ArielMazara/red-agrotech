@@ -68,6 +68,7 @@ app.use('/api/iva', requireAuth, require('./routes/iva.routes'));
 app.use('/api/contabilidad', requireAuth, require('./routes/contabilidad.routes'));
 app.use('/api/facturacion', requireAuth, require('./routes/facturacion.routes'));
 app.use('/api/facturas', requireAuth, require('./routes/facturas.routes'));
+app.use('/api/documentos', requireAuth, require('./routes/documentos.routes'));
 // Sin login: la vitrina pública que ven los compradores y el QR de las etiquetas.
 app.use('/api/vitrina-publica', require('./routes/vitrinaPublica.routes'));
 

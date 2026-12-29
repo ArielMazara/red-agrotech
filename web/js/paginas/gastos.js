@@ -125,6 +125,7 @@ document.addEventListener('DOMContentLoaded', async function () {
           <div style="font-size:0.8125rem;color:var(--text-muted);">${escapeHtml(AT.getNombreLote(g.loteId))} · ${g.estado === 'programado' ? 'Vence ' + AT.formatDate(g.fecha) : 'Liquidado'}${g.movimientoStockId ? ' · en Stock' : ''}</div>
         </div>
         <div class="list-item-value" style="margin-right:4px;">${AT.formatMoney(g.monto)}</div>
+        <a class="btn btn-sm btn-secondary" href="documentos.html?vinculo=gasto-${g.id}" title="Documentos" aria-label="Documentos"><span class="ico" data-icon="file-text"></span></a>
         <button type="button" class="btn btn-sm btn-secondary" data-editar-gasto="${g.id}" title="Editar"><span class="ico" data-icon="pencil"></span></button>
         <button type="button" class="btn btn-sm btn-secondary" data-borrar-gasto="${g.id}" title="Borrar"><span class="ico" data-icon="trash"></span></button>
       </div>

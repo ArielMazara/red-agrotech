@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12251e">
+  <title>AgroTech — Documentos</title>
+  <link rel="manifest" href="manifest.json?v=2">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="css/tema.css?v=2">
+  <link rel="stylesheet" href="css/iva.css?v=5">
+  <link rel="stylesheet" href="css/documentos.css?v=1">
+</head>
+<body>
+<nav class="lateral" aria-label="Menú principal">
+  <div class="logo">AgroTech</div>
+  <a href="index.html">Inicio</a>
+  <h2>Finanzas</h2>
+  <a href="gastos.html">Gastos</a>
+  <a href="ingresos.html">Ingresos</a>
+  <a href="balance.html">Balance</a>
+  <a href="facturas.html">Facturas</a>
+  <a href="iva.html">IVA</a>
+  <a href="contabilidad.html">Contabilidad</a>
+  <a href="documentos.html" aria-current="page">Documentos</a>
+  <a href="inversiones.html">Inversiones</a>
+  <h2>Finca</h2>
+  <a href="campo.html">Campo</a>
+  <a href="envios.html">Envíos</a>
+  <a href="ventas.html">Ventas</a>
+  <h2>Comunidad</h2>
+  <a href="red.html">Red de productores</a>
+  <h2>Cuenta</h2>
+  <a href="n8n.html">WhatsApp y email</a>
+  <a href="configuracion.html">Configuración</a>
+</nav>
+
+<main>
+  <header class="cabecera">
+    <h1>Documentos</h1>
+    <div class="acciones"><button type="button" class="btn" data-accion="zip" id="btn-zip">Descargar mes</button><button type="button" class="btn p" data-accion="subir" id="btn-subir" hidden>Subir documento</button></div>
+  </header>
+  <p class="aviso" id="error-carga" role="alert" hidden></p>
+  <p class="aviso" id="sin-servicio" hidden>Guardar documentos todavía no está habilitado en el servidor.</p>
+  <p class="solo-de" id="solo-de" hidden><span id="solo-de-texto"></span><a class="enlace" href="documentos.html">Ver todos los documentos</a></p>
+
+  <div class="dos" id="contenido" hidden>
+    <div>
+      <div class="filtros" id="filtros">
+        <input id="buscar" type="search" aria-label="Buscar" placeholder="Buscar por nombre, CUIT o detalle">
+        <select id="filtro-tipo" aria-label="Tipo"></select>
+        <select id="filtro-mes" aria-label="Mes"></select>
+      </div>
+      <div class="papel rueda" id="tabla"></div>
+    </div>
+    <div>
+      <section id="caja-faltan"><h2 class="t">Falta el archivo</h2><ul class="papel pend" id="faltan"></ul></section>
+      <section><h2 class="t">Espacio</h2><div class="papel espacio" id="espacio"></div></section>
+    </div>
+  </div>
+</main>
+
+<nav class="inferior" aria-label="Menú">
+  <a href="index.html">Inicio</a>
+  <a href="gastos.html">Gastos</a>
+  <a href="ingresos.html">Ingresos</a>
+  <a href="iva.html">IVA</a>
+  <a href="configuracion.html" aria-current="page">Más</a>
+</nav>
+
+<dialog id="dlg-documento" class="panel" aria-labelledby="titulo-documento"><form id="form-documento" novalidate>
+  <div class="cabecera" style="margin:0"><h2 id="titulo-documento" style="font-size:20px;font-weight:600"></h2><button type="button" class="btn" data-cerrar style="margin-left:auto">Cancelar</button></div>
+  <div class="soltar" id="soltar">
+    <p id="elegido" aria-live="polite"></p>
+    <div class="botones"><button type="button" class="btn con-camara" data-accion="foto">Sacar foto</button><button type="button" class="btn" data-accion="archivo">Elegir archivo</button></div>
+    <input type="file" id="entrada-foto" accept="image/*" capture="environment" hidden>
+    <input type="file" id="entrada-archivo" accept="image/*,application/pdf" hidden>
+  </div>
+  <label>Corresponde a<select name="vinculo"></select></label>
+  <div class="fila"><label>Tipo<select name="tipo"></select></label><label>Fecha<input name="fecha" type="date"></label></div>
+  <div class="fila"><label>De quién es<input name="nombre" maxlength="120" autocomplete="off"></label><label>CUIT (opcional)<input name="cuit" inputmode="numeric" autocomplete="off"></label></div>
+  <label>Detalle (opcional)<input name="detalle" maxlength="160" autocomplete="off"></label>
+  <p class="error" role="alert"></p>
+  <div class="pie"><button class="btn p" id="btn-guardar"></button></div>
+</form></dialog>
+
+<dialog id="dlg-ver" class="panel" aria-labelledby="titulo-ver"><form method="dialog">
+  <div class="cabecera" style="margin:0"><h2 id="titulo-ver" style="font-size:20px;font-weight:600"></h2><button class="btn" style="margin-left:auto">Cerrar</button></div>
+  <div class="vista" id="vista"></div>
+  <dl class="datos" id="datos"></dl>
+  <p class="nota" id="nota-cerrado"></p>
+  <div class="pie"><button type="button" class="btn peligro" data-accion="borrar" id="btn-borrar">Borrar</button><button type="button" class="btn" data-accion="corregir">Corregir</button><button type="button" class="btn p" data-accion="descargar" id="btn-descargar">Descargar</button></div>
+</form></dialog>
+
+<dialog id="dlg-zip" class="panel" aria-labelledby="titulo-zip"><form method="dialog">
+  <div class="cabecera" style="margin:0"><h2 id="titulo-zip" style="font-size:20px;font-weight:600"></h2><button class="btn" style="margin-left:auto">Cancelar</button></div>
+  <p class="nota">Se descarga un ZIP para que se lo mandes a tu contador. Trae los archivos ordenados y una planilla con el índice.</p>
+  <ul class="papel pend" id="lista-zip"></ul>
+  <p class="aviso" id="faltan-zip" style="margin:0"></p>
+  <p class="error" id="error-zip" role="alert"></p>
+  <div class="pie"><button type="button" class="btn p" data-accion="bajar-zip" id="btn-bajar-zip">Descargar ZIP</button></div>
+</form></dialog>
+
+<dialog id="dlg-confirmar" class="caja" aria-labelledby="titulo-confirmar"><form method="dialog">
+  <h2 id="titulo-confirmar" style="font-size:18px;font-weight:600"></h2>
+  <p class="nota" id="texto-confirmar"></p>
+  <div class="acciones"><button class="btn" value="no">Cancelar</button><button class="btn p" value="si" id="si-confirmar"></button></div>
+</form></dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="js/util.js?v=1"></script>
+<script src="js/api.js?v=32"></script>
+<script src="js/icons.js?v=4"></script>
+<script src="js/shared.js?v=18"></script>
+<script src="js/contable.js?v=1"></script>
+<script src="js/archivos.js?v=1"></script>
+<script src="js/paginas/documentos.js?v=1"></script>
+</body>
+</html>

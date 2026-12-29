@@ -473,6 +473,7 @@
       return;
     }
     editando = null;
+    fotoLeida = null;
     form.reset();
     opciones(F.tipo, Object.entries(TIPOS), 'FA');
     F.operacion.value = operacion;
@@ -496,6 +497,8 @@
     F.operacion.disabled = !!editando;
     $('campos').disabled = !editable;
     $('btn-anular').hidden = !editando || !editable;
+    $('btn-documentos').hidden = !editando;
+    if (editando) $('btn-documentos').href = `documentos.html?vinculo=comprobante-${editando.id}`;
     $('btn-guardar').hidden = !editable;
     $('btn-guardar').textContent = editando ? 'Guardar cambios' : 'Guardar comprobante';
     $('error-comprobante').textContent = '';
@@ -587,6 +590,26 @@
     return datos;
   }
 
+  // La foto que leyó la IA queda como documento del comprobante. Si falla, devuelve el motivo:
+  // el comprobante ya está guardado y no hay que volver a cargarlo.
+  async function guardarFoto(c) {
+    if (!fotoLeida) return null;
+    try {
+      await AgroAPI.subirDocumento({
+        ...fotoLeida,
+        tipo: 'factura',
+        fecha: c.fecha,
+        cuit: c.cuit,
+        nombre: c.razon_social,
+        detalle: c.detalle.slice(0, 160),
+        vinculo: { tipo: 'comprobante', id: c.id }
+      });
+      return null;
+    } catch (err) {
+      return err.message;
+    }
+  }
+
   form.addEventListener('submit', async e => {
     e.preventDefault();
     const boton = $('btn-guardar');
@@ -597,11 +620,13 @@
       const c = editando
         ? await AgroAPI.corregirComprobante(editando.id, datos)
         : await AgroAPI.crearComprobante(datos);
+      const sinFoto = editando ? null : await guardarFoto(c);
       $('dlg-comprobante').close();
       estado.periodo = c.periodo;
       await cargar();
       solapa(`${c.operacion}s`);
-      avisar(editando ? 'Cambios guardados' : 'Comprobante guardado');
+      if (sinFoto) avisar(`Comprobante guardado, pero la foto no quedó adjunta: ${sinFoto}`, 'error');
+      else avisar(editando ? 'Cambios guardados' : 'Comprobante guardado');
     } catch (err) {
       $('error-comprobante').textContent = err.message;
       $('error-comprobante').scrollIntoView({ block: 'nearest' });
@@ -658,30 +683,7 @@
   });
 
   // ---------- Lectura con IA ----------
-  const aBase64 = blob =>
-    new Promise((listo, falla) => {
-      const lector = new FileReader();
-      lector.onload = () => listo(lector.result.split(',')[1]);
-      lector.onerror = () => falla(new Error('No se pudo leer el archivo'));
-      lector.readAsDataURL(blob);
-    });
-
-  // Las fotos del celular pesan varios MB: se achican antes de mandarlas, para no gastar datos en el campo.
-  async function achicar(archivo) {
-    if (archivo.type === 'application/pdf') return archivo;
-    const imagen = await createImageBitmap(archivo);
-    const escala = Math.min(1, 2000 / Math.max(imagen.width, imagen.height));
-    const lienzo = document.createElement('canvas');
-    lienzo.width = Math.round(imagen.width * escala);
-    lienzo.height = Math.round(imagen.height * escala);
-    const ctx = lienzo.getContext('2d');
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(0, 0, lienzo.width, lienzo.height);
-    ctx.drawImage(imagen, 0, 0, lienzo.width, lienzo.height);
-    return new Promise((listo, falla) =>
-      lienzo.toBlob(b => (b ? listo(b) : falla(new Error('No se pudo leer la foto'))), 'image/jpeg', 0.85)
-    );
-  }
+  let fotoLeida = null;
 
   $('btn-ia').addEventListener('click', () => $('archivo-ia').click());
   $('archivo-ia').addEventListener('change', async e => {
@@ -690,15 +692,12 @@
     if (!archivo) return;
     const boton = $('btn-ia');
     $('error-comprobante').textContent = '';
-    if (archivo.size > 10 * 1024 * 1024 && archivo.type === 'application/pdf') {
-      $('error-comprobante').textContent = 'El PDF pesa más de 10 MB. Probá con una foto.';
-      return;
-    }
     boton.disabled = true;
     boton.textContent = 'Leyendo…';
     try {
-      const listo = await achicar(archivo);
-      const l = await AgroAPI.leerComprobante({ archivoBase64: await aBase64(listo), mediaType: listo.type });
+      const listo = await Archivos.preparar(archivo);
+      const l = await AgroAPI.leerComprobante({ archivoBase64: listo.archivoBase64, mediaType: listo.formato });
+      fotoLeida = { archivoBase64: listo.archivoBase64, archivo: listo.nombre };
       const modo = F.operacion.value === 'compra' ? F.modo.value : undefined;
       const mesFactura = l.fecha ? l.fecha.slice(0, 7) : estado.periodo;
       llenar({
@@ -799,10 +798,7 @@
   function exportar() {
     const lista = estado.comprobantes.filter(c => !c.anulado_en);
     if (!lista.length) return avisar('No hay comprobantes en este mes', 'info');
-    // Un texto que empieza con = + - @ se ejecutaría como fórmula en la planilla.
-    const celda = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const texto = v => celda(/^[=+\-@\t\r]/.test(v || '') ? `'${v}` : v);
-    const importe = n => celda(n.toFixed(2).replace('.', ','));
+    const { celda, texto, importe } = Archivos;
     const filas = [
       [
         'Operación',
@@ -847,12 +843,7 @@
         ]);
       });
     }
-    const csv = '\ufeff' + filas.map(f => f.join(';')).join('\r\n');
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-    a.download = `libro-iva-${estado.periodo}.csv`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    Archivos.guardar(Archivos.planilla(filas), `libro-iva-${estado.periodo}.csv`);
     avisar('Planilla exportada');
   }
 

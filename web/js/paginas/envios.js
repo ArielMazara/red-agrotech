@@ -200,6 +200,7 @@ document.addEventListener('DOMContentLoaded', async function () {
       `
           : ''
       }
+      <a class="btn btn-sm btn-ghost" style="margin-top:10px;" href="documentos.html?vinculo=envio-${e.id}"><span class="ico" data-icon="file-text"></span> Documentos</a>
       ${bloqueRemito(e)}
     `;
 

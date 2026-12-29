@@ -273,6 +273,8 @@ const E409Factura = error(
   'No se puede: falta configurar algo, mes cerrado, factura pendiente o corresponde otro comprobante'
 );
 const E422Factura = error('ARCA rechazó la factura; `error` trae el motivo');
+const E409Documento = error('No se puede: archivo repetido, sin espacio o movimiento de un mes cerrado');
+const E503Archivos = error('No se pudo usar el almacenamiento, o el servidor no lo tiene configurado');
 const E503Arca = error('No se pudo conectar con ARCA');
 const ambiente = { type: 'string', enum: ['prueba', 'produccion'] };
 const importeIva = { type: 'number', minimum: 0, example: 0 };
@@ -370,6 +372,45 @@ const schemas = {
       empresaGrande: { type: 'boolean', description: 'Según ARCA: puede corresponder Factura de Crédito Electrónica' },
       activo: { type: 'boolean' }
     }
+  },
+  DatosDocumento: {
+    type: 'object',
+    required: ['tipo', 'fecha', 'nombre'],
+    properties: {
+      tipo: {
+        type: 'string',
+        enum: ['factura', 'remito', 'dtv', 'certificado', 'contrato', 'extracto', 'otro']
+      },
+      fecha,
+      cuit: { type: 'string', nullable: true },
+      nombre: { type: 'string', maxLength: 120, description: 'De quién es' },
+      detalle: { type: 'string', maxLength: 160, nullable: true },
+      vinculo: {
+        type: 'object',
+        nullable: true,
+        description: 'Un gasto o un ingreso con comprobante se une a su comprobante',
+        properties: {
+          tipo: { type: 'string', enum: ['comprobante', 'gasto', 'ingreso', 'envio', 'certificacion'] },
+          id: { type: 'integer' }
+        }
+      }
+    }
+  },
+  Documento: {
+    allOf: [
+      ref('DatosDocumento'),
+      {
+        type: 'object',
+        properties: {
+          id: { type: 'integer' },
+          periodo: { ...periodoTexto, description: 'El mes del comprobante o, si no tiene, el de la fecha' },
+          archivo: { type: 'string' },
+          formato: { type: 'string', example: 'application/pdf' },
+          tamano: { type: 'integer', description: 'En bytes' },
+          cerrado: { type: 'boolean', description: 'El movimiento es de un mes cerrado: no se puede borrar' }
+        }
+      }
+    ]
   },
   Factura: {
     type: 'object',
@@ -3274,6 +3315,104 @@ const paths = {
     }
   },
 
+  // ---------- Documentos ----------
+  '/documentos': {
+    get: {
+      tags: ['Documentos'],
+      summary: 'Documentos de un mes o de un movimiento, compras sin archivo y espacio usado',
+      parameters: [
+        { ...periodoQuery, required: false, description: 'Si no viene, todos los meses' },
+        {
+          name: 'vinculo',
+          in: 'query',
+          schema: { type: 'string', example: 'envio-12' },
+          description: 'Los de un movimiento: comprobante, gasto, ingreso, envio o certificacion, y su id'
+        }
+      ],
+      responses: {
+        200: ok('Documentos', {
+          type: 'object',
+          properties: {
+            documentos: lista('Documento'),
+            faltan: { type: 'array', items: { type: 'object' }, description: 'Solo si viene periodo' },
+            movimiento: { type: 'object', nullable: true, description: 'Solo si viene vinculo' },
+            espacio: {
+              type: 'object',
+              properties: { usado: { type: 'integer' }, limite: { type: 'integer' } },
+              description: 'En bytes'
+            },
+            disponible: { type: 'boolean', description: 'false si el servidor no tiene almacenamiento' }
+          }
+        }),
+        400: E400,
+        401: E401,
+        404: E404
+      }
+    },
+    post: {
+      tags: ['Documentos'],
+      summary: 'Subir una foto o un PDF',
+      description: 'Hasta 10 MB por archivo y 300 MB por productor. El formato se reconoce por el contenido.',
+      requestBody: cuerpo({
+        allOf: [
+          ref('DatosDocumento'),
+          {
+            type: 'object',
+            required: ['archivoBase64'],
+            properties: {
+              archivoBase64: { type: 'string', format: 'byte' },
+              archivo: { type: 'string', maxLength: 160, description: 'Nombre original' }
+            }
+          }
+        ]
+      }),
+      responses: {
+        201: ok('Guardado', ref('Documento')),
+        400: E400,
+        401: E401,
+        404: E404,
+        409: E409Documento,
+        413: error('Pesa más de 10 MB'),
+        503: E503Archivos
+      }
+    }
+  },
+  '/documentos/movimientos': {
+    get: {
+      tags: ['Documentos'],
+      summary: 'Últimos movimientos a los que se puede unir un documento',
+      responses: { 200: ok('Movimientos', { type: 'array', items: { type: 'object' } }), 401: E401 }
+    }
+  },
+  '/documentos/{id}': {
+    put: {
+      tags: ['Documentos'],
+      summary: 'Corregir los datos o el movimiento de un documento',
+      parameters: [idPath],
+      requestBody: cuerpo(ref('DatosDocumento')),
+      responses: { 200: ok('Corregido', ref('Documento')), 400: E400, 401: E401, 404: E404, 409: E409Documento }
+    },
+    delete: {
+      tags: ['Documentos'],
+      summary: 'Borrar un documento y su archivo',
+      parameters: [idPath],
+      responses: { 200: ok('Borrado', borrado), 401: E401, 404: E404, 409: E409Documento, 503: E503Archivos }
+    }
+  },
+  '/documentos/{id}/enlace': {
+    get: {
+      tags: ['Documentos'],
+      summary: 'Dirección para abrir el archivo, que vence a los 5 minutos',
+      parameters: [idPath],
+      responses: {
+        200: ok('Enlace', { type: 'object', properties: { url: { type: 'string' }, segundos: { type: 'integer' } } }),
+        401: E401,
+        404: E404,
+        503: E503Archivos
+      }
+    }
+  },
+
   // ---------- Historial ----------
   '/historial': {
     get: {
@@ -3339,6 +3478,7 @@ module.exports = {
     { name: 'Insumos', description: 'Precios de insumos para el simulador (a mano o leyendo una cotización con IA)' },
     { name: 'IVA', description: 'Comprobantes, posición mensual estimada y cierre de períodos' },
     { name: 'Contabilidad', description: 'Plan de cuentas, libro diario, mayor, sumas y saldos y cierre mensual' },
+    { name: 'Documentos', description: 'Fotos y PDF de comprobantes, contratos y extractos' },
     { name: 'Historial' }
   ],
   components: {

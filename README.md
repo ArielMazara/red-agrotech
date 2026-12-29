@@ -302,6 +302,7 @@ Probado end-to-end (Postgres real vía Docker): registro → login → gastos �
 | `config_fiscal`, `comprobantes`, `comprobante_alicuotas`, `retenciones_iva`, `periodos_iva` | Módulo IVA: datos fiscales, comprobantes con sus alícuotas, retenciones y meses cerrados (ver [migración 015](server/migrations/015-iva.sql)) |
 | `config_contable`, `cuentas`, `reglas_cuenta`, `asientos`, `lineas_asiento`, `periodos_contables` | Contabilidad: plan de cuentas, palabras que eligen la cuenta, asientos y meses cerrados (ver [migración 016](server/migrations/016-contabilidad.sql)) |
 | `config_facturacion`, `conexiones_arca`, `clientes_fiscales`, `facturas` | Facturación ARCA: datos del emisor, certificados cifrados, clientes y facturas con su CAE (ver [migración 017](server/migrations/017-facturacion.sql)) |
+| `documentos` | Fotos y PDF: datos, movimiento al que corresponden y dónde está el archivo (ver [migración 018](server/migrations/018-documentos.sql)) |
 | `envios` | Envíos de materia prima a la fábrica o la bodega, con su DTV-e y los kg de balanza (ver [migración 002](server/migrations/002-envios.sql)) |
 
 El esquema completo está en [`server/schema.sql`](server/schema.sql).
@@ -402,7 +403,7 @@ Ya está desplegado y probado en producción.
 
 Los dos servicios de Render se despliegan solos desde `main` de este repositorio: **todo PR fusionado sale publicado**. Para volver atrás, en Render: servicio → Deploys → Rollback.
 
-- **Backend (Render)**: https://agrotech-api-719u.onrender.com — Web Service Free, con runtime Node (no Docker). Build Command `cd server && npm install` y Start Command `cd server && npm start`. Variables: `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGIN` (los dominios del frontend separados por coma; `*` lo deja abierto), `ARCA_CLAVE_CIFRADO` (sin ella no se puede facturar).
+- **Backend (Render)**: https://agrotech-api-719u.onrender.com — Web Service Free, con runtime Node (no Docker). Build Command `cd server && npm install` y Start Command `cd server && npm start`. Variables: `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGIN` (los dominios del frontend separados por coma; `*` lo deja abierto), `ARCA_CLAVE_CIFRADO` (sin ella no se puede facturar), `SUPABASE_URL` y `SUPABASE_SECRET_KEY` (sin ellas no se guardan documentos).
   - ⚠️ Plan free: se duerme a los 15 min de inactividad, el primer request después puede tardar ~50s.
   - El esquema (`schema.sql`) no se aplica solo — hay que correr `npm run migrate` una vez apuntando `DATABASE_URL` a la base (se hizo manualmente desde la terminal local para este deploy).
 - **Frontend (Render)**: https://www.redagrotech.com.ar — Static Site `agrotech-frontend-d2qd.onrender.com`. Publica la carpeta `web` (Publish Directory) tal cual, sin build.
@@ -748,6 +749,21 @@ Requiere la variable `ARCA_CLAVE_CIFRADO` (`openssl rand -hex 32`), que cifra lo
 
 El diseño está en [`docs/diseno/modulo-facturacion.md`](docs/diseno/modulo-facturacion.md) y las decisiones en el [ADR 0013](docs/adr/0013-facturacion-arca.md).
 
+## 📎 Módulo Documentos
+
+Pantalla `documentos.html`: la foto o el PDF de cada comprobante, unido a su movimiento. **Está probado contra un almacenamiento simulado; falta probarlo con el de Supabase.**
+
+- **Se entra desde** el menú, o con el botón Documentos de un comprobante, gasto, ingreso, envío o certificación.
+- **Las fotos se achican** antes de subir. La que lee la IA en IVA queda adjunta sola.
+- **Se busca** por nombre, CUIT, detalle, tipo y mes, y se listan las compras sin archivo.
+- **ZIP del mes** para el contador, con los archivos en carpetas y una planilla índice.
+- **Privado:** cada archivo se abre con un enlace que vence a los 5 minutos.
+- **Límites:** 10 MB por archivo y 300 MB por productor. No reemplaza al papel.
+
+Para activarlo: crear en Supabase Storage el espacio **privado** `documentos` y cargar `SUPABASE_URL` y `SUPABASE_SECRET_KEY` en el servidor. El backup de la base no trae los archivos: se copian con `node scripts/backup-documentos.js`.
+
+El diseño está en [`docs/diseno/modulo-documentos.md`](docs/diseno/modulo-documentos.md) y las decisiones en el [ADR 0014](docs/adr/0014-documentos.md).
+
 ## 📷 Escaneo de Facturas con IA
 
 Desde `gastos.html` (Cargar Gasto), el botón **"Escanear factura"** abre la cámara del celular, le saca una foto al ticket/factura y la manda al backend. Ahí, `server/src/services/facturas.js` se la pasa a **Claude Haiku 4.5** (API de Anthropic, con visión) pidiéndole que devuelva un JSON con un ítem por cada producto o servicio distinto de la factura — porque pueden pertenecer a cuarteles distintos. El productor revisa la lista (puede editar concepto/monto, sacar ítems mal leídos) y le asigna un cuartel a cada uno antes de confirmar; ahí recién se crea un gasto por línea vía `POST /api/gastos`.
@@ -798,14 +814,14 @@ La sección "Red de Productores" (`red.html`) lista alertas y ofertas de interca
 
 ## 🗺️ Hoja de ruta (Práctica Supervisada 2027)
 
-Estos módulos se construyen durante la práctica, de enero a marzo de 2027. Los de IVA, Contabilidad y Facturación ARCA ya están programados y falta validarlos con el contador; los demás todavía no.
+Estos módulos se construyen durante la práctica, de enero a marzo de 2027. Los de IVA, Contabilidad, Facturación ARCA y Documentos ya están programados y falta validarlos con el contador; los demás todavía no.
 
 | Ariel Mazara: gestión contable y operativa | Agustina Zuniga: trazabilidad y comercialización |
 |--------------------------------------------|--------------------------------------------------|
 | Libro IVA compras y ventas (programado) | Stickers con QR para bins y envíos |
 | Plan de cuentas y libro diario (programado) | Uso sin conexión en la finca |
-| Facturación electrónica con ARCA | Lotes de elaboración con costos reales |
-| Carga de documentos en la nube | Stock de producto terminado |
+| Facturación electrónica con ARCA (programado) | Lotes de elaboración con costos reales |
+| Carga de documentos en la nube (programado) | Stock de producto terminado |
 | Riego por pozo | Marca propia y etiqueta |
 | Rastreo GPS de vehículos | Cobro con Mercado Pago |
 | Control de combustible (control con GPS) | Control de combustible (carga del chofer) |
