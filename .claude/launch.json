@@ -4,7 +4,7 @@
     {
       "name": "agrotech-static",
       "runtimeExecutable": "python3",
-      "runtimeArgs": ["-m", "http.server", "8123"],
+      "runtimeArgs": ["-m", "http.server", "8123", "--directory", "web"],
       "port": 8123
     }
   ]

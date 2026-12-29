@@ -1,0 +1,177 @@
+/* Lo propio de campo.html. Los componentes comunes están en styles.css. */
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.grid-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+}
+.form-hint {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+.ficha {
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radio);
+  padding: 12px;
+  margin-bottom: 10px;
+  background: var(--bg-card);
+}
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.acciones .btn {
+  flex: 1 1 120px;
+}
+.cuarteles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cuarteles label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radio);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.registro {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border-glass);
+  font-size: 0.875rem;
+}
+.registro:last-child {
+  border-bottom: none;
+}
+.registro .tipo {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.barra {
+  height: 8px;
+  border-radius: var(--radio);
+  background: var(--border-glass);
+  overflow: hidden;
+  margin-top: 8px;
+}
+.barra > div {
+  height: 100%;
+  background: var(--marca);
+}
+.requisito {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border-glass);
+  font-size: 0.875rem;
+}
+.requisito input[type='checkbox'] {
+  margin-top: 3px;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.evidencia {
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.evidencia.ok {
+  color: var(--success-600);
+}
+.evidencia.falta {
+  color: var(--warning-600);
+}
+.btn-icono {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 2px;
+}
+.campos-tipo {
+  display: none;
+}
+.campos-tipo.visible {
+  display: block;
+}
+.fila-tarja {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border-glass);
+}
+.fila-tarja:last-child {
+  border-bottom: none;
+}
+.fila-tarja .nombre {
+  font-size: 0.875rem;
+  font-weight: 600;
+  flex: 1;
+  min-width: 0;
+}
+.contador {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.contador button {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radio);
+  border: 1px solid var(--border-glass);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 1.2rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.contador button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.contador input {
+  width: 68px;
+  height: 40px;
+  text-align: center;
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radio);
+  background: var(--bg-body);
+  color: var(--text-primary);
+  font-size: 1rem;
+  font-weight: 600;
+}
+.total-dia {
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin: 10px 0;
+}
+details.card > summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+@media (max-width: 400px) {
+  .grid-2 {
+    grid-template-columns: 1fr;
+  }
+  .grid-3 {
+    grid-template-columns: 1fr 1fr;
+  }
+}

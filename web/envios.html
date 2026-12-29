@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#12251e">
+  <title>AgroTech — Envíos de materia prima</title>
+  <link rel="manifest" href="manifest.json?v=2">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="css/tema.css?v=2">
+  <link rel="stylesheet" href="css/styles.css?v=10">
+  <link rel="stylesheet" href="css/envios.css?v=1">
+</head>
+<body>
+<nav class="lateral" aria-label="Menú principal">
+  <div class="logo">AgroTech</div>
+  <a href="index.html">Inicio</a>
+  <h2>Finanzas</h2>
+  <a href="gastos.html">Gastos</a>
+  <a href="ingresos.html">Ingresos</a>
+  <a href="balance.html">Balance</a>
+  <a href="iva.html">IVA</a>
+  <a href="inversiones.html">Inversiones</a>
+  <h2>Finca</h2>
+  <a href="campo.html">Campo</a>
+  <a href="envios.html" aria-current="page">Envíos</a>
+  <a href="ventas.html">Ventas</a>
+  <h2>Comunidad</h2>
+  <a href="red.html">Red de productores</a>
+  <h2>Cuenta</h2>
+  <a href="n8n.html">WhatsApp y email</a>
+  <a href="configuracion.html">Configuración</a>
+</nav>
+
+<div class="pagina">
+  <header class="cabecera"><h1>Envíos</h1><span class="estado">Materia prima a la fábrica o la bodega</span></header>
+
+  <div class="scroll-area">
+  <div class="papel cifras">
+    <div><p>En camino o por salir</p><b id="stat-en-curso">—</b><p id="stat-entregado">Cargando…</p></div>
+  </div>
+    <div class="alert alert-info" style="margin-bottom:16px;">
+      <span class="alert-icon"><span class="ico" data-icon="info"></span></span>
+      <div class="alert-content">
+        <h4>Cómo funciona</h4>
+        <p>1. Cargá el envío. 2. Emití el DTV-e en ARCA con la ficha que arma AgroTech y registrá su número acá. 3. Al llegar, cargá los kg del ticket de balanza. AgroTech nunca te pide la clave fiscal.</p>
+      </div>
+    </div>
+
+    <h3 class="section-title">Cargar envío</h3>
+    <form class="card" id="form-envio" novalidate>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label" for="envio-lote">Cuartel</label>
+          <select class="form-select" id="envio-lote" required></select>
+          <p class="form-hint" id="aviso-carencia" style="color:var(--danger-500);font-weight:600;"></p>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="envio-fecha">Fecha de salida</label>
+          <input type="date" class="form-input" id="envio-fecha" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="envio-producto">Producto</label>
+        <input class="form-input" id="envio-producto" maxlength="60" placeholder="Ej: Durazno para industria">
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label" for="envio-kg">Kg estimados</label>
+          <input type="number" class="form-input" id="envio-kg" min="1" step="1" placeholder="Ej: 12000" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="envio-bins">Bins</label>
+          <input type="number" class="form-input" id="envio-bins" min="0" step="1" placeholder="Ej: 30">
+        </div>
+      </div>
+      <div class="form-group" id="envio-bins-de-grupo">
+        <label class="form-label" for="envio-tipo-bin">Los bins son de</label>
+        <select class="form-select" id="envio-tipo-bin"><option value="">Sin elegir</option></select>
+        <p class="form-hint" id="envio-bins-hint" style="font-size:0.8125rem;color:var(--text-muted);margin-top:4px;"></p>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label" for="envio-destino">Fábrica o bodega</label>
+          <input class="form-input" id="envio-destino" maxlength="120" placeholder="Razón social" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="envio-destino-cuit">CUIT del destino</label>
+          <input class="form-input" id="envio-destino-cuit" inputmode="numeric" placeholder="30-12345678-9">
+        </div>
+      </div>
+
+      <details class="transporte">
+        <summary>Transporte (opcional ahora, necesario para el DTV-e)</summary>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label" for="envio-transportista">Transportista</label>
+            <input class="form-input" id="envio-transportista" maxlength="120">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="envio-transportista-cuit">CUIT del transportista</label>
+            <input class="form-input" id="envio-transportista-cuit" inputmode="numeric">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="envio-chofer">Chofer</label>
+          <input class="form-input" id="envio-chofer" maxlength="120">
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label" for="envio-patente">Patente del camión</label>
+            <input class="form-input" id="envio-patente" placeholder="AB123CD o ABC123">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="envio-acoplado">Patente del acoplado</label>
+            <input class="form-input" id="envio-acoplado">
+          </div>
+        </div>
+      </details>
+
+      <div class="form-group">
+        <label class="form-label" for="envio-obs">Observaciones</label>
+        <textarea class="form-input" id="envio-obs" rows="2" maxlength="500"></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full" id="btn-cargar">
+        <span class="ico" data-icon="truck"></span> Cargar envío
+      </button>
+    </form>
+
+    <div id="avisos-remito"></div>
+
+    <div class="mt-4 mb-4">
+      <h3 class="section-title">Mis envíos</h3>
+      <div id="lista-envios">
+        <div class="empty-state"><span><span class="ico" data-icon="clock"></span></span>Cargando envíos…</div>
+      </div>
+    </div>
+
+    <div class="mb-4">
+      <h3 class="section-title">Bins de las fábricas</h3>
+      <div id="bins-saldos"></div>
+      <form class="card" id="form-mov-bins" novalidate style="margin-bottom:12px;display:none;">
+        <div>
+          <div class="form-group"><label class="form-label" for="mb-tipo-bin">Bins de</label><select class="form-select" id="mb-tipo-bin"></select></div>
+          <div class="form-group">
+            <label class="form-label" for="mb-tipo">Qué pasó</label>
+            <select class="form-select" id="mb-tipo">
+              <option value="entrega">La fábrica trajo vacíos</option>
+              <option value="retiro">La fábrica retiró vacíos</option>
+              <option value="rotura">Rotos o perdidos</option>
+              <option value="ajuste">Los conté en la finca</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group"><label class="form-label" for="mb-cantidad" id="mb-cantidad-label">Cantidad de bins</label><input type="number" class="form-input" id="mb-cantidad" min="1" step="1" inputmode="numeric"></div>
+          <div class="form-group"><label class="form-label" for="mb-fecha">Fecha</label><input type="date" class="form-input" id="mb-fecha"></div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group"><label class="form-label" for="mb-remito">N.º de remito de la fábrica</label><input class="form-input" id="mb-remito" maxlength="40" placeholder="Opcional"></div>
+          <div class="form-group"><label class="form-label" for="mb-nota">Nota</label><input class="form-input" id="mb-nota" maxlength="300"></div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full" id="btn-mov-bins"><span class="ico" data-icon="save"></span> Guardar</button>
+        <p class="form-hint" style="font-size:0.8125rem;color:var(--text-muted);margin-top:6px;">Los que vuelven llenos no se cargan acá: salen solos de cada envío.</p>
+      </form>
+      <details class="card" id="form-tipo-bin-details">
+        <summary style="cursor:pointer;font-weight:600;font-size:0.9375rem;">Agregar los bins de una fábrica</summary>
+        <form id="form-tipo-bin" novalidate style="margin-top:12px;">
+          <div class="grid-2">
+            <div class="form-group"><label class="form-label" for="tb-fabrica">Fábrica</label><input class="form-input" id="tb-fabrica" maxlength="120" list="tb-fabricas" placeholder="Como la cargás en los envíos"><datalist id="tb-fabricas"></datalist></div>
+            <div class="form-group"><label class="form-label" for="tb-cuit">CUIT de la fábrica</label><input class="form-input" id="tb-cuit" inputmode="numeric" placeholder="Opcional"></div>
+          </div>
+          <div class="form-group"><label class="form-label" for="tb-descripcion">Qué bins son</label><input class="form-input" id="tb-descripcion" maxlength="120" placeholder="Ej: Bins plásticos Wenco"></div>
+          <div class="grid-2">
+            <div class="form-group"><label class="form-label" for="tb-marca">Marca</label><input class="form-input" id="tb-marca" maxlength="60" placeholder="Ej: Ava"></div>
+            <div class="form-group"><label class="form-label" for="tb-color">Color</label><input class="form-input" id="tb-color" maxlength="40" placeholder="Ej: verde"></div>
+          </div>
+          <button type="submit" class="btn btn-sm btn-primary btn-full"><span class="ico" data-icon="plus"></span> Agregar</button>
+        </form>
+      </details>
+    </div>
+
+    <div class="mb-4">
+      <h3 class="section-title">Remito R (autoimpresor)</h3>
+      <div class="card" id="panel-talonario">
+        <p style="font-size:0.875rem;color:var(--text-muted);">Cargando…</p>
+      </div>
+      <form class="card" id="form-talonario" novalidate style="display:none;margin-top:10px;">
+        <div id="tal-campos-cai">
+        <p class="form-hint" style="margin:0 0 12px;">Estos datos los da ARCA al habilitarte como autoimpresor; pedíselos al contador. Al cargar un CAI nuevo, el anterior deja de usarse, sus remitos se conservan y la numeración sigue desde el último número usado en ese punto de venta.</p>
+        <div class="grid-2">
+          <div class="form-group"><label class="form-label" for="tal-cai">CAI (14 dígitos)</label><input class="form-input" id="tal-cai" inputmode="numeric" maxlength="14"></div>
+          <div class="form-group"><label class="form-label" for="tal-vto">Vencimiento del CAI</label><input type="date" class="form-input" id="tal-vto"></div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group"><label class="form-label" for="tal-pv">Punto de venta</label><input type="number" class="form-input" id="tal-pv" min="1" max="99999" placeholder="Ej: 2"></div>
+          <div class="form-group">
+            <label class="form-label">Números habilitados</label>
+            <div style="display:flex;gap:8px;"><input type="number" class="form-input" id="tal-desde" min="1" placeholder="Desde" aria-label="Desde"><input type="number" class="form-input" id="tal-hasta" min="1" placeholder="Hasta" aria-label="Hasta"></div>
+          </div>
+        </div>
+        </div>
+        <p class="form-label" style="margin:4px 0 10px;">Membrete: datos del emisor que salen en el remito</p>
+        <div class="grid-2">
+          <div class="form-group"><label class="form-label" for="tal-razon">Razón social del emisor</label><input class="form-input" id="tal-razon" maxlength="120"></div>
+          <div class="form-group"><label class="form-label" for="tal-cuit">CUIT del emisor</label><input class="form-input" id="tal-cuit" inputmode="numeric"></div>
+        </div>
+        <div class="form-group"><label class="form-label" for="tal-domicilio">Domicilio comercial</label><input class="form-input" id="tal-domicilio" maxlength="160"></div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label" for="tal-iva">Condición frente al IVA</label>
+            <select class="form-select" id="tal-iva">
+              <option value="monotributo">Monotributo</option>
+              <option value="responsable_inscripto">Responsable inscripto</option>
+              <option value="exento">Exento</option>
+            </select>
+          </div>
+          <div class="form-group"><label class="form-label" for="tal-iibb">Ingresos Brutos</label><input class="form-input" id="tal-iibb" maxlength="30"></div>
+        </div>
+        <div class="form-group"><label class="form-label" for="tal-inicio">Inicio de actividades</label><input type="date" class="form-input" id="tal-inicio"></div>
+        <button type="submit" class="btn btn-primary btn-full" id="btn-talonario"><span class="ico" data-icon="save"></span> <span id="btn-talonario-texto">Guardar y activar el remito</span></button>
+      </form>
+    </div>
+  </div>
+
+<nav class="inferior" aria-label="Menú">
+  <a href="index.html">Inicio</a>
+  <a href="gastos.html">Gastos</a>
+  <a href="ingresos.html">Ingresos</a>
+  <a href="iva.html">IVA</a>
+  <a href="configuracion.html" aria-current="page">Más</a>
+</nav>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.js"></script>
+<script src="js/util.js?v=1"></script>
+<script src="js/api.js?v=29"></script>
+<script src="js/icons.js?v=4"></script>
+<script src="js/shared.js?v=17"></script>
+<script src="js/envios-bins.js?v=3"></script>
+<script src="js/paginas/envios.js?v=1"></script>
+</body>
+</html>

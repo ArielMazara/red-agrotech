@@ -1,0 +1,136 @@
+/* Lo propio de ventas.html. Los componentes comunes están en styles.css. */
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.grid-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+}
+.form-hint {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+.tabla-editable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+.tabla-editable th {
+  text-align: left;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  padding: 4px;
+}
+.tabla-editable td {
+  padding: 3px 4px;
+}
+.tabla-editable input {
+  width: 100%;
+  padding: 6px 8px;
+  font-size: 0.875rem;
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radio);
+  background: var(--bg-body);
+  color: var(--text-primary);
+}
+.tabla-editable .num {
+  text-align: right;
+}
+.btn-icono {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 4px;
+}
+.comparacion {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.comparacion > div {
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radio);
+  padding: 12px;
+}
+.comparacion .gana {
+  border: 2px solid var(--success-500);
+}
+.cifra {
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+.linea {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8125rem;
+  padding: 3px 0;
+}
+.linea span:first-child {
+  color: var(--text-muted);
+}
+.ficha {
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radio);
+  padding: 12px;
+  margin-bottom: 10px;
+  background: var(--bg-card);
+}
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.acciones .btn {
+  flex: 1 1 120px;
+}
+.qr {
+  width: 92px;
+  height: 92px;
+  flex-shrink: 0;
+}
+.qr img,
+.qr canvas {
+  width: 92px !important;
+  height: 92px !important;
+}
+.precio-viejo {
+  border-color: var(--warning-500) !important;
+}
+.revision td {
+  vertical-align: top;
+}
+.revision select,
+.revision input {
+  width: 100%;
+  padding: 6px 8px;
+  font-size: 0.8125rem;
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radio);
+  background: var(--bg-body);
+  color: var(--text-primary);
+}
+@media (max-width: 760px) {
+  #tabla-insumos {
+    min-width: 560px;
+  }
+}
+.aviso {
+  font-size: 0.8125rem;
+  color: var(--warning-600);
+}
+@media (max-width: 400px) {
+  .grid-2,
+  .comparacion {
+    grid-template-columns: 1fr;
+  }
+  .grid-3 {
+    grid-template-columns: 1fr 1fr;
+  }
+}

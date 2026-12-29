@@ -99,6 +99,10 @@ Además, según lo que cambie:
 - **Un cambio en la base**: agregá el SQL en `server/migrations/` (numerado: `002-...sql`) y
   actualizá `server/schema.sql`. Hacé un backup de Supabase antes de aplicarlo (`scripts/backup-db.sh`).
 - **Una variable de entorno nueva**: agregala en `server/.env.example` y en `docker-compose.yml`.
+- **Una pantalla nueva**: el HTML va en `web/`, su código en `web/js/paginas/` y sus estilos en
+  `web/css/`, con el mismo nombre. Sumala a `urlsToCache` en `web/sw.js`. Todo texto que escribió una
+  persona pasa por `escapeHtml` antes de ir a un `innerHTML`.
+- **Un JS o CSS que cambia**: subí su `?v=` en los HTML y el `CACHE_NAME` de `web/sw.js`.
 - **Algo que ve el usuario**: anotalo en `CHANGELOG.md`, en `[Sin publicar]`.
 
 ## 5. Pull request

@@ -20,23 +20,34 @@ module.exports = [
   },
 
   // Frontend: scripts clásicos del navegador (sin módulos todavía; eso llega con Vite).
-  // Cada archivo deja un objeto global (AgroAPI en api.js, AgroIcons en icons.js) que usan shared.js y
-  // los HTML; los que lo exponen lo marcan con /* exported */ y acá se declara para los que lo usan.
+  // Cada archivo compartido deja un objeto global y lo marca con "exported"; acá se declaran para
+  // los que los usan.
   {
-    files: ['*.js'],
-    ignores: ['eslint.config.js', 'sw.js'],
+    files: ['web/js/**/*.js'],
     languageOptions: { sourceType: 'script', globals: { ...globals.browser } }
   },
   {
-    files: ['shared.js'],
+    files: ['web/js/**/*.js'],
+    ignores: ['web/js/api.js', 'web/js/icons.js', 'web/js/util.js', 'web/js/simulador.js', 'web/js/shared.js'],
+    languageOptions: {
+      globals: {
+        AgroAPI: 'readonly',
+        AgroIcons: 'readonly',
+        AgroTech: 'readonly',
+        AgroSimulador: 'readonly',
+        escapeHtml: 'readonly',
+        // Librerías de CDN
+        Chart: 'readonly',
+        QRCode: 'readonly'
+      }
+    }
+  },
+  {
+    files: ['web/js/shared.js'],
     languageOptions: { globals: { AgroAPI: 'readonly', AgroIcons: 'readonly' } }
   },
   {
-    files: ['iva.js'],
-    languageOptions: { globals: { AgroAPI: 'readonly', AgroTech: 'readonly' } }
-  },
-  {
-    files: ['sw.js'],
+    files: ['web/sw.js'],
     languageOptions: { sourceType: 'script', globals: { ...globals.serviceworker } }
   },
 

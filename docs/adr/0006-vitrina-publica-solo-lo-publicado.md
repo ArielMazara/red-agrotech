@@ -29,7 +29,7 @@ imposible que se filtre algo que el productor no decidió mostrar.
 
 - El productor controla qué es público, producto por producto.
 - La vitrina no necesita login ni cuenta del comprador: alcanza con escanear la etiqueta.
-- El aviso por N8N necesita el workflow actualizado (`agrotech-n8n-cloud-workflow.json`, evento
+- El aviso por N8N necesita el workflow actualizado (`n8n/agrotech-n8n-cloud-workflow.json`, evento
   `consulta_vitrina`); con el workflow viejo llega igual, pero como un evento genérico.
 - Más adelante (Red AgroTech) la vitrina puede sumarse a un catálogo de varios productores sin
   cambiar esta regla.

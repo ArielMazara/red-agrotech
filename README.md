@@ -161,52 +161,38 @@ Esto llega como mensaje de WhatsApp a todos los productores registrados en esa z
 ## 📁 Estructura del Proyecto
 
 ```
-agrotech-mvp/
-├── login.html          # Login / registro de productor
-├── index.html          # Dashboard principal
-├── gastos.html         # Carga de Gastos
-├── ingresos.html       # Registro de Ingresos
-├── balance.html        # Estado de Resultados
-├── inversiones.html    # Inversiones en ONs
-├── n8n.html            # Integración N8N
-├── configuracion.html  # Configuración
-├── red.html            # Red de Productores (componente social)
-├── envios.html         # Envíos de materia prima con DTV-e y remito R
-├── envios-bins.js      # Bins en comodato de cada fábrica (sección de Envíos)
-├── iva.html, iva.js, iva.css # Módulo IVA
-├── ventas.html         # Simulador, agenda de compradores y vitrina
-├── campo.html          # Cuaderno de campo, cosecha, stock y certificaciones
-├── campo-cosecha.js    # Pestaña Cosecha: registro del día, liquidación y planilla
-├── campo-stock.js      # Pestaña Stock: insumos, compras, usos y ajustes
-├── campo-maquinaria.js # Pestaña Máquinas: bienes de uso, service y vencimientos
-├── clima.js            # Tarjeta del clima por finca en el Inicio
-├── vitrina.html        # Vitrina pública (sin login), la que abre el QR
-├── simulador.js        # Cuenta del simulador ¿vendo la fruta o la elaboro?
-├── tema.css            # Colores, letra, menú y encabezado de todas las pantallas
-├── styles.css          # Componentes: paneles, botones, formularios, tablas, avisos
-├── api.js              # Cliente REST hacia server/ (fetch + JWT)
-├── shared.js           # Motor central de datos y lógica (caché + API)
-├── manifest.json       # Configuración PWA
-├── sw.js               # Service Worker (caché de la interfaz)
-├── icons.js            # Catálogo de íconos de línea (SVG)
-├── server/             # Backend Express + PostgreSQL (ver sección siguiente)
+red-agrotech/
+├── web/                     # Frontend: se publica esta carpeta tal cual, sin build
+│   ├── *.html               # Una pantalla por archivo
+│   ├── css/
+│   │   ├── tema.css         # Colores, letra, menú y encabezado de todas las pantallas
+│   │   ├── styles.css       # Componentes: paneles, botones, formularios, tablas, avisos
+│   │   ├── acceso.css       # Login, recuperar contraseña y confirmar email
+│   │   └── (campo, envios, iva, red, ventas, vitrina).css  # Lo propio de cada pantalla
+│   ├── js/
+│   │   ├── util.js          # Funciones chicas que usan varias pantallas
+│   │   ├── api.js           # Cliente REST hacia server/ (fetch + JWT)
+│   │   ├── shared.js        # Datos y cuentas compartidas (caché + API)
+│   │   ├── icons.js         # Catálogo de íconos de línea (SVG)
+│   │   ├── simulador.js     # Cuenta del simulador ¿vendo la fruta o la elaboro?
+│   │   ├── clima.js, campo-*.js, envios-bins.js  # Secciones de Inicio, Campo y Envíos
+│   │   ├── registrar-sw.js  # Registro del service worker
+│   │   └── paginas/         # Un archivo por pantalla, con su mismo nombre
+│   ├── icons/, img/
+│   ├── manifest.json        # Configuración PWA
+│   └── sw.js                # Service worker (caché de la interfaz)
+├── server/                  # Backend Express + PostgreSQL (ver "Backend + Base de Datos")
+│   ├── src/routes/          # Un archivo por recurso de la API
+│   ├── src/services/        # Reglas y cuentas que usan las rutas
+│   ├── src/jobs/            # Tareas programadas (clima, vencimientos)
 │   ├── src/docs/openapi.js  # Documentación de la API (Swagger)
-│   ├── tests/          # Tests de la API (jest + supertest)
-│   └── Dockerfile      # Imagen de la API para docker-compose
-├── scripts/            # Backups de la base
-├── docker/nginx.conf   # Servidor del frontend en docker-compose
-├── docker-compose.yml  # Base + API + frontend + N8N con un comando
-├── eslint.config.js    # Reglas de ESLint
-├── .prettierrc.json    # Formato de Prettier
-├── package.json        # npm run lint (herramientas de calidad de código)
-├── CHANGELOG.md        # Historial de versiones
-├── CONTRIBUTING.md     # Ramas, commits, tests y PRs
-├── docs/
-│   ├── adr/            # Registro de decisiones de arquitectura
-│   └── capturas/       # Capturas del README
-└── icons/
-    ├── icon-192.png    # Icono PWA (192x192)
-    └── icon-512.png    # Icono PWA (512x512)
+│   ├── migrations/          # Cambios de la base, numerados
+│   └── tests/               # Tests de la API (jest + supertest)
+├── n8n/                     # Workflows para importar en N8N
+├── scripts/                 # Backups de la base
+├── docker/, docker-compose.yml  # Base + API + frontend + N8N con un comando
+├── docs/                    # Decisiones (adr/), diseño y capturas
+└── .github/workflows/       # CI: lint y tests en cada PR
 ```
 
 ---
@@ -227,7 +213,7 @@ Abrí `http://localhost:8000` y creá una cuenta. Detalles en [Levantar todo con
 cd server && npm run dev
 
 # Terminal 2: frontend estático
-python -m http.server 8000
+python -m http.server 8000 --directory web
 ```
 Abrí `http://localhost:8000` → te redirige a `login.html` → creá una cuenta.
 
@@ -275,10 +261,10 @@ La misma pantalla se acomoda a la computadora y al celular:
 
 ## 🗄️ Backend + Base de Datos
 
-El frontend (`index.html`, `pantalla*.html`) ya no usa `localStorage` para los datos financieros: habla con una **API REST propia (`server/`) + base de datos PostgreSQL**, con login por productor (JWT). Esto habilita un uso multi-productor real (varios productores, cada uno con sus propios datos, en vez de "un navegador = un productor").
+El frontend (`web/`) ya no usa `localStorage` para los datos financieros: habla con una **API REST propia (`server/`) + base de datos PostgreSQL**, con login por productor (JWT). Esto habilita un uso multi-productor real (varios productores, cada uno con sus propios datos, en vez de "un navegador = un productor").
 
-- `api.js` — cliente REST (fetch + token JWT en `localStorage`) usado por `shared.js` y por `login.html`.
-- `shared.js` — mantiene la misma API pública que antes (`getSaldoNeto()`, `addGasto()`, etc.) pero ahora lee de un caché en memoria poblado desde la API (`AgroTech.ready` es la promesa que indica que los datos ya cargaron). Las funciones que antes eran síncronas siguen siéndolo; las que escriben datos (`addGasto`, `addIngreso`, `addInversion`, `addLote`) ahora son `async`.
+- `js/api.js` — cliente REST (fetch + token JWT en `localStorage`) usado por `shared.js` y por `login.html`.
+- `js/shared.js` — mantiene la misma API pública que antes (`getSaldoNeto()`, `addGasto()`, etc.) pero ahora lee de un caché en memoria poblado desde la API (`AgroTech.ready` es la promesa que indica que los datos ya cargaron). Las funciones que antes eran síncronas siguen siéndolo; las que escriben datos (`addGasto`, `addIngreso`, `addInversion`, `addLote`) ahora son `async`.
 - `login.html` — pantalla nueva de login/registro (no existía autenticación antes).
 - Sin sesión iniciada, cualquier pantalla redirige automáticamente a `login.html`.
 
@@ -409,7 +395,8 @@ La `DATABASE_URL` queda guardada en `~/.config/agrotech/db_url`; el script se ni
 Ya está desplegado y probado en producción.
 
 > **Por ahora producción se despliega desde el repositorio del equipo**, no desde este. Un cambio acá no
-> llega a la app publicada hasta que se conecten los servicios de Render a este repositorio.
+> llega a la app publicada hasta que se conecten los servicios de Render a este repositorio. Al hacerlo, el
+> Root Directory de la API es `server` y el Publish Directory del frontend es `web`.
 
 - **Backend (Render)**: https://agrotech-api-719u.onrender.com — Web Service Free que se despliega solo desde `main` cada vez que se fusiona un PR, sin Root Directory (el path del repo tiene paréntesis, que Render no acepta ahí) — en su lugar, Build/Start Command hacen `cd "Metodologia de Sistema II/agrotech-mvp-modernizado (nube) V2.1/server" && npm install|start`. Variables: `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGIN` (los dominios del frontend separados por coma; `*` lo deja abierto).
   - ⚠️ Plan free: se duerme a los 15 min de inactividad, el primer request después puede tardar ~50s.
@@ -461,14 +448,14 @@ npm run lint:fix   # arregla solo lo que se pueda
 ```
 
 - La configuración está en `eslint.config.js` y `.prettierrc.json`, y sigue el estilo que ya tenía el código: comillas simples, punto y coma y sin coma final.
-- Los HTML y los `.md` quedan fuera de Prettier por ahora: tienen CSS y JS escritos adentro, y se van a ordenar al pasar el frontend a Vite.
+- Los HTML y los `.md` quedan fuera de Prettier por ahora: los HTML todavía tienen estilos en línea, que se van a sacar al pasar el frontend a Vite.
 - El CI tiene dos trabajos en cada PR: **Lint** y **Tests de la API**. Los dos tienen que quedar en verde para fusionar.
 - Ramas, formato de los commits y qué revisar antes de un PR: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## 🤖 Integración N8N
 
 1. Instalá N8N con Docker en tu PC y exponelo a internet con un túnel (Cloudflare Tunnel con dominio propio, o n8n.io como alternativa paga)
-2. Importá `agrotech-n8n-alerta-fallas-workflow.json` **primero** y `agrotech-n8n-cloud-workflow.json` después (Workflows → Import from File). Activá los dos (ver "Aviso de fallas" más abajo)
+2. Importá `n8n/agrotech-n8n-alerta-fallas-workflow.json` **primero** y `n8n/agrotech-n8n-cloud-workflow.json` después (Workflows → Import from File). Activá los dos (ver "Aviso de fallas" más abajo)
 3. Copiá la URL del nodo **Webhook AgroTech**
 4. Andá a `n8n.html` → activá el toggle → pegá la URL
 5. Probá con "Enviar Evento de Prueba"
@@ -517,7 +504,7 @@ Endpoints: `POST /api/auth/verificar-email`, `POST /api/auth/reenviar-verificaci
 
 **Para desplegarlo (en este orden):**
 1. Correr `server/migrations/001-verificar-email.sql` en el SQL Editor de Supabase. Solo agrega columnas con valor por defecto, así que el backend viejo sigue funcionando, y deja las cuentas existentes como verificadas.
-2. Importar en N8N el workflow `agrotech-n8n-password-reset-workflow.json` actualizado: el mismo flujo que manda el email de recuperación ahora también arma el de verificación según el `evento` (y escapa el nombre, que lo escribe quien se registra). Sin `evento` sigue armando el de recuperación, así que es compatible con el backend viejo.
+2. Importar en N8N el workflow `n8n/agrotech-n8n-password-reset-workflow.json` actualizado: el mismo flujo que manda el email de recuperación ahora también arma el de verificación según el `evento` (y escapa el nombre, que lo escribe quien se registra). Sin `evento` sigue armando el de recuperación, así que es compatible con el backend viejo.
 3. Recién ahí mergear el PR, para que Render y el frontend se desplieguen con la columna y el workflow ya listos.
 
 ### 🔑 Cambiar la contraseña
@@ -655,7 +642,7 @@ Lista privada con contacto, interés, estado (a contactar, contactado, cotizado,
 - La consulta entra sola en la agenda (marcada "llegó por la vitrina") y avisa por N8N.
 - Solo se ve lo que se publica: ningún dato financiero (ver [ADR 0006](docs/adr/0006-vitrina-publica-solo-lo-publicado.md)).
 
-> Para que el aviso de N8N muestre la consulta con sus datos, hay que volver a importar `agrotech-n8n-cloud-workflow.json` (evento `consulta_vitrina`).
+> Para que el aviso de N8N muestre la consulta con sus datos, hay que volver a importar `n8n/agrotech-n8n-cloud-workflow.json` (evento `consulta_vitrina`).
 
 ## 🌱 Campo: cuaderno, cosecha, stock y certificaciones
 

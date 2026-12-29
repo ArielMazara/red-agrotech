@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#12251e">
+  <title>AgroTech — Inversión en ONs</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="css/tema.css?v=2">
+  <link rel="stylesheet" href="css/styles.css?v=10">
+</head>
+<body>
+<nav class="lateral" aria-label="Menú principal">
+  <div class="logo">AgroTech</div>
+  <a href="index.html">Inicio</a>
+  <h2>Finanzas</h2>
+  <a href="gastos.html">Gastos</a>
+  <a href="ingresos.html">Ingresos</a>
+  <a href="balance.html">Balance</a>
+  <a href="iva.html">IVA</a>
+  <a href="inversiones.html" aria-current="page">Inversiones</a>
+  <h2>Finca</h2>
+  <a href="campo.html">Campo</a>
+  <a href="envios.html">Envíos</a>
+  <a href="ventas.html">Ventas</a>
+  <h2>Comunidad</h2>
+  <a href="red.html">Red de productores</a>
+  <h2>Cuenta</h2>
+  <a href="n8n.html">WhatsApp y email</a>
+  <a href="configuracion.html">Configuración</a>
+</nav>
+
+<div class="pagina">
+  <header class="cabecera"><h1>Inversiones</h1><span class="estado">Obligaciones negociables (ONs)</span></header>
+
+  <div class="scroll-area">
+    <div class="card card-finance" style="margin-bottom:16px;">
+      <p class="card-label">Portafolio actual</p>
+      <p class="card-value" id="txt-portafolio-total">$0</p>
+      <p style="font-size:0.875rem;opacity:0.8;margin-top:4px;" id="txt-portafolio-detalle">Sin inversiones registradas</p>
+    </div>
+
+    <div>
+      <h3 class="section-title">Precios de mercado</h3>
+      <div id="mercado-data" class="card" style="padding:0;overflow:hidden;">
+        <div style="padding:20px;text-align:center;color:var(--text-muted);">
+          <div class="spinner" style="margin:0 auto 12px;"></div>
+          <p style="font-size:0.875rem;">Cargando cotizaciones...</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-4">
+      <h3 class="section-title">Simulador de inversión</h3>
+      <div class="card">
+        <div class="form-group" style="margin-bottom:16px;">
+          <label class="form-label">Seleccionar activo</label>
+          <select id="select-on" class="form-select">
+            <option value="">Elegir ticker...</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:16px;">
+          <label class="form-label">Monto a invertir ($)</label>
+          <input type="number" id="input-monto" placeholder="Ej: 500000" class="form-input" min="1" step="1000">
+        </div>
+        <div class="card" style="background:var(--marca-suave);border-color:var(--linea);margin-bottom:16px;display:none;" id="preview-simulacion">
+          <p style="font-size:0.8125rem;font-weight:600;color:var(--finance-700);margin-bottom:8px;"><span class="ico" data-icon="bar-chart"></span> Proyección a 12 meses</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;">
+            <div>
+              <p style="font-size:0.8125rem;color:var(--text-muted);">Inversión</p>
+              <p style="font-size:0.9375rem;font-weight:600;" id="sim-inversion">$0</p>
+            </div>
+            <div>
+              <p style="font-size:0.8125rem;color:var(--text-muted);">Rendimiento</p>
+              <p style="font-size:0.9375rem;font-weight:600;color:var(--success-500);" id="sim-rendimiento">+$0</p>
+            </div>
+            <div>
+              <p style="font-size:0.8125rem;color:var(--text-muted);">Total</p>
+              <p style="font-size:0.9375rem;font-weight:600;color:var(--finance-600);" id="sim-total">$0</p>
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-finance btn-full" id="btn-invertir">
+          <span class="ico" data-icon="trending-up"></span> Registrar inversión
+        </button>
+      </div>
+    </div>
+
+    <div class="mt-4 mb-4">
+      <h3 class="section-title">Historial de inversiones</h3>
+      <div id="lista-inversiones"></div>
+    </div>
+  </div>
+
+<nav class="inferior" aria-label="Menú">
+  <a href="index.html">Inicio</a>
+  <a href="gastos.html">Gastos</a>
+  <a href="ingresos.html">Ingresos</a>
+  <a href="iva.html">IVA</a>
+  <a href="configuracion.html" aria-current="page">Más</a>
+</nav>
+</div>
+
+<script src="js/util.js?v=1"></script>
+<script src="js/api.js?v=29"></script>
+<script src="js/icons.js?v=4"></script>
+<script src="js/shared.js?v=17"></script>
+<script src="js/paginas/inversiones.js?v=1"></script>
+<script src="js/registrar-sw.js?v=1"></script>
+</body>
+</html>

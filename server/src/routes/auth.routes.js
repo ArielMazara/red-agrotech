@@ -7,6 +7,7 @@ const { notificarSistemaN8N } = require('../services/n8n');
 const { requireAuth } = require('../middleware/auth');
 const { errorTexto } = require('../services/validar');
 const { loginLimiter, registroLimiter, recuperacionLimiter } = require('../middleware/rateLimit');
+const { registrarEvento } = require('../services/historial');
 
 const PASSWORD_MIN = 6;
 const PASSWORD_MAX_BYTES = 72;
@@ -256,11 +257,7 @@ router.put('/password', requireAuth, loginLimiter, async (req, res) => {
     'UPDATE productores SET password_hash = $1, reset_token_hash = NULL, reset_token_expira = NULL WHERE id = $2',
     [await bcrypt.hash(passwordNueva, 10), req.productorId]
   );
-  await db.query('INSERT INTO historial_eventos (productor_id, tipo, datos) VALUES ($1, $2, $3)', [
-    req.productorId,
-    'password_cambiada',
-    '{}'
-  ]);
+  await registrarEvento(req.productorId, 'password_cambiada', {});
   res.json({ message: 'Contraseña actualizada correctamente' });
 });
 

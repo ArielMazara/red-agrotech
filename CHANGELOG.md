@@ -76,6 +76,10 @@ y remito R, simulador "¿vendo la fruta o la elaboro?" y vitrina pública con QR
 
 ### Cambiado
 
+- Repositorio ordenado: el frontend pasó a `web/`, con el JavaScript y los estilos fuera de los HTML, y
+  los workflows de N8N a `n8n/`. Las funciones repetidas quedaron en un solo lugar y los textos se
+  protegen también dentro de los atributos. Las direcciones de las pantallas no cambian. Ver el
+  [ADR 0011](docs/adr/0011-estructura-del-repositorio.md).
 - Estilo nuevo en toda la app: menú lateral agrupado en la computadora, barra de cinco accesos en el
   celular con el resto en Más, letra más grande, un solo color de marca y sin degradés. La base común
   está en `tema.css`.

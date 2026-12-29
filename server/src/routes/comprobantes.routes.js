@@ -5,6 +5,7 @@ const { iaLimiter } = require('../middleware/rateLimit');
 const { errorFecha, errorOpcion, esIdValido, validarIdParam } = require('../services/validar');
 const { PERIODO, aPesos, conBloqueo, exigirAbierto, fallar } = require('../services/iva');
 const { importe, leerComprobante, leerFactura, Anthropic } = require('../services/comprobantes');
+const { registrarEvento } = require('../services/historial');
 
 router.param('id', validarIdParam);
 
@@ -107,11 +108,12 @@ function traducirRepetido(err) {
 }
 
 const evento = (cliente, productorId, tipo, c) =>
-  cliente.query('INSERT INTO historial_eventos (productor_id, tipo, datos) VALUES ($1, $2, $3)', [
+  registrarEvento(
     productorId,
     tipo,
-    JSON.stringify({ id: c.id, concepto: `${c.razon_social}: ${c.detalle}`, monto: c.total })
-  ]);
+    { id: c.id, concepto: `${c.razon_social}: ${c.detalle}`, monto: c.total },
+    cliente
+  );
 
 router.post('/', async (req, res) => {
   const c = leerComprobante(req.body);

@@ -9,14 +9,7 @@ const ESTADOS = ['pagado', 'programado'];
 router.use(validarFiltrosId('fincaId', 'loteId'));
 const { iaLimiter } = require('../middleware/rateLimit');
 const { extraerItemsFactura, Anthropic } = require('../services/facturas');
-
-async function registrarEvento(productorId, tipo, datos) {
-  await db.query('INSERT INTO historial_eventos (productor_id, tipo, datos) VALUES ($1, $2, $3)', [
-    productorId,
-    tipo,
-    JSON.stringify(datos)
-  ]);
-}
+const { registrarEvento } = require('../services/historial');
 
 router.get('/', async (req, res) => {
   const { loteId, estado, fincaId } = req.query;

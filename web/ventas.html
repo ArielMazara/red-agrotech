@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#12251e">
+  <title>AgroTech — Ventas del producto elaborado</title>
+  <link rel="manifest" href="manifest.json?v=2">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="css/tema.css?v=2">
+  <link rel="stylesheet" href="css/styles.css?v=10">
+  <link rel="stylesheet" href="css/ventas.css?v=1">
+</head>
+<body>
+<nav class="lateral" aria-label="Menú principal">
+  <div class="logo">AgroTech</div>
+  <a href="index.html">Inicio</a>
+  <h2>Finanzas</h2>
+  <a href="gastos.html">Gastos</a>
+  <a href="ingresos.html">Ingresos</a>
+  <a href="balance.html">Balance</a>
+  <a href="iva.html">IVA</a>
+  <a href="inversiones.html">Inversiones</a>
+  <h2>Finca</h2>
+  <a href="campo.html">Campo</a>
+  <a href="envios.html">Envíos</a>
+  <a href="ventas.html" aria-current="page">Ventas</a>
+  <h2>Comunidad</h2>
+  <a href="red.html">Red de productores</a>
+  <h2>Cuenta</h2>
+  <a href="n8n.html">WhatsApp y email</a>
+  <a href="configuracion.html">Configuración</a>
+</nav>
+
+<div class="pagina">
+  <header class="cabecera"><h1>Ventas</h1><span class="estado">Producto elaborado</span></header>
+
+  <div class="scroll-area">
+    <div class="tabs-row" role="tablist">
+      <button class="tab-pill" data-tab="simulador" role="tab"><span class="ico" data-icon="calculator"></span> Simulador</button>
+      <button class="tab-pill" data-tab="compradores" role="tab"><span class="ico" data-icon="users"></span> Compradores</button>
+      <button class="tab-pill" data-tab="vitrina" role="tab"><span class="ico" data-icon="qr-code"></span> Vitrina</button>
+    </div>
+
+    <!-- ============ SIMULADOR ============ -->
+    <section class="panel" id="panel-simulador">
+      <div class="card" id="resultado-sim" style="margin-bottom:16px;"></div>
+
+      <h3 class="section-title">Materia prima</h3>
+      <div class="card" style="margin-bottom:16px;">
+        <div class="form-group">
+          <label class="form-label" for="sim-plantilla">Producto a elaborar</label>
+          <select class="form-select" id="sim-plantilla">
+            <option value="durazno_820">Durazno en mitades en jarabe diluido x 820 g</option>
+            <option value="en_blanco">Otro producto (plantilla en blanco)</option>
+          </select>
+          <p class="form-hint">La plantilla de durazno trae el estándar de una carta oferta de elaboración a fasón: 0,82 kg de durazno de 1ra por lata y los insumos por lata. Todo se puede editar.</p>
+        </div>
+        <div class="grid-2">
+          <div class="form-group"><label class="form-label" for="sim-kg">Kg de fruta</label><input type="number" class="form-input" id="sim-kg" min="0" step="100" placeholder="Ej: 100000"></div>
+          <div class="form-group"><label class="form-label" for="sim-precio-kg">Si la vendés: $ por kg</label><input type="number" class="form-input" id="sim-precio-kg" min="0" step="0.01" placeholder="Lo que paga la industria"></div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group"><label class="form-label" for="sim-apta">% apta para elaborar (1ra)</label><input type="number" class="form-input" id="sim-apta" min="0" max="100" value="100"></div>
+          <div class="form-group"><label class="form-label" for="sim-descarte">El resto: $ por kg</label><input type="number" class="form-input" id="sim-descarte" min="0" step="0.01" placeholder="0 si no se vende"></div>
+        </div>
+      </div>
+
+      <h3 class="section-title">Elaboración a fasón</h3>
+      <div class="card" style="margin-bottom:16px;">
+        <div class="grid-3">
+          <div class="form-group"><label class="form-label" for="sim-producto">Unidad</label><input class="form-input" id="sim-producto" maxlength="60"></div>
+          <div class="form-group"><label class="form-label" for="sim-kg-unidad">Kg de fruta por unidad</label><input type="number" class="form-input" id="sim-kg-unidad" min="0" step="0.001"></div>
+          <div class="form-group"><label class="form-label" for="sim-por-caja">Unidades por caja</label><input type="number" class="form-input" id="sim-por-caja" min="1" step="1"></div>
+        </div>
+        <p class="form-label" style="margin:8px 0 4px;">Servicio de la fábrica ($ por unidad)</p>
+        <div class="rueda"><table class="tabla-editable" id="tabla-servicios"><thead><tr><th>Concepto</th><th class="num">$ por unidad</th><th></th></tr></thead><tbody></tbody></table></div>
+        <button type="button" class="btn btn-sm btn-ghost" data-agregar="servicios" style="margin-top:6px;"><span class="ico" data-icon="plus"></span> Agregar concepto</button>
+
+        <label style="display:flex;align-items:center;gap:8px;margin:16px 0 4px;font-size:0.875rem;font-weight:600;">
+          <input type="checkbox" id="sim-insumos-propios" checked> Los insumos los pongo yo (azúcar, latas, etiquetas…)
+        </label>
+        <p class="form-hint">Si la fábrica pone los insumos y los incluye en su precio, destildalo.</p>
+        <div id="bloque-insumos">
+          <div class="rueda"><table class="tabla-editable" id="tabla-insumos"><thead><tr><th>Insumo</th><th>Unidad</th><th class="num">Consumo por unidad</th><th class="num">$ por unidad de insumo</th><th></th></tr></thead><tbody></tbody></table></div>
+          <button type="button" class="btn btn-sm btn-ghost" data-agregar="insumos" style="margin-top:6px;"><span class="ico" data-icon="plus"></span> Agregar insumo</button>
+
+          <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border-glass);">
+            <p class="form-label" style="margin-bottom:6px;">Precios de tus proveedores</p>
+            <p class="form-hint" style="margin-bottom:8px;">Sacale una foto (o subí el PDF) a la cotización o lista de precios de cada proveedor: la IA la lee y vos revisás antes de guardar. Si sos responsable inscripto, usá precios sin IVA.</p>
+            <div class="acciones" style="margin-top:0;">
+              <button type="button" class="btn btn-sm btn-primary" id="btn-leer-cotizacion"><span class="ico" data-icon="camera"></span> Leer cotización (foto o PDF)</button>
+              <button type="button" class="btn btn-sm btn-ghost" id="btn-guardar-tabla"><span class="ico" data-icon="save"></span> Guardar los precios de la tabla</button>
+              <button type="button" class="btn btn-sm btn-ghost" id="btn-ver-precios"><span class="ico" data-icon="file-text"></span> Mi lista de precios</button>
+            </div>
+            <input type="file" id="archivo-cotizacion" accept="image/jpeg,image/png,image/webp,application/pdf" capture="environment" hidden>
+            <div id="guardar-tabla" class="acciones" style="display:none;">
+              <input class="form-input" id="tabla-proveedor" maxlength="120" placeholder="Proveedor" style="flex:2 1 160px;">
+              <input type="date" class="form-input" id="tabla-fecha" aria-label="Fecha de la cotización" style="flex:1 1 130px;">
+              <button type="button" class="btn btn-sm btn-primary" id="btn-confirmar-tabla">Guardar</button>
+            </div>
+            <div id="revision-cotizacion"></div>
+            <div id="lista-precios" style="display:none;margin-top:10px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="section-title">Venta del producto</h3>
+      <div class="card" style="margin-bottom:16px;">
+        <div class="grid-3">
+          <div class="form-group"><label class="form-label" for="sim-precio-venta">Precio de venta por unidad</label><input type="number" class="form-input" id="sim-precio-venta" min="0" step="0.01"></div>
+          <div class="form-group"><label class="form-label" for="sim-comision">Comisión de venta %</label><input type="number" class="form-input" id="sim-comision" min="0" max="100" step="0.1" value="0"></div>
+          <div class="form-group"><label class="form-label" for="sim-flete">Flete total $</label><input type="number" class="form-input" id="sim-flete" min="0" step="1" value="0"></div>
+        </div>
+      </div>
+      <div class="acciones" style="margin-bottom:24px;">
+        <button type="button" class="btn btn-ghost" id="btn-pdf-sim"><span class="ico" data-icon="download"></span> Descargar PDF</button>
+        <button type="button" class="btn btn-ghost" id="btn-restablecer"><span class="ico" data-icon="refresh"></span> Volver a la plantilla</button>
+        <button type="button" class="btn btn-primary" data-ir="compradores"><span class="ico" data-icon="users"></span> Buscar compradores</button>
+      </div>
+    </section>
+
+    <!-- ============ COMPRADORES ============ -->
+    <section class="panel" id="panel-compradores">
+      <div class="card" style="margin-bottom:16px;" id="resumen-compradores"></div>
+      <button type="button" class="btn btn-primary btn-full" id="btn-nuevo-comprador" style="margin-bottom:12px;"><span class="ico" data-icon="plus"></span> Agregar comprador</button>
+      <form class="card" id="form-comprador" novalidate style="display:none;margin-bottom:16px;">
+        <div class="grid-2">
+          <div class="form-group"><label class="form-label" for="c-nombre">Nombre</label><input class="form-input" id="c-nombre" maxlength="120" required></div>
+          <div class="form-group"><label class="form-label" for="c-empresa">Empresa</label><input class="form-input" id="c-empresa" maxlength="120"></div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group"><label class="form-label" for="c-telefono">WhatsApp / teléfono</label><input class="form-input" id="c-telefono" maxlength="30" inputmode="tel"></div>
+          <div class="form-group"><label class="form-label" for="c-email">Email</label><input type="email" class="form-input" id="c-email" maxlength="160"></div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group"><label class="form-label" for="c-ciudad">Ciudad</label><input class="form-input" id="c-ciudad" maxlength="80"></div>
+          <div class="form-group"><label class="form-label" for="c-interes">Le interesa</label><input class="form-input" id="c-interes" maxlength="160" list="lista-productos" placeholder="Ej: Durazno x 820 g"></div>
+        </div>
+        <div class="form-group"><label class="form-label" for="c-notas">Notas</label><textarea class="form-input" id="c-notas" rows="2" maxlength="1000"></textarea></div>
+        <button type="submit" class="btn btn-primary btn-full"><span class="ico" data-icon="save"></span> Guardar</button>
+      </form>
+      <datalist id="lista-productos"></datalist>
+      <div id="lista-compradores"></div>
+    </section>
+
+    <!-- ============ VITRINA ============ -->
+    <section class="panel" id="panel-vitrina">
+      <h3 class="section-title">Mi vitrina pública</h3>
+      <form class="card" id="form-vitrina" novalidate style="margin-bottom:16px;">
+        <p class="form-hint" style="margin:0 0 12px;">Es una página que puede ver cualquiera, sin cuenta. Solo muestra lo que cargues acá: ningún dato de tus finanzas.</p>
+        <div class="grid-2">
+          <div class="form-group"><label class="form-label" for="v-nombre">Nombre que se muestra</label><input class="form-input" id="v-nombre" maxlength="120"></div>
+          <div class="form-group"><label class="form-label" for="v-slug">Dirección</label><input class="form-input" id="v-slug" maxlength="60" placeholder="se arma sola con el nombre"></div>
+        </div>
+        <div class="form-group"><label class="form-label" for="v-descripcion">Descripción</label><textarea class="form-input" id="v-descripcion" rows="2" maxlength="500" placeholder="Ej: Duraznos de Valle de Uco, elaborados a fasón en Mendoza."></textarea></div>
+        <div class="grid-3">
+          <div class="form-group"><label class="form-label" for="v-zona">Zona</label><input class="form-input" id="v-zona" maxlength="60"></div>
+          <div class="form-group"><label class="form-label" for="v-whatsapp">WhatsApp público</label><input class="form-input" id="v-whatsapp" maxlength="30" inputmode="tel"></div>
+          <div class="form-group"><label class="form-label" for="v-email">Email público</label><input type="email" class="form-input" id="v-email" maxlength="160"></div>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;margin:4px 0 12px;font-size:0.875rem;font-weight:600;"><input type="checkbox" id="v-publicada"> Publicada (si no, nadie la ve)</label>
+        <button type="submit" class="btn btn-primary btn-full"><span class="ico" data-icon="save"></span> Guardar vitrina</button>
+        <div id="enlace-vitrina" class="acciones"></div>
+      </form>
+
+      <h3 class="section-title">Productos por lote</h3>
+      <button type="button" class="btn btn-primary btn-full" id="btn-nuevo-producto" style="margin-bottom:12px;"><span class="ico" data-icon="plus"></span> Publicar un producto</button>
+      <form class="card" id="form-producto" novalidate style="display:none;margin-bottom:16px;">
+        <div class="grid-2">
+          <div class="form-group"><label class="form-label" for="p-nombre">Producto</label><input class="form-input" id="p-nombre" maxlength="120" placeholder="Ej: Durazno en mitades en jarabe diluido"></div>
+          <div class="form-group"><label class="form-label" for="p-presentacion">Presentación</label><input class="form-input" id="p-presentacion" maxlength="80" placeholder="Ej: Lata x 820 g"></div>
+        </div>
+        <div class="grid-3">
+          <div class="form-group"><label class="form-label" for="p-cantidad">Disponible</label><input type="number" class="form-input" id="p-cantidad" min="0" step="1"></div>
+          <div class="form-group"><label class="form-label" for="p-unidad">Se vende en</label><input class="form-input" id="p-unidad" maxlength="40" placeholder="cajas de 12"></div>
+          <div class="form-group"><label class="form-label" for="p-precio">Precio (opcional)</label><input type="number" class="form-input" id="p-precio" min="0" step="0.01" placeholder="a convenir"></div>
+        </div>
+        <div class="grid-3">
+          <div class="form-group"><label class="form-label" for="p-lote">Lote</label><input class="form-input" id="p-lote" maxlength="40" placeholder="Ej: L 17/FEB"></div>
+          <div class="form-group"><label class="form-label" for="p-elaboracion">Elaborado</label><input type="date" class="form-input" id="p-elaboracion"></div>
+          <div class="form-group"><label class="form-label" for="p-vencimiento">Vence</label><input type="date" class="form-input" id="p-vencimiento"></div>
+        </div>
+        <div class="form-group"><label class="form-label" for="p-cuartel">Cuartel de origen</label><select class="form-select" id="p-cuartel"></select></div>
+        <div class="form-group"><label class="form-label" for="p-descripcion">Descripción</label><textarea class="form-input" id="p-descripcion" rows="2" maxlength="500"></textarea></div>
+        <button type="submit" class="btn btn-primary btn-full"><span class="ico" data-icon="save"></span> Publicar</button>
+      </form>
+      <div id="lista-productos-vitrina" style="margin-bottom:24px;"></div>
+    </section>
+  </div>
+
+<nav class="inferior" aria-label="Menú">
+  <a href="index.html">Inicio</a>
+  <a href="gastos.html">Gastos</a>
+  <a href="ingresos.html">Ingresos</a>
+  <a href="iva.html">IVA</a>
+  <a href="configuracion.html" aria-current="page">Más</a>
+</nav>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script src="js/util.js?v=1"></script>
+<script src="js/api.js?v=29"></script>
+<script src="js/icons.js?v=4"></script>
+<script src="js/simulador.js?v=2"></script>
+<script src="js/shared.js?v=17"></script>
+<script src="js/paginas/ventas.js?v=1"></script>
+</body>
+</html>

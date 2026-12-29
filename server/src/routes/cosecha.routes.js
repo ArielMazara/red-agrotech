@@ -12,6 +12,7 @@ const {
   validarFiltrosId,
   validarIdParam
 } = require('../services/validar');
+const { hoy, fechaCorta } = require('../services/fechas');
 
 const MODALIDADES = ['tacho', 'bin', 'kg', 'jornal'];
 // Kilos por unidad si el productor no cargó los suyos (tacho o bolsa cosechera y bin de durazno).
@@ -19,9 +20,6 @@ const KG_POR_DEFECTO = { tacho: 20, bin: 400, kg: 1, jornal: null };
 const MAX_CANTIDAD = { tacho: 2000, bin: 200, kg: 50000, jornal: 2 };
 
 router.param('id', validarIdParam);
-
-const hoy = () => new Date().toLocaleDateString('sv', { timeZone: 'America/Argentina/Buenos_Aires' });
-const fechaTexto = f => String(f).slice(0, 10).split('-').reverse().join('/');
 
 // ----- Cosecheros -----
 function leerCosechero(body, parcial = false) {
@@ -375,7 +373,7 @@ router.post('/liquidacion/pagar', async (req, res) => {
           [
             req.productorId,
             Number(loteId),
-            `Cosecha a destajo ${fechaTexto(desde)} al ${fechaTexto(hasta)}`,
+            `Cosecha a destajo ${fechaCorta(desde)} al ${fechaCorta(hasta)}`,
             monto,
             fechaPago
           ]

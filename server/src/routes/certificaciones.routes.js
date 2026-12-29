@@ -5,6 +5,7 @@ const router = require('express').Router();
 const db = require('../db');
 const { PLANTILLAS, TIPOS } = require('../services/plantillasCertificacion');
 const { errorFecha, errorOpcion, errorTexto, esIdValido, validarIdParam } = require('../services/validar');
+const { hoy } = require('../services/fechas');
 
 const ESTADOS = ['en_tramite', 'vigente', 'vencida', 'suspendida'];
 const EVIDENCIAS = [
@@ -21,8 +22,6 @@ const COLUMNAS = `id, tipo, nombre, certificador, numero, alcance, fecha_emision
   documento_url, publica, notas, creado_en`;
 
 router.param('id', validarIdParam);
-
-const hoy = () => new Date().toLocaleDateString('sv', { timeZone: 'America/Argentina/Buenos_Aires' });
 
 function leerCertificacion(body, parcial = false) {
   const datos = {};

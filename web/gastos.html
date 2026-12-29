@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#12251e">
+  <title>AgroTech — Cargar Gasto</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="css/tema.css?v=2">
+  <link rel="stylesheet" href="css/styles.css?v=10">
+</head>
+<body>
+<nav class="lateral" aria-label="Menú principal">
+  <div class="logo">AgroTech</div>
+  <a href="index.html">Inicio</a>
+  <h2>Finanzas</h2>
+  <a href="gastos.html" aria-current="page">Gastos</a>
+  <a href="ingresos.html">Ingresos</a>
+  <a href="balance.html">Balance</a>
+  <a href="iva.html">IVA</a>
+  <a href="inversiones.html">Inversiones</a>
+  <h2>Finca</h2>
+  <a href="campo.html">Campo</a>
+  <a href="envios.html">Envíos</a>
+  <a href="ventas.html">Ventas</a>
+  <h2>Comunidad</h2>
+  <a href="red.html">Red de productores</a>
+  <h2>Cuenta</h2>
+  <a href="n8n.html">WhatsApp y email</a>
+  <a href="configuracion.html">Configuración</a>
+</nav>
+
+<div class="pagina">
+  <header class="cabecera"><h1>Gastos</h1></header>
+
+  <div class="scroll-area con-lista">
+    <div class="mb-4">
+      <button type="button" class="btn btn-secondary btn-full" id="btn-escanear-factura">
+        <span class="ico" data-icon="camera"></span> Escanear factura
+      </button>
+      <input type="file" id="input-foto-factura" accept="image/*" capture="environment" style="display:none;">
+      <p style="font-size:0.8125rem;color:var(--text-muted);text-align:center;margin-top:6px;">Le sacás una foto a la factura y una IA arma un gasto por cada producto. Lo que va al depósito (gasoil, repuestos, productos) se suma al stock sin cargarlo dos veces.</p>
+    </div>
+
+    <div id="panel-revision-factura" style="display:none;">
+      <div class="alert alert-info" style="margin-bottom:16px;">
+        <span class="alert-icon"><span class="ico" data-icon="bot"></span></span>
+        <div class="alert-content">
+          <h4>Revisá antes de guardar</h4>
+          <p>La IA puede equivocarse. Chequeá los montos y asignale un cuartel a cada ítem.</p>
+        </div>
+      </div>
+
+      <div id="lista-items-factura"></div>
+
+      <div class="form-group" style="margin-top:4px;">
+        <label class="form-label">Estado del pago (para todos los ítems)</label>
+        <div style="display:flex;gap:8px;">
+          <label class="checkbox-custom checked" style="flex:1;">
+            <input type="radio" name="estado-pago-factura" value="pagado" checked>
+            <div><p style="font-weight:600;font-size:0.9375rem;"><span class="ico" data-icon="banknote"></span> Liquidado</p></div>
+          </label>
+          <label class="checkbox-custom" style="flex:1;">
+            <input type="radio" name="estado-pago-factura" value="programado">
+            <div><p style="font-weight:600;font-size:0.9375rem;"><span class="ico" data-icon="calendar"></span> A pagar</p></div>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group" id="grupo-fecha-factura" style="display:none;">
+        <label class="form-label">Fecha de vencimiento</label>
+        <input type="date" id="input-fecha-factura" class="form-input">
+      </div>
+
+      <button type="button" class="btn btn-primary btn-full btn-lg" id="btn-confirmar-factura" style="margin-bottom:10px;">
+        <span class="ico" data-icon="check-circle"></span> Guardar todos los gastos
+      </button>
+      <button type="button" class="btn btn-ghost btn-full" id="btn-cancelar-factura">Cancelar y volver a carga manual</button>
+    </div>
+
+    <form id="form-gasto" >
+      <div class="form-group">
+        <label class="form-label">Cuartel y variedad</label>
+        <select id="select-lote" class="form-select" required>
+          <option value="">Seleccionar cuartel...</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Concepto del gasto</label>
+        <div class="chip-grid" id="grid-conceptos">
+          <div class="chip active" data-concepto="Personal Efectivo"><span class="ico" data-icon="hard-hat"></span> Personal</div>
+          <div class="chip" data-concepto="Jornales (Temp)"><span class="ico" data-icon="users"></span> Jornales</div>
+          <div class="chip" data-concepto="Poda"><span class="ico" data-icon="scissors"></span> Poda</div>
+          <div class="chip" data-concepto="Raleo"><span class="ico" data-icon="leaf"></span> Raleo</div>
+          <div class="chip" data-concepto="Cosecha"><span class="ico" data-icon="basket"></span> Cosecha</div>
+          <div class="chip" data-concepto="Electricidad/Riego"><span class="ico" data-icon="zap"></span> Energía</div>
+          <div class="chip" data-concepto="Combustible"><span class="ico" data-icon="fuel"></span> Combustible</div>
+          <div class="chip" data-concepto="Insumos/Fertil."><span class="ico" data-icon="flask"></span> Insumos</div>
+          <div class="chip" data-concepto="Maquinaria"><span class="ico" data-icon="tractor"></span> Maquinaria</div>
+          <div class="chip" data-concepto="Otros"><span class="ico" data-icon="box"></span> Otros</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Monto total ($)</label>
+        <input type="number" id="input-monto" placeholder="Ej: 150000" class="form-input" min="1" step="0.01" required>
+        <p style="font-size:0.8125rem;color:var(--text-muted);margin-top:4px;" id="preview-impacto"></p>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Estado del pago</label>
+        <div style="display:flex;gap:8px;">
+          <label class="checkbox-custom" style="flex:1;" id="label-pagado">
+            <input type="radio" name="estado-pago" value="pagado" checked style="accent-color:var(--primary-600);">
+            <div>
+              <p style="font-weight:600;font-size:0.9375rem;"><span class="ico" data-icon="banknote"></span> Liquidado</p>
+              <p style="font-size:0.8125rem;color:var(--text-muted);">Descuenta de caja hoy</p>
+            </div>
+          </label>
+          <label class="checkbox-custom" style="flex:1;" id="label-programado">
+            <input type="radio" name="estado-pago" value="programado" style="accent-color:var(--primary-600);">
+            <div>
+              <p style="font-weight:600;font-size:0.9375rem;"><span class="ico" data-icon="calendar"></span> A pagar</p>
+              <p style="font-size:0.8125rem;color:var(--text-muted);">Agenda para el futuro</p>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group" id="grupo-fecha">
+        <label class="form-label" id="label-fecha">Fecha de pago</label>
+        <input type="date" id="input-fecha" class="form-input">
+      </div>
+
+      <div class="card" style="background:var(--marca-suave);border-color:var(--linea);margin-bottom:20px;">
+        <p style="font-size:0.8125rem;font-weight:600;color:var(--primary-700);margin-bottom:8px;"><span class="ico" data-icon="bar-chart"></span> Impacto en caja</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <p style="font-size:0.875rem;color:var(--text-secondary);">Saldo actual</p>
+            <p style="font-size:1.1rem;font-weight:600;" id="preview-saldo-actual">$0</p>
+          </div>
+          <span style="font-size:1.5rem;opacity:0.5;">→</span>
+          <div style="text-align:right;">
+            <p style="font-size:0.875rem;color:var(--text-secondary);">Saldo proyectado</p>
+            <p style="font-size:1.1rem;font-weight:600;" id="preview-saldo-proyectado">$0</p>
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-full btn-lg" id="btn-guardar">
+        <span class="ico" data-icon="check-circle"></span> Registrar gasto
+      </button>
+    </form>
+
+    <div class="lado" id="seccion-gastos-cargados">
+      <h3 class="section-title">Gastos cargados</h3>
+      <div id="lista-gastos-cargados"></div>
+    </div>
+  </div>
+
+<nav class="inferior" aria-label="Menú">
+  <a href="index.html">Inicio</a>
+  <a href="gastos.html" aria-current="page">Gastos</a>
+  <a href="ingresos.html">Ingresos</a>
+  <a href="iva.html">IVA</a>
+  <a href="configuracion.html">Más</a>
+</nav>
+
+  <div class="modal-overlay" id="modal-editar-gasto">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <h3 style="font-size:1rem;font-weight:600;margin-bottom:16px;">Editar gasto</h3>
+      <div class="form-group">
+        <label class="form-label">Cuartel</label>
+        <select class="form-select" id="eg-lote"></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Concepto</label>
+        <input type="text" class="form-input" id="eg-concepto" maxlength="120">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Monto ($)</label>
+        <input type="number" class="form-input" id="eg-monto" min="1" step="0.01">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="form-group">
+          <label class="form-label">Estado</label>
+          <select class="form-select" id="eg-estado">
+            <option value="pagado">Liquidado</option>
+            <option value="programado">A pagar</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Fecha de pago</label>
+          <input type="date" class="form-input" id="eg-fecha">
+        </div>
+      </div>
+      <button class="btn btn-primary btn-full" id="eg-guardar" style="margin-top:8px;">Guardar cambios</button>
+      <button class="btn btn-ghost btn-full" id="eg-cancelar" style="margin-top:8px;">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/util.js?v=1"></script>
+<script src="js/api.js?v=29"></script>
+<script src="js/icons.js?v=4"></script>
+<script src="js/shared.js?v=17"></script>
+<script src="js/paginas/gastos.js?v=1"></script>
+<script src="js/registrar-sw.js?v=1"></script>
+</body>
+</html>

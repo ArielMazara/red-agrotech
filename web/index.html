@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#12251e">
+  <meta name="description" content="AgroTech - Sistema de gestión financiera agrícola">
+  <title>AgroTech — Dashboard</title>
+  <link rel="manifest" href="manifest.json?v=2">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="css/tema.css?v=2">
+  <link rel="stylesheet" href="css/styles.css?v=10">
+</head>
+<body>
+<nav class="lateral" aria-label="Menú principal">
+  <div class="logo">AgroTech</div>
+  <a href="index.html" aria-current="page">Inicio</a>
+  <h2>Finanzas</h2>
+  <a href="gastos.html">Gastos</a>
+  <a href="ingresos.html">Ingresos</a>
+  <a href="balance.html">Balance</a>
+  <a href="iva.html">IVA</a>
+  <a href="inversiones.html">Inversiones</a>
+  <h2>Finca</h2>
+  <a href="campo.html">Campo</a>
+  <a href="envios.html">Envíos</a>
+  <a href="ventas.html">Ventas</a>
+  <h2>Comunidad</h2>
+  <a href="red.html">Red de productores</a>
+  <h2>Cuenta</h2>
+  <a href="n8n.html">WhatsApp y email</a>
+  <a href="configuracion.html">Configuración</a>
+</nav>
+
+<div class="pagina">
+
+  <header class="cabecera">
+    <h1><button type="button" id="finca-selector" class="selector-finca" title="Cambiar de finca"><span id="finca-nombre-actual">Cargando…</span> <span aria-hidden="true">▾</span></button></h1>
+    <div class="acciones">
+      <button type="button" class="btn btn-secondary btn-icono-solo" id="btn-theme" title="Cambiar tema" aria-label="Cambiar tema"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+      <button type="button" class="btn btn-secondary btn-icono-solo" id="btn-reset" title="Cerrar sesión" aria-label="Cerrar sesión"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg></button>
+      <a href="gastos.html" class="btn btn-secondary">Cargar gasto</a>
+      <a href="ingresos.html" class="btn btn-primary">Cargar ingreso</a>
+    </div>
+  </header>
+
+  <div class="papel cifras">
+    <div><p>Caja disponible</p><b id="txt-saldo-total">$ 0</b><p id="txt-saldo-sub" hidden></p></div>
+    <div><p>Ingresos</p><b id="metric-ingresos">$ 0</b></div>
+    <div><p>Gastos</p><b id="metric-gastos">$ 0</b></div>
+    <div><p>Margen bruto</p><b id="txt-margen-bruto">$ 0</b></div>
+  </div>
+
+  <div class="scroll-area dos">
+    <div>
+      <section>
+        <div class="titulo-fila"><h2 class="section-title">Resultado por cuartel</h2><button type="button" class="btn btn-sm btn-secondary" id="btn-add-lote">Agregar cuartel</button></div>
+        <div class="papel rueda"><table class="tabla tabla-cuarteles">
+          <thead><tr><th>Cuartel</th><th class="num">Ingresos</th><th class="num">Gastos</th><th class="num">Margen</th><th><span class="solo-lector">Acciones</span></th></tr></thead>
+          <tbody id="lista-gastos"></tbody>
+          <tfoot id="total-cuarteles"></tfoot>
+        </table></div>
+      </section>
+      <section id="clima-card"></section>
+    </div>
+    <div>
+      <section>
+        <h2 class="section-title">Para atender</h2>
+        <div id="alertas-container"></div>
+        <dl class="papel resumen">
+          <div><dt>Cheques a cobrar</dt><dd id="metric-cheques">0</dd></div>
+          <div><dt>Pagos programados</dt><dd id="metric-pendientes">0</dd></div>
+          <div id="tarjeta-inversiones" style="display:none;"><dt>Invertido en ONs</dt><dd id="txt-inversiones-total">$ 0</dd></div>
+        </dl>
+      </section>
+    </div>
+  </div>
+
+<nav class="inferior" aria-label="Menú">
+  <a href="index.html" aria-current="page">Inicio</a>
+  <a href="gastos.html">Gastos</a>
+  <a href="ingresos.html">Ingresos</a>
+  <a href="iva.html">IVA</a>
+  <a href="configuracion.html">Más</a>
+</nav>
+
+  <div class="modal-overlay" id="modal-fincas">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <h3 style="font-size:1rem;font-weight:600;margin-bottom:16px;">Mis fincas</h3>
+      <div id="lista-fincas-modal"></div>
+      <button class="btn btn-secondary btn-full" id="btn-todas-fincas" style="margin-top:8px;">Ver todas las fincas juntas</button>
+      <div class="form-group" style="margin-top:20px;">
+        <label class="form-label">Nueva finca</label>
+        <input type="text" class="form-input" id="input-nueva-finca" placeholder="Ej: Finca Norte">
+      </div>
+      <button class="btn btn-primary btn-full" id="btn-crear-finca">+ Crear finca</button>
+      <button class="btn btn-ghost btn-full" id="btn-cerrar-fincas" style="margin-top:8px;">Cerrar</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal-add-lote">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <h3 style="font-size:1rem;font-weight:600;margin-bottom:16px;">Nuevo cuartel</h3>
+
+      <div class="form-group">
+        <label class="form-label">Nombre y variedad</label>
+        <input type="text" class="form-input" id="input-lote-nombre" placeholder="Ej: Lote 5: Manzanas">
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="form-group">
+          <label class="form-label">Cultivo</label>
+          <input type="text" class="form-input" id="input-lote-cultivo" placeholder="Ej: Vid">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Hectáreas</label>
+          <input type="number" class="form-input" id="input-lote-area" placeholder="10" min="0" step="0.1">
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="form-group">
+          <label class="form-label">Riego</label>
+          <select class="form-select" id="select-lote-riego">
+            <option value="ninguno">Sin riego</option>
+            <option value="goteo">Goteo</option>
+            <option value="aspersion">Aspersión</option>
+            <option value="surco">Surco</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Terreno</label>
+          <select class="form-select" id="select-lote-terreno">
+            <option value="propio">Propio</option>
+            <option value="arrendado">Arrendado</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="checkbox-custom" style="margin-bottom:0;">
+          <input type="checkbox" id="chk-lote-malla">
+          <div>
+            <p style="font-weight:600;font-size:0.9375rem;">Malla antigranizo</p>
+            <p style="font-size:0.8125rem;color:var(--text-muted);">El cuartel tiene cobertura de tela antigranizo</p>
+          </div>
+        </label>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Color</label>
+        <div id="selector-color-lote" style="display:flex;gap:10px;flex-wrap:wrap;"></div>
+      </div>
+
+      <button class="btn btn-primary btn-full" id="btn-crear-lote" style="margin-top:8px;">+ Crear cuartel</button>
+      <button class="btn btn-ghost btn-full" id="btn-cerrar-add-lote" style="margin-top:8px;">Cancelar</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal-cheques">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <h3 style="font-size:1rem;font-weight:600;margin-bottom:16px;">Cheques pendientes</h3>
+      <div id="lista-cheques-modal"></div>
+      <button class="btn btn-ghost btn-full" id="btn-cerrar-cheques" style="margin-top:8px;">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/util.js?v=1"></script>
+<script src="js/api.js?v=29"></script>
+<script src="js/icons.js?v=4"></script>
+<script src="js/shared.js?v=17"></script>
+<script src="js/clima.js?v=5"></script>
+<script src="js/paginas/index.js?v=1"></script>
+<script src="js/registrar-sw.js?v=1"></script>
+
+</body>
+</html>

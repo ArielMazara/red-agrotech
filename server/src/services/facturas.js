@@ -1,4 +1,5 @@
 const Anthropic = require('@anthropic-ai/sdk');
+const limpiarJSON = require('./limpiarJSON');
 
 const anthropic = new Anthropic();
 
@@ -16,14 +17,6 @@ Reglas:
 - "cantidad" y "unidad": cuánto se compró, si figura (ej: 200 litros de gasoil → 200 y "l"; 2 filtros → 2 y "un"; 50 kg de urea → 50 y "kg"). Pasá a litros, kilos o unidades. Si no figura, null en los dos.
 - No inventes ítems que no estén en la factura. Si un dato no se entiende bien, hacé tu mejor estimación.
 - Si la imagen no es una factura o no se puede leer, devolvé {"items":[]}.`;
-
-function limpiarJSON(texto) {
-  return texto
-    .trim()
-    .replace(/^```(?:json)?\s*/i, '')
-    .replace(/```\s*$/, '')
-    .trim();
-}
 
 async function extraerItemsFactura(imagenBase64, mediaType) {
   if (!TIPOS_IMAGEN_VALIDOS.includes(mediaType)) {

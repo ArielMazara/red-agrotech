@@ -12,12 +12,11 @@ const {
   normalizarCuit,
   validarIdParam
 } = require('../services/validar');
+const { hoy } = require('../services/fechas');
 
 const TIPOS = ['entrega', 'retiro', 'rotura', 'ajuste'];
 
 router.param('id', validarIdParam);
-
-const hoy = () => new Date().toLocaleDateString('sv', { timeZone: 'America/Argentina/Buenos_Aires' });
 
 // Los bins de cada fábrica con lo que entró, salió y el saldo en la finca.
 async function binsDe(productorId, id = null) {
