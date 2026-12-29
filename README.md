@@ -173,6 +173,7 @@ agrotech-mvp/
 ├── red.html            # Red de Productores (componente social)
 ├── envios.html         # Envíos de materia prima con DTV-e y remito R
 ├── envios-bins.js      # Bins en comodato de cada fábrica (sección de Envíos)
+├── iva.html, iva.js, iva.css # Módulo IVA, con el estilo nuevo
 ├── ventas.html         # Simulador, agenda de compradores y vitrina
 ├── campo.html          # Cuaderno de campo, cosecha, stock y certificaciones
 ├── campo-cosecha.js    # Pestaña Cosecha: tarja del día, liquidación y planilla
@@ -307,6 +308,7 @@ Probado end-to-end (Postgres real vía Docker): registro → login → gastos �
 | `precios_insumos` | Precios de insumos por proveedor y fecha, para el simulador (ver [migración 005](server/migrations/005-precios-insumos.sql)) |
 | `compradores`, `vitrinas`, `productos_vitrina` | Agenda de compradores, vitrina pública y productos por lote (ver [migración 004](server/migrations/004-comercial.sql)) |
 | `tipos_bin`, `movimientos_bins` | Bins en comodato de cada fábrica y sus entregas, retiros y conteos; los que vuelven llenos salen de `envios` (ver [migración 013](server/migrations/013-bins.sql)) |
+| `config_fiscal`, `comprobantes`, `comprobante_alicuotas`, `retenciones_iva`, `periodos_iva` | Módulo IVA: datos fiscales, comprobantes con sus alícuotas, retenciones y meses cerrados (ver [migración 015](server/migrations/015-iva.sql)) |
 | `envios` | Envíos de materia prima a la fábrica o la bodega, con su DTV-e y los kg de balanza (ver [migración 002](server/migrations/002-envios.sql)) |
 
 El esquema completo está en [`server/schema.sql`](server/schema.sql).
@@ -333,6 +335,7 @@ Backend en `server/` (Node + Express + PostgreSQL, sin ORM pesado — misma filo
 | Cosecha a destajo | `GET/POST /api/cosecha/cosecheros`, `PATCH/DELETE /api/cosecha/cosecheros/:id`, `GET/PUT /api/cosecha/tarifas`, `GET/POST /api/cosecha/tarjas`, `DELETE /api/cosecha/tarjas/:id`, `GET /api/cosecha/liquidacion`, `POST /api/cosecha/liquidacion/pagar`, `POST /api/cosecha/liquidacion/deshacer-pago`, `GET /api/cosecha/rendimiento` |
 | Stock de insumos | `GET /api/stock`, `POST /api/stock/insumos`, `PATCH/DELETE /api/stock/insumos/:id`, `GET /api/stock/insumos/:id/movimientos`, `POST /api/stock/movimientos`, `POST /api/stock/movimientos/:id/gasto`, `DELETE /api/stock/movimientos/:id`, `GET /api/stock/maquinas` |
 | Bins en comodato | `GET /api/bins`, `POST /api/bins/tipos`, `PATCH/DELETE /api/bins/tipos/:id`, `GET /api/bins/tipos/:id/movimientos`, `POST /api/bins/movimientos`, `DELETE /api/bins/movimientos/:id` |
+| IVA | `GET/POST /api/comprobantes`, `PUT /api/comprobantes/:id`, `POST /api/comprobantes/:id/anular`, `POST /api/comprobantes/leer`, `GET/PUT /api/iva/config`, `GET /api/iva/posicion`, `GET/POST /api/iva/retenciones`, `DELETE /api/iva/retenciones/:id`, `POST /api/iva/periodos/:periodo/cerrar`, `POST /api/iva/periodos/:periodo/reabrir` |
 | Maquinaria | `GET/POST /api/bienes`, `PATCH/DELETE /api/bienes/:id`, `GET/POST /api/bienes/:id/services`, `DELETE /api/bienes/:id/services/:service` |
 | Clima | `GET /api/clima/fincas`, `PUT /api/clima/fincas/:id/ubicacion`, `GET /api/clima/buscar`, `GET /api/clima/pronostico`, `GET/PUT /api/clima/config` |
 | Certificaciones | `GET /api/certificaciones/plantillas`, `GET/POST /api/certificaciones`, `PATCH/DELETE /api/certificaciones/:id`, `POST /api/certificaciones/:id/requisitos`, `PATCH/DELETE /api/certificaciones/:id/requisitos/:requisito` |
@@ -434,7 +437,7 @@ La especificación se escribe a mano en [`server/src/docs/openapi.js`](server/sr
 
 ## 🧪 Tests de la API
 
-Hay 84 tests (jest + supertest) que ejercitan la API contra un Postgres real: registro y login, recuperación de contraseña, el límite de intentos, la autenticación de las rutas, el CRUD de gastos e ingresos con su aislamiento entre productores, inversiones, cartera de cheques, la Red de Productores, las cuentas del resumen financiero y que la documentación de Swagger esté completa.
+Hay 211 tests (jest + supertest) que ejercitan la API contra un Postgres real: registro y login, recuperación de contraseña, el límite de intentos, la autenticación de las rutas, el CRUD de gastos e ingresos con su aislamiento entre productores, inversiones, cartera de cheques, la Red de Productores, las cuentas del resumen financiero y que la documentación de Swagger esté completa.
 
 ```bash
 docker run -d --name pg-agrotech-test -e POSTGRES_PASSWORD=test -p 55432:5432 postgres:16-alpine
@@ -710,6 +713,19 @@ En el **Inicio**, para la finca activa:
 - El pronóstico sale de [Open-Meteo](https://open-meteo.com): gratis, sin clave y solo recibe las coordenadas de la finca. Si no responde (por ejemplo, porque limita las IPs compartidas del servidor), se pide a [MET Norway](https://api.met.no), que también es gratis, permite uso comercial y no pronostica granizo; la tarjeta dice de cuál salió. Es **solo para uso no comercial**: si AgroTech se vende, hay que pasar a su plan pago. Es la temperatura a 2 m; en el suelo puede ser más baja, así que conviene confirmarlo con el SMN y Contingencias Climáticas.
 - Ver [ADR 0008](docs/adr/0008-cosecha-stock-y-clima.md).
 
+## 🧮 Módulo IVA
+
+Pantalla `iva.html`, para un productor Responsable Inscripto. Es una **estimación** para el productor y su contador: no presenta declaraciones ni se conecta con ARCA, y nunca pide la clave fiscal.
+
+- **Comprobantes** de compra y venta (facturas, notas de crédito y de débito A, B y C) con una o varias alícuotas. Se controla el CUIT, que el IVA coincida con el neto y que no estén repetidos.
+- **Lectura con IA** de la factura (foto o PDF): completa el formulario y avisa lo que no cierra. No guarda nada hasta que el productor confirma.
+- **Un comprobante, varios cuarteles:** crea un gasto por cuartel y aparece una sola vez en el libro. También se puede unir a gastos o ingresos ya cargados.
+- **Posición del mes:** débito, crédito, percepciones, retenciones y los dos saldos a favor, que pasan solos al mes siguiente.
+- **Cierre de período:** el mes queda bloqueado. Se cierran en orden y solo se reabre el último.
+- **Planilla** (CSV) con un renglón por comprobante y alícuota.
+
+El diseño está en [`docs/diseno/modulo-iva.md`](docs/diseno/modulo-iva.md) y las decisiones en el [ADR 0010](docs/adr/0010-modulo-iva.md).
+
 ## 📷 Escaneo de Facturas con IA
 
 Desde `gastos.html` (Cargar Gasto), el botón **"Escanear factura"** abre la cámara del celular, le saca una foto al ticket/factura y la manda al backend. Ahí, `server/src/services/facturas.js` se la pasa a **Claude Haiku 4.5** (API de Anthropic, con visión) pidiéndole que devuelva un JSON con un ítem por cada producto o servicio distinto de la factura — porque pueden pertenecer a cuarteles distintos. El productor revisa la lista (puede editar concepto/monto, sacar ítems mal leídos) y le asigna un cuartel a cada uno antes de confirmar; ahí recién se crea un gasto por línea vía `POST /api/gastos`.
@@ -760,11 +776,11 @@ La sección "Red de Productores" (`red.html`) lista alertas y ofertas de interca
 
 ## 🗺️ Hoja de ruta (Práctica Supervisada 2027)
 
-Estos módulos todavía no están programados: se construyen durante la práctica, de enero a marzo de 2027.
+Estos módulos se construyen durante la práctica, de enero a marzo de 2027. El de IVA ya está programado y falta validarlo con el contador; los demás todavía no.
 
 | Ariel Mazara: gestión contable y operativa | Agustina Zuniga: trazabilidad y comercialización |
 |--------------------------------------------|--------------------------------------------------|
-| Libro IVA compras y ventas | Stickers con QR para bins y envíos |
+| Libro IVA compras y ventas (programado) | Stickers con QR para bins y envíos |
 | Plan de cuentas y libro diario | Uso sin conexión en la finca |
 | Facturación electrónica con ARCA | Lotes de elaboración con costos reales |
 | Carga de documentos en la nube | Stock de producto terminado |

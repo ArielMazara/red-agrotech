@@ -32,6 +32,10 @@ module.exports = [
     languageOptions: { globals: { AgroAPI: 'readonly', AgroIcons: 'readonly' } }
   },
   {
+    files: ['iva.js'],
+    languageOptions: { globals: { AgroAPI: 'readonly', AgroTech: 'readonly' } }
+  },
+  {
     files: ['sw.js'],
     languageOptions: { sourceType: 'script', globals: { ...globals.serviceworker } }
   },

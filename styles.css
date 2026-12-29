@@ -978,6 +978,13 @@ body {
   transform: scale(1.1);
 }
 
+/* En el celular no entra otro ítem: se llega desde Más */
+@media (max-width: 1023px) {
+  .bottom-nav-item.solo-escritorio {
+    display: none;
+  }
+}
+
 /* ===== MODAL ===== */
 .modal-overlay {
   position: fixed;

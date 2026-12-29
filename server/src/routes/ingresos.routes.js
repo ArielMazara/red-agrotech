@@ -22,7 +22,8 @@ router.get('/', async (req, res) => {
   }
 
   const { rows } = await db.query(
-    `SELECT i.id, i.lote_id, i.monto, i.monto_neto, i.tipo, i.estado, i.con_descuento, i.costo_financiero, i.fecha_cobro, i.creado_en
+    `SELECT i.id, i.lote_id, i.monto, i.monto_neto, i.tipo, i.estado, i.con_descuento, i.costo_financiero, i.fecha_cobro, i.creado_en,
+            i.comprobante_id
      FROM ingresos i ${join} WHERE i.productor_id = $1 ${filtroFinca} ORDER BY i.creado_en DESC`,
     params
   );

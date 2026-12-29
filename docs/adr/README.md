@@ -15,6 +15,7 @@ el sistema es como es, sin tener que adivinarlo.
 | [0007](0007-cuaderno-de-campo-y-certificaciones.md) | Cuaderno de campo como evidencia y certificaciones con checklist editable | Aceptada |
 | [0008](0008-cosecha-stock-y-clima.md) | Cosecha a destajo, stock de insumos y clima, sin volverse un ERP | Aceptada |
 | [0009](0009-maquinaria-separada-del-stock.md) | La maquinaria va aparte del stock, sin amortización y con el service por fecha | Aceptada |
+| [0010](0010-modulo-iva.md) | El IVA se calcula desde los comprobantes, como estimación, y el mes se cierra | Aceptada |
 
 ## Cómo agregar uno
 

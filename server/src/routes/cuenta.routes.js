@@ -40,7 +40,12 @@ router.get('/exportar', async (req, res) => {
     bienes,
     servicesBien,
     tiposBin,
-    movimientosBins
+    movimientosBins,
+    configFiscal,
+    comprobantes,
+    alicuotas,
+    retencionesIva,
+    periodosIva
   ] = await Promise.all([
     consulta('SELECT id, nombre, email, telefono, zona, cultivo_principal, creado_en FROM productores WHERE id = $1'),
     consulta('SELECT * FROM fincas WHERE productor_id = $1 ORDER BY id'),
@@ -76,7 +81,14 @@ router.get('/exportar', async (req, res) => {
       'SELECT s.* FROM services_bien s JOIN bienes b ON b.id = s.bien_id WHERE b.productor_id = $1 ORDER BY s.fecha, s.id'
     ),
     consulta('SELECT * FROM tipos_bin WHERE productor_id = $1 ORDER BY id'),
-    consulta('SELECT * FROM movimientos_bins WHERE productor_id = $1 ORDER BY fecha, id')
+    consulta('SELECT * FROM movimientos_bins WHERE productor_id = $1 ORDER BY fecha, id'),
+    consulta('SELECT * FROM config_fiscal WHERE productor_id = $1'),
+    consulta('SELECT * FROM comprobantes WHERE productor_id = $1 ORDER BY fecha, id'),
+    consulta(
+      'SELECT a.* FROM comprobante_alicuotas a JOIN comprobantes c ON c.id = a.comprobante_id WHERE c.productor_id = $1 ORDER BY a.id'
+    ),
+    consulta('SELECT * FROM retenciones_iva WHERE productor_id = $1 ORDER BY fecha, id'),
+    consulta('SELECT * FROM periodos_iva WHERE productor_id = $1 ORDER BY periodo')
   ]);
 
   const hoy = new Date().toISOString().slice(0, 10);
@@ -113,7 +125,13 @@ router.get('/exportar', async (req, res) => {
     movimientosStock,
     configuracionClima: configClima[0] || null,
     maquinaria: bienes.map(b => ({ ...b, services: servicesBien.filter(s => s.bien_id === b.id) })),
-    binsEnComodato: tiposBin.map(t => ({ ...t, movimientos: movimientosBins.filter(m => m.tipo_bin_id === t.id) }))
+    binsEnComodato: tiposBin.map(t => ({ ...t, movimientos: movimientosBins.filter(m => m.tipo_bin_id === t.id) })),
+    iva: {
+      datosFiscales: configFiscal[0] || null,
+      comprobantes: comprobantes.map(c => ({ ...c, alicuotas: alicuotas.filter(a => a.comprobante_id === c.id) })),
+      retenciones: retencionesIva,
+      periodosCerrados: periodosIva
+    }
   });
 });
 

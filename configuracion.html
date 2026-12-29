@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#374151">
   <title>AgroTech — Configuración</title>
-  <link rel="stylesheet" href="styles.css?v=7">
+  <link rel="stylesheet" href="styles.css?v=8">
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.js"></script>
 </head>
@@ -41,6 +41,20 @@
           <span class="ico" data-icon="key"></span> Cambiar contraseña
         </button>
       </div>
+    </div>
+
+    <div class="animate-fade-in-up">
+      <h3 class="section-title">Impuestos</h3>
+      <a href="iva.html" class="card" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;text-decoration:none;color:inherit;">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span style="font-size:1.5rem;"><span class="ico" data-icon="receipt"></span></span>
+          <div>
+            <p style="font-size:0.85rem;font-weight:700;">IVA</p>
+            <p style="font-size:0.7rem;color:var(--text-muted);">Comprobantes, posición del mes y planilla para el contador</p>
+          </div>
+        </div>
+        <span style="color:var(--text-muted);">›</span>
+      </a>
     </div>
 
     <div class="animate-fade-in-up">
@@ -195,6 +209,10 @@
       <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></span>
       <span>Balance</span>
     </a>
+    <a href="iva.html" class="bottom-nav-item solo-escritorio">
+      <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" x2="5" y1="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg></span>
+      <span>IVA</span>
+    </a>
     <a href="red.html" class="bottom-nav-item">
       <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
       <span>Red</span>
@@ -252,7 +270,7 @@
   </div>
 </div>
 
-<script src="api.js?v=27"></script>
+<script src="api.js?v=28"></script>
 <script src="icons.js?v=3"></script>
 <script src="shared.js?v=15"></script>
 <script>
@@ -432,6 +450,9 @@
         ingreso_editado: 'pencil',
         ingreso_eliminado: 'trash',
         lote_archivado: 'box',
+        comprobante_registrado: 'receipt',
+        comprobante_corregido: 'pencil',
+        comprobante_anulado: 'trash',
         password_cambiada: 'key'
       };
       const nombres = {
@@ -446,6 +467,9 @@
         ingreso_editado: 'Ingreso editado',
         ingreso_eliminado: 'Ingreso borrado',
         lote_archivado: 'Cuartel archivado',
+        comprobante_registrado: 'Comprobante registrado',
+        comprobante_corregido: 'Comprobante corregido',
+        comprobante_anulado: 'Comprobante anulado',
         password_cambiada: 'Contraseña cambiada'
       };
 

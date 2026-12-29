@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgroTech — Maqueta del módulo IVA</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root {
+  --fondo: #f5f7f6; --papel: #ffffff; --linea: #dde3e0; --linea-fuerte: #b9c4bf;
+  --tinta: #15201b; --tinta-2: #52605a; --marca: #0b6349; --marca-suave: #e5f0eb; --sobre-marca: #ffffff;
+  --lateral: #12251e; --lateral-texto: #b7c7bf; --lateral-activo: #1f3b30;
+  --alerta: #8a5200; --alerta-suave: #fbf1df; --error: #a3301f; --barra-2: #a9b8b1;
+  --radio: 6px;
+}
+[data-theme='dark'] {
+  --fondo: #0f1614; --papel: #17211d; --linea: #2a3732; --linea-fuerte: #465650;
+  --tinta: #ecf2ef; --tinta-2: #a3b2ab; --marca: #63c39f; --marca-suave: #1c3a2f; --sobre-marca: #0c1a14;
+  --lateral: #0b110f; --lateral-activo: #1b2b25; --alerta: #e8b765; --alerta-suave: #33291a; --error: #f0917f; --barra-2: #53655d;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+body { font: 400 15px/1.45 'IBM Plex Sans', system-ui, sans-serif; color: var(--tinta); background: var(--fondo); display: grid; grid-template-columns: 224px minmax(0, 1fr); min-height: 100vh; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--marca); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+
+/* Menú */
+.lateral { background: var(--lateral); color: var(--lateral-texto); padding: 22px 12px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+.logo { color: #fff; font-size: 19px; font-weight: 600; padding: 0 12px 20px; }
+.lateral h2 { font-size: 13px; font-weight: 400; padding: 18px 12px 6px; color: #84988e; }
+.lateral button { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 8px 12px; border-radius: var(--radio); color: inherit; }
+.lateral button:hover { background: var(--lateral-activo); }
+.lateral button[aria-current] { background: var(--lateral-activo); color: #fff; font-weight: 500; }
+.inferior { display: none; }
+
+/* Página */
+main { padding: 28px 36px 60px; max-width: 1240px; width: 100%; }
+.cabecera { display: flex; flex-wrap: wrap; gap: 14px 20px; align-items: center; margin-bottom: 22px; }
+h1 { font-size: 26px; font-weight: 600; letter-spacing: -0.01em; }
+h2.t { font-size: 17px; font-weight: 600; margin-bottom: 12px; }
+.periodo { display: flex; align-items: center; border: 1px solid var(--linea); border-radius: var(--radio); background: var(--papel); }
+.periodo button { background: none; border: 0; padding: 8px 12px; }
+.periodo span { min-width: 124px; text-align: center; font-weight: 500; }
+.estado { color: var(--tinta-2); }
+.acciones { margin-left: auto; display: flex; gap: 10px; flex-wrap: wrap; }
+.btn { border: 1px solid var(--linea-fuerte); background: var(--papel); border-radius: var(--radio); padding: 9px 15px; font-weight: 500; }
+.btn:hover { border-color: var(--tinta-2); }
+.btn.p { background: var(--marca); border-color: var(--marca); color: var(--sobre-marca); }
+.btn.p:hover { filter: brightness(1.1); }
+.solapas { display: flex; gap: 26px; border-bottom: 1px solid var(--linea); margin-bottom: 24px; }
+.solapas button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 9px 0; color: var(--tinta-2); margin-bottom: -1px; }
+.solapas button[aria-selected='true'] { color: var(--tinta); border-color: var(--marca); font-weight: 500; }
+.dos { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr); gap: 36px; align-items: start; }
+.papel { background: var(--papel); border: 1px solid var(--linea); border-radius: var(--radio); }
+.papel + section { margin-top: 32px; }
+
+/* Liquidación */
+.resultado { padding: 22px 24px; border-bottom: 1px solid var(--linea); }
+.resultado p { color: var(--tinta-2); }
+.resultado strong { display: block; font-size: 38px; line-height: 1.2; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.liq { padding: 8px 24px 14px; }
+.liq div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--linea); }
+.liq div:last-child { border: 0; }
+.liq dt small { display: block; color: var(--tinta-2); font-size: 13px; }
+.liq dd { margin: 0; }
+.liq .sub { font-weight: 600; border-bottom-color: var(--linea-fuerte); }
+
+/* Tablas */
+.rueda { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-weight: 500; color: var(--tinta-2); font-size: 13px; padding: 11px 14px; border-bottom: 1px solid var(--linea-fuerte); white-space: nowrap; }
+th.num { text-align: right; }
+td { padding: 11px 14px; border-bottom: 1px solid var(--linea); vertical-align: top; }
+td small { color: var(--tinta-2); font-size: 13px; display: block; }
+tbody tr:hover { background: color-mix(in srgb, var(--marca-suave) 45%, transparent); }
+tfoot td { font-weight: 600; border: 0; border-top: 1px solid var(--linea-fuerte); }
+
+/* Pendientes y barras */
+.pend { list-style: none; padding: 0; }
+.pend li { padding: 14px 18px; border-bottom: 1px solid var(--linea); }
+.pend li:last-child { border: 0; }
+.pend b { font-weight: 600; display: block; }
+.pend p { color: var(--tinta-2); font-size: 14px; }
+.enlace { background: none; border: 0; padding: 4px 0 0; color: var(--marca); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+.barras { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; height: 150px; align-items: end; padding: 18px 18px 0; }
+.barras div { display: flex; gap: 3px; align-items: end; height: 100%; }
+.barras i { flex: 1; background: var(--marca); border-radius: 2px 2px 0 0; min-height: 2px; }
+.barras i + i { background: var(--barra-2); }
+.meses { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; padding: 6px 18px 12px; text-align: center; color: var(--tinta-2); font-size: 13px; }
+.ley { padding: 0 18px 14px; color: var(--tinta-2); font-size: 13px; display: flex; gap: 18px; }
+.ley span::before { content: ''; display: inline-block; width: 9px; height: 9px; border-radius: 2px; background: var(--marca); margin-right: 6px; }
+.ley span + span::before { background: var(--barra-2); }
+
+/* Inicio */
+.cifras { display: grid; grid-template-columns: repeat(4, 1fr); }
+.cifras div { padding: 18px 22px; border-right: 1px solid var(--linea); }
+.cifras div:last-child { border: 0; }
+.cifras p { color: var(--tinta-2); font-size: 14px; }
+.cifras b { font-size: 23px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+
+/* Formulario */
+dialog { border: 0; padding: 0; margin: 0 0 0 auto; height: 100vh; max-height: none; width: min(560px, 100vw); max-width: none; background: var(--papel); color: var(--tinta); }
+dialog::backdrop { background: rgb(10 20 16 / 0.45); }
+dialog form { display: flex; flex-direction: column; min-height: 100%; padding: 24px; gap: 18px; }
+.fila { display: grid; gap: 14px; grid-template-columns: 1fr 1fr; }
+label { display: block; font-size: 14px; font-weight: 500; }
+input, select { width: 100%; margin-top: 5px; padding: 9px 11px; border: 1px solid var(--linea-fuerte); border-radius: var(--radio); background: var(--papel); font-weight: 400; font-size: 15px; }
+.ia { background: var(--marca-suave); border-radius: var(--radio); padding: 14px 16px; display: flex; gap: 14px; align-items: center; justify-content: space-between; }
+.ia p { font-size: 14px; }
+.alic { display: grid; grid-template-columns: 1fr 96px 1fr; gap: 10px; align-items: end; }
+.alic output { padding: 10px 0; }
+.tot { border-top: 1px solid var(--linea-fuerte); padding-top: 14px; display: flex; justify-content: space-between; font-size: 18px; font-weight: 600; }
+.nota { color: var(--tinta-2); font-size: 14px; }
+.error { color: var(--error); font-size: 14px; font-weight: 500; }
+.aviso { background: var(--alerta-suave); color: var(--alerta); border-radius: var(--radio); padding: 11px 16px; margin-bottom: 20px; font-size: 14px; }
+#toast { position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%); background: var(--tinta); color: var(--papel); padding: 11px 18px; border-radius: var(--radio); }
+
+@media (max-width: 1000px) {
+  .dos { grid-template-columns: minmax(0, 1fr); }
+  .cifras { grid-template-columns: 1fr 1fr; }
+  .cifras div:nth-child(2) { border-right: 0; }
+  .cifras div:nth-child(-n + 2) { border-bottom: 1px solid var(--linea); }
+}
+@media (max-width: 760px) {
+  body { display: block; padding-bottom: 66px; }
+  .lateral { display: none; }
+  .inferior { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; inset: auto 0 0; background: var(--papel); border-top: 1px solid var(--linea); z-index: 2; }
+  .inferior button { background: none; border: 0; padding: 16px 2px; font-size: 14px; color: var(--tinta-2); }
+  .inferior button[aria-current] { color: var(--marca); font-weight: 600; box-shadow: inset 0 2px var(--marca); }
+  main { padding: 18px 16px 30px; }
+  .acciones { margin: 0; width: 100%; }
+  .acciones .btn { flex: 1; }
+  .resultado { padding: 18px; } .liq { padding: 4px 18px 10px; }
+  .resultado strong { font-size: 32px; }
+  #compras table, #ventas table { display: block; }
+  #compras thead, #ventas thead { display: none; }
+  #compras tbody, #ventas tbody, #compras tfoot, #ventas tfoot { display: block; }
+  #compras tr, #ventas tr { display: grid; grid-template-columns: 1fr auto; padding: 12px 16px; border-bottom: 1px solid var(--linea); gap: 2px 12px; }
+  #compras td, #ventas td { border: 0; padding: 0; }
+  #compras td.sec, #ventas td.sec { display: none; }
+  #toast { bottom: 80px; width: max-content; max-width: 90vw; }
+}
+@media (prefers-reduced-motion: no-preference) { dialog[open] { animation: entra 0.18s ease-out; } @keyframes entra { from { transform: translateX(24px); opacity: 0; } } }
+</style>
+</head>
+<body>
+<nav class="lateral" aria-label="Menú principal">
+  <div class="logo">AgroTech</div>
+  <button data-ir="inicio">Inicio</button>
+  <h2>Finanzas</h2>
+  <button data-no>Gastos</button><button data-no>Ingresos</button><button data-no>Balance</button>
+  <button data-ir="iva">IVA</button><button data-no>Inversiones</button>
+  <h2>Finca</h2>
+  <button data-no>Campo</button><button data-no>Envíos</button><button data-no>Ventas</button>
+  <h2>Comunidad</h2>
+  <button data-no>Red de productores</button>
+  <h2>Cuenta</h2>
+  <button data-no>Configuración</button><button data-tema>Cambiar a oscuro</button>
+</nav>
+
+<main>
+  <p class="aviso">Maqueta con datos de ejemplo. Nada se guarda ni se envía.</p>
+
+  <div id="inicio" hidden>
+    <header class="cabecera"><h1>Finca 1</h1><span class="estado">Campaña 2026-2027</span>
+      <div class="acciones"><button class="btn" data-no>Cargar gasto</button><button class="btn p" data-no>Cargar ingreso</button></div></header>
+    <div class="papel cifras">
+      <div><p>Caja disponible</p><b>$ 2.370.000</b></div><div><p>Ingresos</p><b>$ 5.650.000</b></div>
+      <div><p>Gastos</p><b>$ 2.780.000</b></div><div><p>Margen bruto</p><b>$ 2.870.000</b></div>
+    </div>
+    <div class="dos" style="margin-top:32px">
+      <section><h2 class="t">Resultado por cuartel</h2><div class="papel rueda"><table>
+        <thead><tr><th>Cuartel</th><th class="num">Ingresos</th><th class="num">Gastos</th><th class="num">Margen</th></tr></thead>
+        <tbody>
+          <tr><td>Durazno Norte<small>Durazno, 6 ha</small></td><td class="num">3.200.000</td><td class="num">2.095.000</td><td class="num">1.105.000</td></tr>
+          <tr><td>Malbec<small>Vid</small></td><td class="num">1.800.000</td><td class="num">590.000</td><td class="num">1.210.000</td></tr>
+          <tr><td>Lote 1<small>10 ha</small></td><td class="num">650.000</td><td class="num">95.000</td><td class="num">555.000</td></tr>
+        </tbody><tfoot><tr><td>Total</td><td class="num">5.650.000</td><td class="num">2.780.000</td><td class="num">2.870.000</td></tr></tfoot></table></div></section>
+      <section style="margin-top:0"><h2 class="t">Para hacer</h2><ul class="papel pend">
+        <li><b>Depositar 1 cheque</b><p>Vence el 08/01/2027, por $ 1.800.000.</p></li>
+        <li><b>Revisar el IVA de diciembre</b><p id="inicio-iva"></p><button class="enlace" data-ir="iva">Ver la posición</button></li>
+      </ul></section>
+    </div>
+  </div>
+
+  <div id="iva">
+    <header class="cabecera"><h1>IVA</h1>
+      <div class="periodo"><button aria-label="Mes anterior" data-no>‹</button><span>Diciembre 2026</span><button aria-label="Mes siguiente" data-no>›</button></div>
+      <span class="estado" id="estado">Período abierto</span>
+      <div class="acciones"><button class="btn" id="exportar">Exportar planilla</button><button class="btn p" id="nuevo">Cargar comprobante</button></div></header>
+    <div class="solapas" role="tablist">
+      <button role="tab" data-sol="posicion" aria-selected="true">Posición</button>
+      <button role="tab" data-sol="compras" aria-selected="false">Compras</button>
+      <button role="tab" data-sol="ventas" aria-selected="false">Ventas</button>
+    </div>
+
+    <div id="posicion" class="dos">
+      <div>
+        <div class="papel"><div class="resultado"><p id="res-t"></p><strong id="res-v"></strong><p id="res-n"></p></div><dl class="liq" id="liq"></dl></div>
+        <section><h2 class="t">Por alícuota</h2><div class="papel rueda"><table>
+          <thead><tr><th>Alícuota</th><th class="num">Neto ventas</th><th class="num">Débito</th><th class="num">Neto compras</th><th class="num">Crédito</th></tr></thead><tbody id="alicuotas"></tbody></table></div></section>
+      </div>
+      <div>
+        <h2 class="t">Antes de cerrar el mes</h2><ul class="papel pend" id="pend"></ul>
+        <section><h2 class="t">Últimos seis meses</h2><div class="papel"><div class="barras" id="barras" role="img" aria-label="Débito y crédito fiscal de julio a diciembre"></div>
+          <div class="meses"><span>Jul</span><span>Ago</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dic</span></div>
+          <div class="ley"><span>Débito</span><span>Crédito</span></div></div></section>
+      </div>
+    </div>
+    <div id="compras" class="papel rueda" hidden></div>
+    <div id="ventas" class="papel rueda" hidden></div>
+  </div>
+</main>
+
+<nav class="inferior" aria-label="Menú"><button data-ir="inicio">Inicio</button><button data-no>Gastos</button><button data-no>Ingresos</button><button data-ir="iva">IVA</button><button data-no>Más</button></nav>
+
+<dialog id="dlg" aria-labelledby="dlg-t"><form id="form" novalidate>
+  <div class="cabecera" style="margin:0"><h2 class="t" id="dlg-t" style="margin:0;font-size:20px">Cargar comprobante</h2><button type="button" class="btn" id="cerrar" style="margin-left:auto">Cancelar</button></div>
+  <div class="ia"><p>Sacale una foto a la factura y la IA completa los datos. Vos los revisás.</p><button type="button" class="btn" id="ia">Probar ejemplo</button></div>
+  <div class="fila"><label>Operación<select name="op"><option value="compra">Compra</option><option value="venta">Venta</option></select></label>
+    <label>Comprobante<select name="tipo"><option>Factura A</option><option>Factura B</option><option>Factura C</option><option>Nota de crédito A</option></select></label></div>
+  <div class="fila"><label>Punto de venta y número<input name="nro" placeholder="0003-00001234"></label><label>Fecha<input name="fecha" type="date" value="2026-12-28"></label></div>
+  <div class="fila"><label>Razón social<input name="nombre" autocomplete="off"></label><label>CUIT<input name="cuit" inputmode="numeric" placeholder="30-00000000-0"></label></div>
+  <div id="lineas" style="display:grid;gap:10px"></div>
+  <button type="button" class="enlace" id="otra" style="text-align:left">Agregar otra alícuota</button>
+  <div class="fila"><label>No gravado o exento<input name="nograv" type="number" min="0" step="0.01" value="0"></label><label>Percepción de IVA<input name="perc" type="number" min="0" step="0.01" value="0"></label></div>
+  <p class="nota" id="credito"></p>
+  <div class="tot"><span>Total</span><span class="num" id="total"></span></div>
+  <p class="error" id="err" role="alert"></p>
+  <button class="btn p" style="padding:13px">Guardar comprobante</button>
+</form></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const pesos = n => (n < 0 ? '−' : '') + '$ ' + Math.abs(n).toLocaleString('es-AR', { maximumFractionDigits: 2 });
+const nro = n => (n < 0 ? '−' : '') + Math.abs(n).toLocaleString('es-AR', { maximumFractionDigits: 2 });
+const r2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const ANT = { tecnico: 145000, libre: 0 }, RET = 40000;
+const datos = [
+  { op: 'compra', f: '03/12', tipo: 'Factura A', nro: '0004-00018211', nombre: 'Agroinsumos Ejemplo S.R.L.', cuit: '30-00000003-1', det: 'Fertilizante y fungicida', al: [[1200000, 10.5], [860000, 21]], ng: 0, perc: 61800 },
+  { op: 'compra', f: '05/12', tipo: 'Factura A', nro: '0011-00004730', nombre: 'Combustibles Ejemplo S.A.', cuit: '30-00000005-8', det: 'Gasoil', al: [[1050000, 21]], ng: 310000, perc: 0 },
+  { op: 'compra', f: '09/12', tipo: 'Factura A', nro: '0020-00877102', nombre: 'Energía Ejemplo S.A.', cuit: '30-00000006-6', det: 'Luz del pozo', al: [[640000, 27]], ng: 0, perc: 0 },
+  { op: 'compra', f: '12/12', tipo: 'Factura A', nro: '0002-00000318', nombre: 'Labores Ejemplo S.R.L.', cuit: '30-00000007-4', det: 'Raleo', al: [[900000, 10.5]], ng: 0, perc: 0 },
+  { op: 'compra', f: '15/12', tipo: 'Factura C', nro: '0001-00002045', nombre: 'Ferretería Ejemplo', cuit: '30-00000008-2', det: 'Herramientas', al: [], ng: 85000, perc: 0 },
+  { op: 'compra', f: '20/12', tipo: 'Factura A', nro: '0003-00000967', nombre: 'Taller Ejemplo S.R.L.', cuit: '30-00000009-0', det: 'Repuestos del tractor', al: [[420000, 21]], ng: 0, perc: 0 },
+  { op: 'venta', f: '10/12', tipo: 'Factura A', nro: '0002-00000041', nombre: 'Conservera Ejemplo S.A.', cuit: '30-00000001-5', det: 'Durazno para industria', al: [[8400000, 10.5]], ng: 0, perc: 0 },
+  { op: 'venta', f: '18/12', tipo: 'Factura A', nro: '0002-00000042', nombre: 'Frutas Ejemplo S.R.L.', cuit: '30-00000002-3', det: 'Durazno fresco', al: [[3150000, 10.5]], ng: 0, perc: 0 },
+  { op: 'venta', f: '22/12', tipo: 'Nota de crédito A', nro: '0002-00000005', nombre: 'Conservera Ejemplo S.A.', cuit: '30-00000001-5', det: 'Descuento por calidad', al: [[400000, 10.5]], ng: 0, perc: 0 }
+];
+const signo = c => (c.tipo.startsWith('Nota de crédito') ? -1 : 1);
+const conIva = c => c.op === 'venta' ? !c.tipo.endsWith('C') : c.tipo.endsWith('A');
+const neto = c => signo(c) * c.al.reduce((s, a) => s + a[0], 0);
+const iva = c => conIva(c) ? signo(c) * c.al.reduce((s, a) => s + r2(a[0] * a[1] / 100), 0) : 0;
+const total = c => signo(c) * (c.al.reduce((s, a) => s + a[0] + r2(a[0] * a[1] / 100), 0) + c.ng + c.perc);
+const suma = (op, f) => r2(datos.filter(c => c.op === op).reduce((s, c) => s + f(c), 0));
+
+function tabla(op) {
+  const filas = datos.filter(c => c.op === op);
+  $(op + 's').innerHTML = `<table><thead><tr><th>Fecha</th><th>${op === 'compra' ? 'Proveedor' : 'Cliente'}</th><th>Comprobante</th><th class="num">Neto gravado</th><th class="num">IVA</th><th class="num">No gravado y percepciones</th><th class="num">Total</th></tr></thead><tbody>` +
+    filas.map(c => `<tr><td class="sec">${esc(c.f)}</td><td>${esc(c.nombre)}<small>${esc(c.det || c.cuit)}</small></td><td class="sec">${esc(c.tipo)}<small>${esc(c.nro)}</small></td><td class="num sec">${nro(neto(c))}</td><td class="num">${conIva(c) ? nro(iva(c)) : 'Sin crédito'}<small>${conIva(c) ? [...new Set(c.al.map(a => nro(a[1]) + ' %'))].join(' y ') : ''}</small></td><td class="num sec">${nro(signo(c) * (c.ng + c.perc))}</td><td class="num sec">${nro(total(c))}</td></tr>`).join('') +
+    `</tbody><tfoot><tr><td class="sec"></td><td>Total del mes</td><td class="sec"></td><td class="num sec">${nro(suma(op, neto))}</td><td class="num">${nro(suma(op, iva))}</td><td class="num sec">${nro(suma(op, c => signo(c) * (c.ng + c.perc)))}</td><td class="num sec">${nro(suma(op, total))}</td></tr></tfoot></table>`;
+}
+function dibujar() {
+  const deb = suma('venta', iva), cre = suma('compra', iva), perc = suma('compra', c => signo(c) * c.perc);
+  const tec = r2(deb - cre - ANT.tecnico), det = Math.max(tec, 0), fin = r2(det - perc - RET - ANT.libre);
+  const [t, v, n] = tec < 0
+    ? ['Saldo técnico a favor', -tec, 'Pasa a enero para descontar del débito de las ventas.' + (fin < 0 ? ` Además quedan ${pesos(-fin)} de libre disponibilidad.` : '')]
+    : fin > 0 ? ['IVA a pagar', fin, 'Estimación con lo cargado hasta hoy. La confirma el contador.'] : ['Saldo de libre disponibilidad', -fin, 'Este mes no hay IVA a pagar.'];
+  $('res-t').textContent = t; $('res-v').textContent = pesos(v); $('res-n').textContent = n;
+  const f = (a, b, c, s) => `<div${s ? ' class="sub"' : ''}><dt>${a}${b ? `<small>${b}</small>` : ''}</dt><dd class="num">${pesos(c)}</dd></div>`;
+  $('liq').innerHTML = f('Débito fiscal', 'IVA de las ventas', deb) + f('Crédito fiscal', 'IVA de las compras con factura A', -cre) + f('Saldo técnico de noviembre', '', -ANT.tecnico) +
+    f(tec < 0 ? 'Saldo técnico a favor' : 'Impuesto determinado', '', tec, 1) + f('Percepciones', 'Cobradas por proveedores', -perc) + f('Retenciones', 'Descontadas por clientes', -RET) + f(fin > 0 ? 'A pagar' : 'Libre disponibilidad', '', fin, 1);
+  $('alicuotas').innerHTML = [10.5, 21, 27].map(a => { const x = op => { const l = datos.filter(c => c.op === op && conIva(c)); const b = l.reduce((s, c) => s + signo(c) * c.al.filter(z => z[1] === a).reduce((q, z) => q + z[0], 0), 0); return `<td class="num">${nro(b)}</td><td class="num">${nro(r2(b * a / 100))}</td>`; }; return `<tr><td>${nro(a)} %</td>${x('venta')}${x('compra')}</tr>`; }).join('');
+  const h = [[210, 330], [180, 290], [160, 410], [240, 360], [520, 610], [deb / 1000, cre / 1000]], m = Math.max(...h.flat());
+  $('barras').innerHTML = h.map(b => `<div>${b.map(x => `<i style="height:${Math.max(x, 0) / m * 100}%"></i>`).join('')}</div>`).join('');
+  $('pend').innerHTML = `<li><b>2 gastos sin comprobante</b><p>Suman $ 380.000. Si tienen factura A, cargala para sumar su crédito.</p><button class="enlace" data-carga>Cargar comprobante</button></li>
+    <li><b>Luz del pozo con IVA al 27 %</b><p>Consultá si la energía de riego puede ir con alícuota reducida.</p></li>
+    <li><b>Cerrar diciembre</b><p>El contador revisa y después el mes queda bloqueado.</p><button class="enlace" data-no>Cerrar período</button></li>`;
+  $('inicio-iva').textContent = `${t}: ${pesos(v)}.`;
+  tabla('compra'); tabla('venta');
+}
+let tt; const avisar = s => { $('toast').textContent = s; $('toast').hidden = false; clearTimeout(tt); tt = setTimeout(() => ($('toast').hidden = true), 3200); };
+function ir(p) { for (const x of ['inicio', 'iva']) $(x).hidden = x !== p; document.querySelectorAll('[data-ir]').forEach(b => { if (b.closest('nav')) b.toggleAttribute('aria-current', b.dataset.ir === p); }); scrollTo(0, 0); }
+function solapa(s) { for (const x of ['posicion', 'compras', 'ventas']) $(x).hidden = x !== s; document.querySelectorAll('[data-sol]').forEach(b => b.setAttribute('aria-selected', b.dataset.sol === s)); }
+
+const F = $('form').elements;
+function linea(n = '', a = 21) {
+  const d = document.createElement('div'); d.className = 'alic';
+  d.innerHTML = `<label>Neto gravado<input class="neto" type="number" min="0" step="0.01" value="${n}"></label><label>Alícuota<select class="ali">${[10.5, 21, 27].map(x => `<option value="${x}"${x === a ? ' selected' : ''}>${nro(x)} %</option>`).join('')}</select></label><output class="num"></output>`;
+  $('lineas').append(d);
+}
+const leer = () => ({ op: F.op.value, tipo: F.tipo.value, nro: F.nro.value.trim(), nombre: F.nombre.value.trim(), cuit: F.cuit.value.trim(), det: '', f: F.fecha.value.split('-').reverse().slice(0, 2).join('/'), ng: Number(F.nograv.value) || 0, perc: Number(F.perc.value) || 0,
+  al: F.tipo.value.endsWith(' C') ? [] : [...document.querySelectorAll('.alic')].map(d => [Number(d.querySelector('.neto').value) || 0, Number(d.querySelector('.ali').value)]).filter(a => a[0] > 0) });
+function calcular() {
+  const c = leer(), esC = c.tipo.endsWith(' C');
+  $('lineas').hidden = $('otra').hidden = esC;
+  document.querySelectorAll('.alic').forEach(d => (d.querySelector('output').textContent = 'IVA ' + pesos(r2((Number(d.querySelector('.neto').value) || 0) * d.querySelector('.ali').value / 100))));
+  $('total').textContent = pesos(total(c));
+  $('credito').textContent = c.op === 'venta' ? `Suma ${pesos(iva(c))} de débito fiscal.` : conIva(c) ? `Suma ${pesos(iva(c))} de crédito fiscal.` : 'Este comprobante no da crédito fiscal. Se registra igual como gasto.';
+}
+function cuitOk(v) { const s = v.replace(/\D/g, ''); if (s.length !== 11) return false; const k = (11 - [5, 4, 3, 2, 7, 6, 5, 4, 3, 2].reduce((t, p, i) => t + p * s[i], 0) % 11) % 11; return k !== 10 && k === Number(s[10]); }
+function abrir() { $('form').reset(); $('lineas').replaceChildren(); linea(); $('err').textContent = ''; calcular(); $('dlg').showModal(); }
+$('nuevo').onclick = abrir; $('cerrar').onclick = () => $('dlg').close(); $('otra').onclick = () => { linea(); calcular(); };
+$('form').oninput = calcular;
+$('ia').onclick = () => { F.op.value = 'compra'; F.tipo.value = 'Factura A'; F.nro.value = '0004-00018390'; F.nombre.value = 'Agroinsumos Ejemplo S.R.L.'; F.cuit.value = '30-00000003-1'; F.perc.value = 7500; F.nograv.value = 0; $('lineas').replaceChildren(); linea(250000, 21); $('err').textContent = ''; calcular(); };
+$('form').onsubmit = e => {
+  e.preventDefault(); const c = leer(); const l = c.nro.split('-').map(Number);
+  const m = !/^\d{1,5}-\d{1,8}$/.test(c.nro) || !l[1] ? 'Escribí el punto de venta y el número, por ejemplo 0003-00001234.' : !c.nombre ? 'Falta la razón social.' : !cuitOk(c.cuit) ? 'El CUIT no es válido. Revisá los 11 números.' : !F.fecha.value.startsWith('2026-12') ? 'La fecha tiene que ser de diciembre de 2026 en esta maqueta.' : !total(c) ? 'Cargá al menos un importe.' : datos.some(d => d.op === c.op && d.tipo === c.tipo && d.nro === c.nro && d.cuit === c.cuit) ? 'Ese comprobante ya está cargado.' : '';
+  $('err').textContent = m; if (m) return;
+  datos.push(c); dibujar(); $('dlg').close(); ir('iva'); solapa(c.op + 's'); avisar('Comprobante guardado');
+};
+$('exportar').onclick = () => {
+  const csv = v => '"' + String(v).replace(/"/g, '""') + '"', n = x => x.toFixed(2).replace('.', ',');
+  const t = '\ufeff' + [['Operación', 'Fecha', 'Comprobante', 'Número', 'CUIT', 'Razón social', 'Neto', 'IVA computable', 'No gravado', 'Percepción IVA', 'Total'], ...datos.map(c => [c.op, c.f + '/2026', c.tipo, c.nro, c.cuit, c.nombre, n(neto(c)), n(iva(c)), n(signo(c) * c.ng), n(signo(c) * c.perc), n(total(c))])].map(f => f.map(csv).join(';')).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'text/csv' })); a.download = 'libro-iva-2026-12-ejemplo.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); avisar('Planilla de ejemplo exportada');
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.ir) ir(b.dataset.ir); else if (b.dataset.sol) solapa(b.dataset.sol); else if ('carga' in b.dataset) abrir();
+  else if ('no' in b.dataset) avisar('Esa parte no está en la maqueta');
+  else if ('tema' in b.dataset) { const o = document.documentElement.dataset.theme !== 'dark'; document.documentElement.dataset.theme = o ? 'dark' : 'light'; b.textContent = o ? 'Cambiar a claro' : 'Cambiar a oscuro'; }
+});
+dibujar(); ir(location.hash === '#inicio' ? 'inicio' : 'iva');
+</script>
+</body>
+</html>

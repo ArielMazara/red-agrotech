@@ -264,7 +264,106 @@ const insumoCuerpo = {
 
 const publica = { security: [] };
 
+const E409Iva = error('No se puede: mes cerrado, comprobante repetido o faltan los datos fiscales');
+const periodoTexto = { type: 'string', pattern: '^\\d{4}-(0[1-9]|1[0-2])$', example: '2026-12' };
+const periodoQuery = { name: 'periodo', in: 'query', required: true, schema: periodoTexto };
+const periodoPath = { name: 'periodo', in: 'path', required: true, schema: periodoTexto };
+const importeIva = { type: 'number', minimum: 0, example: 0 };
+const comprobanteCuerpo = {
+  type: 'object',
+  required: ['operacion', 'tipo', 'puntoVenta', 'numero', 'fecha', 'razonSocial', 'detalle'],
+  properties: {
+    operacion: { type: 'string', enum: ['compra', 'venta'] },
+    tipo: { type: 'string', enum: ['FA', 'FB', 'FC', 'NCA', 'NCB', 'NCC', 'NDA', 'NDB', 'NDC'] },
+    puntoVenta: { type: 'integer', example: 3 },
+    numero: { type: 'integer', example: 1234 },
+    fecha,
+    periodo: { ...periodoTexto, description: 'Mes en que se registra; si no viene, el de la fecha' },
+    cuit: { type: 'string', description: 'Obligatorio en compras y en comprobantes A' },
+    razonSocial: { type: 'string', maxLength: 120 },
+    detalle: { type: 'string', maxLength: 120 },
+    alicuotas: {
+      type: 'array',
+      items: {
+        type: 'object',
+        required: ['alicuota', 'neto'],
+        properties: {
+          alicuota: { type: 'number', enum: [0, 2.5, 5, 10.5, 21, 27] },
+          neto: { type: 'number', example: 100000 },
+          iva: { type: 'number', description: 'Si no viene se calcula; puede diferir hasta $ 1' }
+        }
+      }
+    },
+    noGravado: { ...importeIva, description: 'No gravado y exento; el total en compras con comprobante B o C' },
+    percepcionIva: importeIva,
+    otrosTributos: importeIva,
+    computable: { type: 'boolean', default: true, description: 'false: la compra no suma crédito fiscal' }
+  }
+};
+
+const comprobantePropiedades = {
+  id: { type: 'integer' },
+  operacion: { type: 'string' },
+  tipo: { type: 'string' },
+  punto_venta: { type: 'integer' },
+  numero: { type: 'integer' },
+  fecha,
+  periodo: periodoTexto,
+  cuit: { type: 'string', nullable: true },
+  razon_social: { type: 'string' },
+  detalle: { type: 'string' },
+  no_gravado: { type: 'number' },
+  percepcion_iva: { type: 'number' },
+  otros_tributos: { type: 'number' },
+  total: { type: 'number' },
+  anulado_en: { type: 'string', format: 'date-time', nullable: true },
+  alicuotas: { type: 'array', items: { type: 'object' } },
+  movimientos: { type: 'integer', description: 'Gastos o ingresos unidos' }
+};
+
 const schemas = {
+  Comprobante: { type: 'object', properties: comprobantePropiedades },
+  ConfigFiscal: {
+    type: 'object',
+    required: ['cuit', 'razonSocial', 'condicion', 'periodoInicial'],
+    properties: {
+      cuit: { type: 'string' },
+      razonSocial: { type: 'string', maxLength: 120 },
+      condicion: { type: 'string', enum: ['responsable_inscripto', 'monotributo', 'exento'] },
+      pagoAnual: { type: 'boolean' },
+      periodoInicial: periodoTexto,
+      saldoTecnicoInicial: importeIva,
+      saldoLibreInicial: importeIva
+    }
+  },
+  PosicionIva: {
+    type: 'object',
+    properties: {
+      periodo: periodoTexto,
+      debito: { type: 'number' },
+      credito: { type: 'number' },
+      saldoTecnicoAnterior: { type: 'number' },
+      determinado: { type: 'number' },
+      percepciones: { type: 'number' },
+      retenciones: { type: 'number' },
+      saldoLibreAnterior: { type: 'number' },
+      aPagar: { type: 'number' },
+      saldoTecnico: { type: 'number' },
+      saldoLibre: { type: 'number' },
+      cerradoEn: { type: 'string', format: 'date-time', nullable: true }
+    }
+  },
+  RetencionIva: {
+    type: 'object',
+    required: ['fecha', 'cuit', 'agente', 'certificado', 'importe'],
+    properties: {
+      fecha,
+      cuit: { type: 'string' },
+      agente: { type: 'string', maxLength: 120, description: 'Quién retuvo' },
+      certificado: { type: 'string', maxLength: 40 },
+      importe: monto
+    }
+  },
   Error: { type: 'object', properties: { error: { type: 'string', example: 'Lote no encontrado' } } },
   Productor: {
     type: 'object',
@@ -2497,6 +2596,148 @@ const paths = {
     }
   },
 
+  // ---------- IVA ----------
+  '/comprobantes': {
+    get: {
+      tags: ['IVA'],
+      summary: 'Libro IVA de un mes: comprobantes con sus alícuotas (incluye los anulados)',
+      parameters: [
+        periodoQuery,
+        { name: 'operacion', in: 'query', schema: { type: 'string', enum: ['compra', 'venta'] } }
+      ],
+      responses: { 200: ok('Comprobantes', lista('Comprobante')), 400: E400, 401: E401 }
+    },
+    post: {
+      tags: ['IVA'],
+      summary: 'Cargar un comprobante',
+      description:
+        'Una compra puede crear un gasto por cuartel (`reparto`) o unirse a gastos ya cargados (`gastoIds`). Una venta se une a ingresos (`ingresoIds`).',
+      requestBody: cuerpo({
+        ...comprobanteCuerpo,
+        properties: {
+          ...comprobanteCuerpo.properties,
+          reparto: {
+            type: 'array',
+            items: { type: 'object', properties: { loteId: { type: 'integer' }, monto } },
+            description: 'Tiene que sumar el total'
+          },
+          estadoPago: { type: 'string', enum: ['pagado', 'programado'] },
+          fechaPago: fecha,
+          gastoIds: { type: 'array', items: { type: 'integer' } },
+          ingresoIds: { type: 'array', items: { type: 'integer' } }
+        }
+      }),
+      responses: { 201: ok('Creado', ref('Comprobante')), 400: E400, 401: E401, 404: E404, 409: E409Iva }
+    }
+  },
+  '/comprobantes/leer': {
+    post: {
+      tags: ['IVA'],
+      summary: 'Leer una factura con IA (no guarda nada)',
+      requestBody: cuerpo({
+        type: 'object',
+        required: ['archivoBase64', 'mediaType'],
+        properties: {
+          archivoBase64: { type: 'string' },
+          mediaType: { type: 'string', enum: ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'] }
+        }
+      }),
+      responses: {
+        200: ok('Datos leídos y avisos de lo que hay que revisar', {
+          ...comprobanteCuerpo,
+          required: undefined,
+          properties: { ...comprobanteCuerpo.properties, avisos: { type: 'array', items: { type: 'string' } } }
+        }),
+        400: E400,
+        401: E401,
+        422: error('No se reconoció una factura'),
+        429: E429,
+        502: error('La IA no respondió')
+      }
+    }
+  },
+  '/comprobantes/{id}': {
+    put: {
+      tags: ['IVA'],
+      summary: 'Corregir un comprobante (se manda completo)',
+      parameters: [idPath],
+      requestBody: cuerpo(comprobanteCuerpo),
+      responses: { 200: ok('Corregido', ref('Comprobante')), 400: E400, 401: E401, 404: E404, 409: E409Iva }
+    }
+  },
+  '/comprobantes/{id}/anular': {
+    post: {
+      tags: ['IVA'],
+      summary: 'Anular un comprobante; los gastos que creó se quitan',
+      parameters: [idPath],
+      responses: { 200: ok('Anulado', ref('Comprobante')), 401: E401, 404: E404, 409: E409Iva }
+    }
+  },
+  '/iva/config': {
+    get: {
+      tags: ['IVA'],
+      summary: 'Datos fiscales (null si no se cargaron)',
+      responses: { 200: ok('Datos fiscales', ref('ConfigFiscal')), 401: E401 }
+    },
+    put: {
+      tags: ['IVA'],
+      summary: 'Guardar los datos fiscales y los saldos iniciales',
+      requestBody: cuerpo(ref('ConfigFiscal')),
+      responses: { 200: ok('Datos fiscales', ref('ConfigFiscal')), 400: E400, 401: E401, 409: E409Iva }
+    }
+  },
+  '/iva/posicion': {
+    get: {
+      tags: ['IVA'],
+      summary: 'Posición estimada del mes, con resumen por alícuota y pendientes',
+      parameters: [periodoQuery],
+      responses: { 200: ok('Posición', ref('PosicionIva')), 400: E400, 401: E401, 409: E409Iva }
+    }
+  },
+  '/iva/retenciones': {
+    get: {
+      tags: ['IVA'],
+      summary: 'Retenciones de IVA sufridas en el mes',
+      parameters: [periodoQuery],
+      responses: { 200: ok('Retenciones', lista('RetencionIva')), 400: E400, 401: E401 }
+    },
+    post: {
+      tags: ['IVA'],
+      summary: 'Cargar una retención',
+      requestBody: cuerpo(ref('RetencionIva')),
+      responses: { 201: ok('Creada', ref('RetencionIva')), 400: E400, 401: E401, 409: E409Iva }
+    }
+  },
+  '/iva/retenciones/{id}': {
+    delete: {
+      tags: ['IVA'],
+      summary: 'Borrar una retención de un mes abierto',
+      parameters: [idPath],
+      responses: { 200: ok('Borrada', borrado), 401: E401, 404: E404, 409: E409Iva }
+    }
+  },
+  '/iva/periodos/{periodo}/cerrar': {
+    post: {
+      tags: ['IVA'],
+      summary: 'Cerrar el mes: ya no admite cambios',
+      parameters: [periodoPath],
+      responses: { 200: ok('Posición guardada', ref('PosicionIva')), 400: E400, 401: E401, 409: E409Iva }
+    }
+  },
+  '/iva/periodos/{periodo}/reabrir': {
+    post: {
+      tags: ['IVA'],
+      summary: 'Reabrir el último mes cerrado',
+      parameters: [periodoPath],
+      responses: {
+        200: ok('Reabierto', { type: 'object', properties: { periodo: { type: 'string' } } }),
+        400: E400,
+        401: E401,
+        409: E409Iva
+      }
+    }
+  },
+
   // ---------- Historial ----------
   '/historial': {
     get: {
@@ -2560,6 +2801,7 @@ module.exports = {
       description: 'Cosecheros, tarja diaria, liquidación y kilos por cuartel (no reemplaza RENATRE ni el recibo)'
     },
     { name: 'Insumos', description: 'Precios de insumos para el simulador (a mano o leyendo una cotización con IA)' },
+    { name: 'IVA', description: 'Comprobantes, posición mensual estimada y cierre de períodos' },
     { name: 'Historial' }
   ],
   components: {
