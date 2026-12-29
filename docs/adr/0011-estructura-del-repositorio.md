@@ -21,6 +21,6 @@ ESLint y Prettier no lo revisan, y había funciones copiadas en varias pantallas
 ## Consecuencias
 
 - El lint revisa todo el JavaScript.
-- Al conectar Render, el Static Site tiene que publicar la carpeta `web` (Publish Directory).
+- En Render, el Static Site publica la carpeta `web` (Publish Directory).
 - Es un paso previo a Vite ([0002](0002-vite-y-no-react.md)): faltan los módulos y sacar los
   `style="..."` que quedan en los HTML.
