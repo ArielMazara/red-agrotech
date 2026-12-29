@@ -460,12 +460,13 @@ npm run lint:fix   # arregla solo lo que se pueda
 ## 🤖 Integración N8N
 
 1. Instalá N8N con Docker en tu PC y exponelo a internet con un túnel (Cloudflare Tunnel con dominio propio, o n8n.io como alternativa paga)
-2. Importá `n8n/agrotech-n8n-alerta-fallas-workflow.json` **primero** y `n8n/agrotech-n8n-cloud-workflow.json` después (Workflows → Import from File). Activá los dos (ver "Aviso de fallas" más abajo)
-3. Copiá la URL del nodo **Webhook AgroTech**
-4. Andá a `n8n.html` → activá el toggle → pegá la URL
-5. Probá con "Enviar Evento de Prueba"
+2. Creá la clave de los webhooks: generala con `openssl rand -hex 32`, cargala en N8N como credencial **Header Auth** llamada `AgroTech - Clave de webhooks` (*Name* `X-AgroTech-Clave`, *Value* la clave) y poné la misma en la variable `N8N_CLAVE_WEBHOOK` de la API. Sin ella N8N rechaza el pedido. La API la manda solo al N8N de `N8N_SYSTEM_WEBHOOK_URL` o `N8N_DEFAULT_WEBHOOK_URL`, nunca a otra dirección que haya cargado un productor
+3. Importá `n8n/agrotech-n8n-alerta-fallas-workflow.json` **primero** y `n8n/agrotech-n8n-cloud-workflow.json` después (Workflows → Import from File). En el nodo Webhook elegí la credencial del paso 2. Activá los dos (ver "Aviso de fallas" más abajo)
+4. Copiá la URL del nodo **Webhook AgroTech**
+5. Andá a `n8n.html` → activá el toggle → pegá la URL
+6. Probá con "Enviar Evento de Prueba"
 
-> Si el backend tiene seteada `N8N_DEFAULT_WEBHOOK_URL`, **todo productor nuevo se registra con N8N ya habilitado** con esa URL — no hace falta que cada uno haga el paso 4 a mano. Esto surgió porque un compañero probó la app sin haber activado nunca la integración, y como no hay ningún error visible (solo se corta en silencio si no hay config), no era obvio qué estaba pasando.
+> Si el backend tiene seteada `N8N_DEFAULT_WEBHOOK_URL`, **todo productor nuevo se registra con N8N ya habilitado** con esa URL — no hace falta que cada uno haga el paso 5 a mano. Esto surgió porque un compañero probó la app sin haber activado nunca la integración, y como no hay ningún error visible (solo se corta en silencio si no hay config), no era obvio qué estaba pasando.
 
 El webhook dispara **dos ramas en paralelo** para cualquier evento (alertas de Red, trueques, gastos, ingresos, inversiones, cheques): **WhatsApp** y **Email**. El nodo **Preparar WhatsApp** arma un mensaje corto distinto según `evento` (alerta, trueque, gasto, ingreso, inversión, cheques, prueba de conexión), y **Preparar Emails** arma el email HTML detallado como antes — ambos corren siempre, no hace falta elegir uno.
 
@@ -751,7 +752,7 @@ El diseño está en [`docs/diseno/modulo-facturacion.md`](docs/diseno/modulo-fac
 
 ## 📎 Módulo Documentos
 
-Pantalla `documentos.html`: la foto o el PDF de cada comprobante, unido a su movimiento. **Está probado contra un almacenamiento simulado; falta probarlo con el de Supabase.**
+Pantalla `documentos.html`: la foto o el PDF de cada comprobante, unido a su movimiento. **Probado con el almacenamiento real de Supabase; falta probar la cámara desde un celular.**
 
 - **Se entra desde** el menú, o con el botón Documentos de un comprobante, gasto, ingreso, envío o certificación.
 - **Las fotos se achican** antes de subir. La que lee la IA en IVA queda adjunta sola.

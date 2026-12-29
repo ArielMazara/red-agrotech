@@ -1,6 +1,6 @@
 # Diseño del módulo Documentos
 
-- **Estado:** programado; falta probarlo con el almacenamiento real y la revisión del contador
+- **Estado:** programado; probado con el almacenamiento real; falta la cámara del celular y la revisión del contador
 - **Fecha:** 2026-12-29
 - **Maqueta:** [maqueta-documentos.html](maqueta-documentos.html) (datos inventados, no sube nada)
 

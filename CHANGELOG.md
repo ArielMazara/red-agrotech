@@ -16,6 +16,7 @@ y remito R, simulador "¿vendo la fruta o la elaboro?" y vitrina pública con QR
 
 ### Agregado
 
+- Clave compartida entre la API y N8N (`N8N_CLAVE_WEBHOOK`): los webhooks aceptan solo los pedidos de la API.
 - Módulo Documentos (`documentos.html`, `/api/documentos`): fotos y PDF de facturas, remitos, DTV-e,
   certificados, contratos y extractos, unidos a su compra, gasto, ingreso, envío o certificación. Búsqueda,
   vista previa, compras del mes sin archivo y ZIP mensual para el contador. La foto que lee la IA en IVA
