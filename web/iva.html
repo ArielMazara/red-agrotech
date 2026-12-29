@@ -8,7 +8,7 @@
   <link rel="manifest" href="manifest.json?v=2">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="css/tema.css?v=2">
-  <link rel="stylesheet" href="css/iva.css?v=4">
+  <link rel="stylesheet" href="css/iva.css?v=5">
 </head>
 <body>
 <nav class="lateral" aria-label="Menú principal">
@@ -21,6 +21,7 @@
   <a href="facturas.html">Facturas</a>
   <a href="iva.html" aria-current="page">IVA</a>
   <a href="contabilidad.html">Contabilidad</a>
+  <a href="documentos.html">Documentos</a>
   <a href="inversiones.html">Inversiones</a>
   <h2>Finca</h2>
   <a href="campo.html">Campo</a>
@@ -152,7 +153,7 @@
     </div>
   </fieldset>
   <p class="error" id="error-comprobante" role="alert"></p>
-  <div class="pie"><button type="button" class="btn peligro" id="btn-anular">Anular</button><button class="btn p" id="btn-guardar">Guardar comprobante</button></div>
+  <div class="pie"><button type="button" class="btn peligro" id="btn-anular">Anular</button><a class="btn" id="btn-documentos">Documentos</a><button class="btn p" id="btn-guardar">Guardar comprobante</button></div>
 </form></dialog>
 
 <!-- Datos fiscales -->
@@ -201,10 +202,11 @@
 </form></dialog>
 
 <script src="js/util.js?v=1"></script>
-<script src="js/api.js?v=31"></script>
+<script src="js/api.js?v=32"></script>
 <script src="js/icons.js?v=4"></script>
 <script src="js/shared.js?v=18"></script>
 <script src="js/contable.js?v=1"></script>
-<script src="js/paginas/iva.js?v=4"></script>
+<script src="js/archivos.js?v=1"></script>
+<script src="js/paginas/iva.js?v=5"></script>
 </body>
 </html>

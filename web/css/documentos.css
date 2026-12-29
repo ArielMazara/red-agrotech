@@ -1,0 +1,145 @@
+/* Lo propio de Documentos. Tablas, paneles y formularios salen de iva.css. */
+.filtros {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 160px 170px;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.filtros input,
+.filtros select {
+  margin: 0;
+}
+.solo-de {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  align-items: baseline;
+  margin-bottom: 18px;
+}
+.arch {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+.arch > div {
+  overflow-wrap: anywhere;
+}
+.arch .enlace {
+  padding: 0;
+  text-align: left;
+}
+.ext {
+  width: 40px;
+  height: 44px;
+  border: 1px solid var(--linea-fuerte);
+  border-radius: 4px;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--tinta-2);
+}
+.ext.pdf {
+  color: var(--error);
+}
+.sin,
+.espacio p {
+  color: var(--tinta-2);
+}
+.solo-celular {
+  display: none;
+}
+section:not([hidden]) + section {
+  margin-top: 28px;
+}
+.panel .cabecera {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+}
+.espacio {
+  padding: 16px 18px;
+}
+.espacio p {
+  font-size: 14px;
+}
+progress {
+  width: 100%;
+  height: 8px;
+  margin: 8px 0;
+  accent-color: var(--marca);
+}
+.soltar {
+  border: 1px dashed var(--linea-fuerte);
+  border-radius: var(--radio);
+  padding: 22px 16px;
+  text-align: center;
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  overflow-wrap: anywhere;
+}
+.soltar.sobre {
+  background: var(--marca-suave);
+  border-color: var(--marca);
+}
+.botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+.vista {
+  background: var(--fondo);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  padding: 14px;
+  display: grid;
+  place-items: center;
+  min-height: 240px;
+  text-align: center;
+}
+.vista img {
+  max-width: 100%;
+  max-height: 52vh;
+  display: block;
+}
+.vista iframe {
+  width: 100%;
+  height: 54vh;
+  border: 0;
+}
+.datos {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px 18px;
+}
+.datos dt {
+  color: var(--tinta-2);
+}
+.datos dd {
+  margin: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+/* La cámara solo tiene sentido en el celular. */
+@media (pointer: fine) {
+  .con-camara {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .filtros {
+    grid-template-columns: 1fr 1fr;
+  }
+  .filtros input {
+    grid-column: 1 / -1;
+  }
+  .solo-celular {
+    display: block;
+  }
+  #tabla thead,
+  #tabla .sec {
+    display: none;
+  }
+}

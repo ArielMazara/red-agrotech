@@ -23,6 +23,8 @@ h2.t {
   font-weight: 500;
 }
 .btn {
+  color: inherit;
+  text-decoration: none;
   border: 1px solid var(--linea-fuerte);
   background: var(--papel);
   border-radius: var(--radio);

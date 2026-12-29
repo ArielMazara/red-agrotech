@@ -19,6 +19,7 @@ el sistema es como es, sin tener que adivinarlo.
 | [0011](0011-estructura-del-repositorio.md) | El frontend va en `web/`, con el JavaScript y los estilos fuera de los HTML | Aceptada |
 | [0012](0012-contabilidad.md) | Los asientos se calculan desde los movimientos y se guardan al cerrar el mes | Aceptada |
 | [0013](0013-facturacion-arca.md) | La factura se guarda antes de pedir el CAE, y cada productor usa su propio certificado | Aceptada |
+| [0014](0014-documentos.md) | Los documentos van a un almacenamiento privado y la base guarda solo la referencia | Aceptada |
 
 ## Cómo agregar uno
 

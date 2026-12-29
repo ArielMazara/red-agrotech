@@ -916,6 +916,42 @@ CREATE UNIQUE INDEX idx_facturas_numero ON facturas(productor_id, ambiente, punt
 CREATE UNIQUE INDEX idx_facturas_pendiente ON facturas(productor_id, ambiente, punto_venta, tipo)
   WHERE estado = 'pendiente';
 
+-- ---------- Documentos (ver migrations/018) ----------
+CREATE TABLE documentos (
+  id SERIAL PRIMARY KEY,
+  productor_id INTEGER NOT NULL REFERENCES productores(id) ON DELETE CASCADE,
+  tipo VARCHAR(12) NOT NULL
+    CHECK (tipo IN ('factura', 'remito', 'dtv', 'certificado', 'contrato', 'extracto', 'otro')),
+  fecha DATE NOT NULL,
+  cuit VARCHAR(11),
+  nombre VARCHAR(120) NOT NULL,
+  detalle VARCHAR(160),
+  -- El archivo está en el almacenamiento privado; acá va su nombre original y dónde quedó.
+  archivo VARCHAR(160) NOT NULL,
+  formato VARCHAR(20) NOT NULL
+    CHECK (formato IN ('application/pdf', 'image/jpeg', 'image/png', 'image/webp')),
+  tamano INTEGER NOT NULL CHECK (tamano > 0),
+  huella CHAR(64) NOT NULL,
+  ruta VARCHAR(80) NOT NULL UNIQUE,
+  -- El movimiento al que corresponde: uno solo, o ninguno
+  comprobante_id INTEGER REFERENCES comprobantes(id) ON DELETE SET NULL,
+  gasto_id INTEGER REFERENCES gastos(id) ON DELETE SET NULL,
+  ingreso_id INTEGER REFERENCES ingresos(id) ON DELETE SET NULL,
+  envio_id INTEGER REFERENCES envios(id) ON DELETE SET NULL,
+  certificacion_id INTEGER REFERENCES certificaciones(id) ON DELETE SET NULL,
+  creado_en TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CHECK (num_nonnulls(comprobante_id, gasto_id, ingreso_id, envio_id, certificacion_id) <= 1),
+  -- El mismo archivo no se guarda dos veces
+  CONSTRAINT documentos_huella UNIQUE (productor_id, huella)
+);
+
+CREATE INDEX idx_documentos_fecha ON documentos(productor_id, fecha);
+CREATE INDEX idx_documentos_comprobante ON documentos(comprobante_id);
+CREATE INDEX idx_documentos_gasto ON documentos(gasto_id);
+CREATE INDEX idx_documentos_ingreso ON documentos(ingreso_id);
+CREATE INDEX idx_documentos_envio ON documentos(envio_id);
+CREATE INDEX idx_documentos_certificacion ON documentos(certificacion_id);
+
 -- Row Level Security en todas las tablas (ver migrations/014): la API pública de Supabase no ve
 -- ninguna fila; el backend se conecta como postgres (BYPASSRLS) y no se ve afectado.
 DO $$

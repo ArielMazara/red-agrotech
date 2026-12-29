@@ -465,7 +465,8 @@ document.addEventListener('DOMContentLoaded', async function () {
       <div class="acciones">
         <button type="button" class="btn btn-sm btn-primary" data-accion="checklist"><span class="ico" data-icon="check-circle"></span> Checklist</button>
         <button type="button" class="btn btn-sm btn-ghost" data-accion="editar"><span class="ico" data-icon="pencil"></span> Editar</button>
-        ${c.documento_url ? `<a class="btn btn-sm btn-ghost" href="${escapeHtml(c.documento_url)}" target="_blank" rel="noopener"><span class="ico" data-icon="file-text"></span> Certificado</a>` : ''}
+        <a class="btn btn-sm btn-ghost" href="documentos.html?vinculo=certificacion-${c.id}"><span class="ico" data-icon="file-text"></span> Documentos</a>
+        ${c.documento_url ? `<a class="btn btn-sm btn-ghost" href="${escapeHtml(c.documento_url)}" target="_blank" rel="noopener"><span class="ico" data-icon="file-text"></span> Ver enlace</a>` : ''}
         <button type="button" class="btn btn-sm btn-ghost" data-accion="borrar" aria-label="Borrar"><span class="ico" data-icon="trash"></span></button>
       </div>
       <div data-checklist style="display:none;margin-top:10px;">

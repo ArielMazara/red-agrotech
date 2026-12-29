@@ -16,6 +16,11 @@ y remito R, simulador "¿vendo la fruta o la elaboro?" y vitrina pública con QR
 
 ### Agregado
 
+- Módulo Documentos (`documentos.html`, `/api/documentos`): fotos y PDF de facturas, remitos, DTV-e,
+  certificados, contratos y extractos, unidos a su compra, gasto, ingreso, envío o certificación. Búsqueda,
+  vista previa, compras del mes sin archivo y ZIP mensual para el contador. La foto que lee la IA en IVA
+  queda adjunta. Requiere `server/migrations/018-documentos.sql`, el espacio privado `documentos` en
+  Supabase Storage y las variables `SUPABASE_URL` y `SUPABASE_SECRET_KEY`.
 - Módulo Contabilidad (`contabilidad.html`, `/api/contabilidad`): plan de cuentas, libro diario que se
   arma solo con gastos, ingresos, facturas, cheques e inversiones, asientos manuales, mayor, sumas y
   saldos, cierre mensual y PDF para el contador. Un mes cerrado no admite cambios desde ninguna

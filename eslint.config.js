@@ -11,7 +11,7 @@ module.exports = [
 
   // Backend: Node + CommonJS.
   {
-    files: ['server/**/*.js', 'eslint.config.js'],
+    files: ['server/**/*.js', 'scripts/**/*.js', 'eslint.config.js'],
     languageOptions: { sourceType: 'commonjs', globals: { ...globals.node } }
   },
   {
@@ -34,6 +34,7 @@ module.exports = [
       'web/js/util.js',
       'web/js/simulador.js',
       'web/js/contable.js',
+      'web/js/archivos.js',
       'web/js/factura-pdf.js',
       'web/js/shared.js'
     ],
@@ -43,11 +44,13 @@ module.exports = [
         AgroIcons: 'readonly',
         AgroTech: 'readonly',
         AgroSimulador: 'readonly',
+        Archivos: 'readonly',
         Contable: 'readonly',
         FacturaPDF: 'readonly',
         escapeHtml: 'readonly',
         // Librerías de CDN
         Chart: 'readonly',
+        JSZip: 'readonly',
         QRCode: 'readonly'
       }
     }

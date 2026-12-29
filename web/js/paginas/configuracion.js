@@ -187,6 +187,8 @@ document.addEventListener('DOMContentLoaded', async function () {
       comprobante_registrado: 'receipt',
       comprobante_corregido: 'pencil',
       comprobante_anulado: 'trash',
+      documento_guardado: 'file-text',
+      documento_borrado: 'trash',
       factura_emitida: 'receipt',
       facturacion_modo: 'key',
       password_cambiada: 'key'
@@ -209,6 +211,8 @@ document.addEventListener('DOMContentLoaded', async function () {
       comprobante_registrado: 'Comprobante registrado',
       comprobante_corregido: 'Comprobante corregido',
       comprobante_anulado: 'Comprobante anulado',
+      documento_guardado: 'Documento guardado',
+      documento_borrado: 'Documento borrado',
       factura_emitida: 'Factura emitida',
       facturacion_modo: 'Modo de facturación cambiado',
       password_cambiada: 'Contraseña cambiada'
