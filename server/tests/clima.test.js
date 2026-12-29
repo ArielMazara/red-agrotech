@@ -16,7 +16,9 @@ afterAll(async () => {
   await cerrarDb();
 });
 
-const DIAS = ['2026-10-21', '2026-10-22', '2026-10-23', '2026-10-24', '2026-10-25', '2026-10-26', '2026-10-27'];
+// Siete días desde hoy: con fechas fijas el test vence, porque la revisión borra los avisos viejos.
+const HOY = Date.now();
+const DIAS = Array.from({ length: 7 }, (_, i) => new Date(HOY + i * 24 * 60 * 60 * 1000).toISOString().slice(0, 10));
 const respuesta = cuerpo => ({ ok: true, json: async () => cuerpo });
 // Mínimas: 5, -1.5 (helada), 8... y tormenta con granizo el tercer día.
 function pronosticoFalso() {
@@ -198,7 +200,7 @@ describe('clima por finca', () => {
     ).toEqual(['granizo', 'helada']);
     expect(delProductor().find(c => c[2].tipo === 'helada')[2]).toMatchObject({
       finca: finca.nombre,
-      fechaTexto: '22/10/2026',
+      fechaTexto: DIAS[1].split('-').reverse().join('/'),
       minima: -1.5
     });
     await revisarClima();
