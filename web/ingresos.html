@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#12251e">
+  <title>AgroTech — Cargar Ingreso</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="css/tema.css?v=2">
+  <link rel="stylesheet" href="css/styles.css?v=10">
+</head>
+<body>
+<nav class="lateral" aria-label="Menú principal">
+  <div class="logo">AgroTech</div>
+  <a href="index.html">Inicio</a>
+  <h2>Finanzas</h2>
+  <a href="gastos.html">Gastos</a>
+  <a href="ingresos.html" aria-current="page">Ingresos</a>
+  <a href="balance.html">Balance</a>
+  <a href="iva.html">IVA</a>
+  <a href="inversiones.html">Inversiones</a>
+  <h2>Finca</h2>
+  <a href="campo.html">Campo</a>
+  <a href="envios.html">Envíos</a>
+  <a href="ventas.html">Ventas</a>
+  <h2>Comunidad</h2>
+  <a href="red.html">Red de productores</a>
+  <h2>Cuenta</h2>
+  <a href="n8n.html">WhatsApp y email</a>
+  <a href="configuracion.html">Configuración</a>
+</nav>
+
+<div class="pagina">
+  <header class="cabecera"><h1>Ingresos</h1></header>
+
+  <div class="scroll-area con-lista">
+    <form id="form-ingreso" >
+      <div class="form-group">
+        <label class="form-label">Método de pago</label>
+        <select id="select-tipo-pago" class="form-select">
+          <option value="fisico">Cheque físico (ventanilla)</option>
+          <option value="echeq">Echeq (Electrónico)</option>
+          <option value="transferencia">Transferencia bancaria</option>
+          <option value="contado">Efectivo / contado</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Origen de los fondos</label>
+        <select id="select-origen" class="form-select"></select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Monto nominal ($)</label>
+        <input type="number" id="input-monto" placeholder="Ej: 1000000" class="form-input" style="font-size:1.5rem;" min="1" step="0.01" required>
+      </div>
+
+      <div class="form-group">
+        <label class="checkbox-custom" id="label-descuento" style="margin-bottom:0;">
+          <input type="checkbox" id="chk-hubo-descuento">
+          <div>
+            <p style="font-weight:600;font-size:0.9375rem;">Se descontó en ALyC / Banco</p>
+            <p style="font-size:0.8125rem;color:var(--text-muted);">La diferencia se registrará como costo financiero</p>
+          </div>
+        </label>
+      </div>
+
+      <div class="form-group hidden" id="modulo-alyc">
+        <label class="form-label" style="color:var(--warning-600);">Monto neto Acreditado ($)</label>
+        <input type="number" id="input-monto-neto" placeholder="Ej: 850000" class="form-input" min="1" step="0.01">
+        <p style="font-size:0.8125rem;color:var(--warning-600);margin-top:4px;" id="txt-costo-financiero"></p>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div class="form-group">
+          <label class="form-label">Fecha de ingreso</label>
+          <input type="date" id="input-fecha" class="form-input">
+        </div>
+        <div class="form-group" id="container-banco">
+          <label class="form-label">Banco / billetera</label>
+          <select id="select-banco" class="form-select">
+            <option>Galicia</option>
+            <option>Santander</option>
+            <option>Nación</option>
+            <option>Macro</option>
+            <option>Mercado Pago</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group hidden" id="container-fecha-cobro">
+        <label class="form-label">Fecha de cobro (cheque)</label>
+        <input type="date" id="input-fecha-cobro" class="form-input">
+        <p style="font-size:0.8125rem;color:var(--text-muted);margin-top:4px;">El sistema te avisa en Inicio cuándo depositarlo.</p>
+      </div>
+
+      <div class="form-group" id="container-estado">
+        <label class="form-label">Estado del documento</label>
+        <div style="display:flex;gap:8px;">
+          <label class="checkbox-custom" style="flex:1;" id="label-normal">
+            <input type="radio" name="estado-cheque" value="normal" checked>
+            <div>
+              <p style="font-weight:600;font-size:0.9375rem;"><span class="ico" data-icon="check-circle"></span> A cobrar</p>
+              <p style="font-size:0.8125rem;color:var(--text-muted);">Normal</p>
+            </div>
+          </label>
+          <label class="checkbox-custom" style="flex:1;" id="label-rechazado">
+            <input type="radio" name="estado-cheque" value="rechazado">
+            <div>
+              <p style="font-weight:600;font-size:0.9375rem;color:var(--danger-500);"><span class="ico" data-icon="x-circle"></span> Rechazado</p>
+              <p style="font-size:0.8125rem;color:var(--text-muted);">Sin fondos</p>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label"><span class="ico" data-icon="lock"></span> Validación de auditoría</label>
+        <div id="modulo-fisico" class="validacion-mod">
+          <label class="checkbox-custom">
+            <input type="checkbox" id="chk-fisico">
+            <div>
+              <p style="font-weight:600;font-size:0.875rem;">Valido documento físico</p>
+              <p style="font-size:0.8125rem;color:var(--text-muted);">Frases de endoso aplicadas correctamente en frente y dorso.</p>
+            </div>
+          </label>
+        </div>
+        <div id="modulo-echeq" class="validacion-mod hidden">
+          <label class="checkbox-custom">
+            <input type="checkbox" id="chk-echeq">
+            <div>
+              <p style="font-weight:600;font-size:0.875rem;">Confirmo recepción en plataforma</p>
+              <p style="font-size:0.8125rem;color:var(--text-muted);">Aceptación registrada en home banking.</p>
+            </div>
+          </label>
+        </div>
+        <div id="modulo-transferencia" class="validacion-mod hidden">
+          <label class="checkbox-custom" style="border-color:var(--linea);">
+            <input type="checkbox" id="chk-transf">
+            <div>
+              <p style="font-weight:600;font-size:0.875rem;">Valido fondos impactados</p>
+              <p style="font-size:0.8125rem;color:var(--text-muted);">Transferencia confirmada en cuenta destino.</p>
+            </div>
+          </label>
+        </div>
+        <div id="modulo-contado" class="validacion-mod hidden">
+          <label class="checkbox-custom" style="background:var(--primary-50);border-color:var(--primary-300);">
+            <input type="checkbox" id="chk-contado">
+            <div>
+              <p style="font-weight:600;font-size:0.875rem;">Dinero físico recontado</p>
+              <p style="font-size:0.8125rem;color:var(--text-muted);">Efectivo verificado y en caja.</p>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-full btn-lg">
+        <span class="ico" data-icon="landmark"></span> Registrar ingreso
+      </button>
+    </form>
+
+    <div class="lado" id="seccion-ingresos-cargados">
+      <h3 class="section-title">Ingresos cargados</h3>
+      <div id="lista-ingresos-cargados"></div>
+    </div>
+  </div>
+
+<nav class="inferior" aria-label="Menú">
+  <a href="index.html">Inicio</a>
+  <a href="gastos.html">Gastos</a>
+  <a href="ingresos.html" aria-current="page">Ingresos</a>
+  <a href="iva.html">IVA</a>
+  <a href="configuracion.html">Más</a>
+</nav>
+
+  <div class="modal-overlay" id="modal-editar-ingreso">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <h3 style="font-size:1rem;font-weight:600;margin-bottom:16px;">Editar ingreso</h3>
+      <div class="form-group">
+        <label class="form-label">Cuartel</label>
+        <select class="form-select" id="ei-lote"></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Monto ($)</label>
+        <input type="number" class="form-input" id="ei-monto" min="1" step="0.01">
+        <p id="ei-aviso-descuento" style="display:none;font-size:0.8125rem;color:var(--text-muted);margin-top:4px;">Este ingreso tiene descuento: para cambiar el monto, borralo y cargalo de nuevo.</p>
+      </div>
+      <div class="form-group" id="ei-grupo-fecha">
+        <label class="form-label">Fecha de cobro (cheque)</label>
+        <input type="date" class="form-input" id="ei-fecha">
+      </div>
+      <button class="btn btn-primary btn-full" id="ei-guardar" style="margin-top:8px;">Guardar cambios</button>
+      <button class="btn btn-ghost btn-full" id="ei-cancelar" style="margin-top:8px;">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/util.js?v=1"></script>
+<script src="js/api.js?v=29"></script>
+<script src="js/icons.js?v=4"></script>
+<script src="js/shared.js?v=17"></script>
+<script src="js/paginas/ingresos.js?v=1"></script>
+<script src="js/registrar-sw.js?v=1"></script>
+</body>
+</html>

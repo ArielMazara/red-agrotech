@@ -3,6 +3,7 @@ const db = require('../db');
 const { notificarN8N } = require('../services/n8n');
 const { loteEsDelProductor } = require('../services/lotes');
 const { errorMonto, errorFecha, errorOpcion, validarFiltrosId } = require('../services/validar');
+const { registrarEvento } = require('../services/historial');
 
 const TIPOS = ['contado', 'transferencia', 'fisico', 'echeq'];
 const ESTADOS = ['normal', 'rechazado'];
@@ -82,11 +83,7 @@ router.post('/', async (req, res) => {
     );
   }
 
-  await db.query('INSERT INTO historial_eventos (productor_id, tipo, datos) VALUES ($1, $2, $3)', [
-    req.productorId,
-    'ingreso_registrado',
-    JSON.stringify(ingreso)
-  ]);
+  await registrarEvento(req.productorId, 'ingreso_registrado', ingreso);
   notificarN8N(req.productorId, 'ingreso_registrado', ingreso).catch(() => {});
 
   res.status(201).json(ingreso);
@@ -134,11 +131,7 @@ router.patch('/:id', async (req, res) => {
       [monto, fechaCobro, id, req.productorId]
     );
   }
-  await db.query('INSERT INTO historial_eventos (productor_id, tipo, datos) VALUES ($1, $2, $3)', [
-    req.productorId,
-    'ingreso_editado',
-    JSON.stringify(rows[0])
-  ]);
+  await registrarEvento(req.productorId, 'ingreso_editado', rows[0]);
   res.json(rows[0]);
 });
 
@@ -155,11 +148,7 @@ router.delete('/:id', async (req, res) => {
   // El cheque de la cartera queda con ingreso_id nulo si solo se borra el ingreso: se borra también.
   await db.query('DELETE FROM cheques_cartera WHERE ingreso_id = $1 AND productor_id = $2', [id, req.productorId]);
   await db.query('DELETE FROM ingresos WHERE id = $1 AND productor_id = $2', [id, req.productorId]);
-  await db.query('INSERT INTO historial_eventos (productor_id, tipo, datos) VALUES ($1, $2, $3)', [
-    req.productorId,
-    'ingreso_eliminado',
-    JSON.stringify(existe[0])
-  ]);
+  await registrarEvento(req.productorId, 'ingreso_eliminado', existe[0]);
   res.json({ id });
 });
 

@@ -16,6 +16,7 @@ el sistema es como es, sin tener que adivinarlo.
 | [0008](0008-cosecha-stock-y-clima.md) | Cosecha a destajo, stock de insumos y clima, sin volverse un ERP | Aceptada |
 | [0009](0009-maquinaria-separada-del-stock.md) | La maquinaria va aparte del stock, sin amortización y con el service por fecha | Aceptada |
 | [0010](0010-modulo-iva.md) | El IVA se calcula desde los comprobantes, como estimación, y el mes se cierra | Aceptada |
+| [0011](0011-estructura-del-repositorio.md) | El frontend va en `web/`, con el JavaScript y los estilos fuera de los HTML | Aceptada |
 
 ## Cómo agregar uno
 

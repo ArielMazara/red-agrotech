@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#12251e" />
+  <title>AgroTech — Red de Productores</title>
+  <link rel="manifest" href="manifest.json?v=2" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="css/tema.css?v=2">
+  <link rel="stylesheet" href="css/styles.css?v=10">
+  <link rel="stylesheet" href="css/red.css?v=1">
+</head>
+<body>
+<nav class="lateral" aria-label="Menú principal">
+  <div class="logo">AgroTech</div>
+  <a href="index.html">Inicio</a>
+  <h2>Finanzas</h2>
+  <a href="gastos.html">Gastos</a>
+  <a href="ingresos.html">Ingresos</a>
+  <a href="balance.html">Balance</a>
+  <a href="iva.html">IVA</a>
+  <a href="inversiones.html">Inversiones</a>
+  <h2>Finca</h2>
+  <a href="campo.html">Campo</a>
+  <a href="envios.html">Envíos</a>
+  <a href="ventas.html">Ventas</a>
+  <h2>Comunidad</h2>
+  <a href="red.html" aria-current="page">Red de productores</a>
+  <h2>Cuenta</h2>
+  <a href="n8n.html">WhatsApp y email</a>
+  <a href="configuracion.html">Configuración</a>
+</nav>
+
+<div class="pagina">
+
+  <header class="cabecera"><h1>Red de productores</h1><span class="estado">San Rafael y Valle de Uco</span>
+    <div class="acciones"><button type="button" class="btn btn-secondary" id="btn-theme" title="Cambiar tema" aria-label="Cambiar tema"><span class="ico" data-icon="moon"></span></button></div>
+  </header>
+
+  <div class="scroll-area">
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;" >
+      <div class="card" style="text-align:center;">
+        <span class="metric-icon mi-amber"><span class="ico" data-icon="alert-triangle"></span></span>
+        <p style="font-size:0.8125rem;font-weight:600;color:var(--text-secondary);">Alertas activas</p>
+        <p style="font-size:1.25rem;font-weight:600;color:var(--warning-600);" id="stat-alert">-</p>
+      </div>
+      <div class="card" style="text-align:center;">
+        <span class="metric-icon mi-blue"><span class="ico" data-icon="refresh"></span></span>
+        <p style="font-size:0.8125rem;font-weight:600;color:var(--text-secondary);">Ofertas de intercambio</p>
+        <p style="font-size:1.25rem;font-weight:600;color:var(--finance-600);" id="stat-trade">-</p>
+      </div>
+    </div>
+
+    <div class="n8n-bar">
+      <div class="n8n-dot"></div>
+      <span>N8N conectado — webhook activo para notificaciones WhatsApp</span>
+    </div>
+
+    <div class="tabs-row">
+      <button class="tab-pill active" onclick="switchTab(0)">Alertas activas</button>
+      <button class="tab-pill" onclick="switchTab(1)">Enviar alerta</button>
+      <button class="tab-pill" onclick="switchTab(2)">Intercambios</button>
+    </div>
+
+    <div class="panel active" id="panel-0">
+      <div id="alerts-list">
+        <div class="empty-state"><span>⏳</span>Cargando alertas...</div>
+      </div>
+    </div>
+
+    <div class="panel" id="panel-1">
+      <div class="toast-n8n" id="toast-envio">
+        <div>
+          <div class="toast-n8n-title"><span class="ico" data-icon="check-circle"></span> Alerta enviada correctamente</div>
+          <div class="toast-n8n-sub">Webhook N8N disparado: 3 productores notificados por WhatsApp</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Tipo de alerta</label>
+        <select class="form-select" id="tipo-alerta">
+          <option value="plaga">Plaga / enfermedad</option>
+          <option value="clima">Alerta climática</option>
+          <option value="precio">Precio de insumo</option>
+          <option value="maquinaria">Maquinaria disponible</option>
+          <option value="otro">Otro</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <button type="button" class="btn btn-secondary btn-full" id="btn-escanear-planta">
+          <span class="ico" data-icon="camera"></span> Escanear planta
+        </button>
+        <input type="file" id="input-foto-planta" accept="image/*" capture="environment" style="display:none;">
+        <p style="font-size:0.8125rem;color:var(--text-muted);text-align:center;margin-top:6px;">Le sacás una foto a la planta y una IA revisa si hay signos de plaga o enfermedad.</p>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="form-group">
+          <label class="form-label">Zona</label>
+          <select class="form-select" id="zona-alerta">
+            <optgroup label="San Rafael">
+              <option>San Rafael — Norte</option>
+              <option>San Rafael — Sur</option>
+              <option>San Rafael — Este</option>
+              <option>San Rafael — Oeste</option>
+              <option>General Alvear</option>
+            </optgroup>
+            <optgroup label="Valle de Uco">
+              <option>Tunuyán</option>
+              <option>Tupungato</option>
+              <option>San Carlos</option>
+              <option>La Consulta</option>
+              <option>Vista Flores</option>
+              <option>Los Chacayes</option>
+              <option>El Cepillo</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Cultivo afectado</label>
+          <select class="form-select" id="cultivo-alerta">
+            <option>Vid</option>
+            <option>Durazno</option>
+            <option>Olivo</option>
+            <option>Varios</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Descripción</label>
+        <textarea class="form-input" id="desc-alerta" rows="3" placeholder="Describí la situación para los productores de la zona..."></textarea>
+      </div>
+
+      <label class="checkbox-n8n">
+        <input type="checkbox" id="n8n-check" checked>
+        Notificar vía N8N / WhatsApp a productores de la zona
+      </label>
+
+      <button class="btn btn-primary btn-full" style="margin-top:4px;" onclick="enviarAlerta()">
+        <span class="ico" data-icon="radio"></span> Enviar alerta a la red
+      </button>
+    </div>
+
+    <div class="panel" id="panel-2">
+      <div id="trades-list">
+        <div class="empty-state"><span>⏳</span>Cargando ofertas de intercambio...</div>
+      </div>
+
+      <div class="text-center mt-4">
+        <button class="btn btn-primary" id="btn-toggle-oferta" onclick="toggleFormOferta()">
+          <span class="ico" data-icon="plus"></span> Publicar oferta
+        </button>
+      </div>
+
+      <div class="trade-form" id="form-oferta">
+        <div class="form-group">
+          <label class="form-label">Tipo de oferta</label>
+          <select class="form-select" id="tipo-oferta">
+            <option value="maquinaria">Maquinaria</option>
+            <option value="mano_obra">Mano de obra</option>
+            <option value="insumo">Insumo</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Título</label>
+          <input type="text" class="form-input" id="titulo-oferta" placeholder="Ej: Tractor disponible martes">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Descripción</label>
+          <textarea class="form-input" id="desc-oferta" rows="3" placeholder="Detalles de la oferta y qué se acepta a cambio..."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Zona</label>
+          <select class="form-select" id="zona-oferta">
+            <optgroup label="San Rafael">
+              <option>San Rafael — Norte</option>
+              <option>San Rafael — Sur</option>
+              <option>San Rafael — Este</option>
+              <option>San Rafael — Oeste</option>
+              <option>General Alvear</option>
+            </optgroup>
+            <optgroup label="Valle de Uco">
+              <option>Tunuyán</option>
+              <option>Tupungato</option>
+              <option>San Carlos</option>
+              <option>La Consulta</option>
+              <option>Vista Flores</option>
+              <option>Los Chacayes</option>
+              <option>El Cepillo</option>
+            </optgroup>
+          </select>
+        </div>
+        <button class="btn btn-primary btn-full" onclick="publicarOferta()">Publicar</button>
+      </div>
+    </div>
+
+  </div>
+
+<nav class="inferior" aria-label="Menú">
+  <a href="index.html">Inicio</a>
+  <a href="gastos.html">Gastos</a>
+  <a href="ingresos.html">Ingresos</a>
+  <a href="iva.html">IVA</a>
+  <a href="configuracion.html" aria-current="page">Más</a>
+</nav>
+</div>
+
+<script src="js/util.js?v=1"></script>
+<script src="js/api.js?v=29"></script>
+<script src="js/icons.js?v=4"></script>
+<script src="js/shared.js?v=17"></script>
+<script src="js/paginas/red.js?v=1"></script>
+<script src="js/registrar-sw.js?v=1"></script>
+
+</body>
+</html>

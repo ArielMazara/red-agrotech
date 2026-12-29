@@ -1,4 +1,5 @@
 const Anthropic = require('@anthropic-ai/sdk');
+const limpiarJSON = require('./limpiarJSON');
 
 const anthropic = new Anthropic();
 
@@ -15,14 +16,6 @@ Reglas:
 - Si no hay signos claros de plaga o enfermedad, "tieneProblema" debe ser false y "tratamientoSugerido" null.
 - "tratamientoSugerido", cuando aplica, es una orientación general (tipo de producto o principio activo, NUNCA una marca comercial) y SIEMPRE debe terminar con "Confirmá con un ingeniero agrónomo antes de aplicar cualquier producto."
 - Si la imagen no muestra una planta o no se puede analizar, "tieneProblema" debe ser false y "diagnostico" debe decirlo.`;
-
-function limpiarJSON(texto) {
-  return texto
-    .trim()
-    .replace(/^```(?:json)?\s*/i, '')
-    .replace(/```\s*$/, '')
-    .trim();
-}
 
 async function diagnosticarPlanta(imagenBase64, mediaType) {
   if (!TIPOS_IMAGEN_VALIDOS.includes(mediaType)) {

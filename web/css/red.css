@@ -1,0 +1,240 @@
+/* Lo propio de red.html. Los componentes comunes están en styles.css. */
+.trade-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  border: 1px solid var(--border-glass);
+  margin-bottom: 12px;
+  transition: all var(--transition-fast);
+}
+.trade-card:hover {
+}
+.trade-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.trade-tag {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+}
+.trade-tag.maquinaria {
+  background: var(--marca-suave);
+  color: var(--finance-600);
+}
+.trade-tag.mano {
+  background: var(--marca-suave);
+  color: var(--success-500);
+}
+.trade-tag.insumo {
+  background: var(--marca-suave);
+  color: var(--primary-600);
+}
+.trade-title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: var(--text-primary);
+}
+.trade-desc {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+.trade-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+.trade-footer span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.alert-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  border: 1px solid var(--border-glass);
+  margin-bottom: 12px;
+  transition: all var(--transition-fast);
+}
+.alert-card:hover {
+}
+.alert-card.resuelta {
+  opacity: 0.7;
+}
+.alert-header-row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.alert-icon-box {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  font-size: 1.25rem;
+}
+.alert-icon-box.critica {
+  background: var(--error-suave);
+}
+.alert-icon-box.advertencia {
+  background: var(--alerta-suave);
+}
+.alert-icon-box.info {
+  background: var(--marca-suave);
+}
+.alert-icon-box.ok {
+  background: var(--marca-suave);
+}
+.alert-icon-box svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+.alert-icon-box.critica {
+  color: var(--error);
+}
+.alert-icon-box.advertencia {
+  color: var(--alerta);
+}
+.alert-icon-box.info {
+  color: var(--marca);
+}
+.alert-icon-box.ok {
+  color: var(--marca);
+}
+.alert-body {
+  flex: 1;
+}
+.alert-title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: var(--text-primary);
+}
+.alert-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.alert-meta span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.alert-desc {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+
+.badge-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.badge-pendiente {
+  background: var(--alerta-suave);
+  color: var(--warning-600);
+}
+.badge-resuelta {
+  background: var(--marca-suave);
+  color: var(--success-500);
+}
+
+.n8n-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-lg);
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+.n8n-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--success-500);
+}
+
+.toast-n8n {
+  display: none;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-lg);
+  margin-bottom: 16px;
+  border: 1px solid var(--marca-suave);
+  background: var(--marca-suave);
+}
+.toast-n8n.show {
+  display: flex;
+}
+.toast-n8n-title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.toast-n8n-sub {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.checkbox-n8n {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.checkbox-n8n input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--primary-600);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 32px 16px;
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+}
+.empty-state span {
+  display: block;
+  font-size: 2rem;
+  margin-bottom: 8px;
+}
+.trade-form {
+  display: none;
+  margin-top: 12px;
+}
+.trade-form.show {
+  display: block;
+  animation: fadeIn 0.25s ease;
+}

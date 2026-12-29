@@ -8,6 +8,8 @@
 const router = require('express').Router();
 const db = require('../db');
 const { errorFecha, errorOpcion, errorTexto, normalizarCuit, validarIdParam } = require('../services/validar');
+const { hoy, fechaISO } = require('../services/fechas');
+const { registrarEvento } = require('../services/historial');
 
 const CONDICIONES_IVA = ['responsable_inscripto', 'monotributo', 'exento'];
 const AVISO_DIAS = 30;
@@ -17,17 +19,7 @@ router.param('id', validarIdParam);
 
 // La fecha del remito es la de Argentina, no la del servidor (Render corre en UTC: después de las
 // 21 h, en UTC ya es el día siguiente).
-const hoy = () => new Date().toLocaleDateString('sv', { timeZone: 'America/Argentina/Buenos_Aires' });
-const fechaTexto = f => (f instanceof Date ? f.toISOString().slice(0, 10) : String(f).slice(0, 10));
 const diasEntre = (desde, hasta) => Math.round((Date.parse(hasta) - Date.parse(desde)) / 86400000);
-
-async function registrarEvento(cliente, productorId, tipo, datos) {
-  await cliente.query('INSERT INTO historial_eventos (productor_id, tipo, datos) VALUES ($1, $2, $3)', [
-    productorId,
-    tipo,
-    JSON.stringify(datos)
-  ]);
-}
 
 async function talonarioActivo(cliente, productorId, bloquear = false) {
   const { rows } = await cliente.query(
@@ -44,7 +36,7 @@ async function ultimoUsado(cliente, productorId, puntoVenta) {
     'SELECT MAX(numero) AS ultimo, MAX(fecha) AS ultima_fecha FROM remitos WHERE productor_id = $1 AND punto_venta = $2',
     [productorId, puntoVenta]
   );
-  return { ultimo: rows[0].ultimo || 0, ultimaFecha: rows[0].ultima_fecha ? fechaTexto(rows[0].ultima_fecha) : null };
+  return { ultimo: rows[0].ultimo || 0, ultimaFecha: rows[0].ultima_fecha ? fechaISO(rows[0].ultima_fecha) : null };
 }
 
 // Próximo número del talonario y fecha del último remito (para la correlatividad).
@@ -86,7 +78,7 @@ function leerEmisor(b) {
 
 function resumenTalonario(talonario, { proximoNumero }) {
   const restantes = Math.max(0, talonario.numero_hasta - proximoNumero + 1);
-  const diasParaVencer = diasEntre(hoy(), fechaTexto(talonario.cai_vencimiento));
+  const diasParaVencer = diasEntre(hoy(), fechaISO(talonario.cai_vencimiento));
   const avisos = [];
   if (diasParaVencer < 0) avisos.push('El CAI está vencido: pedí uno nuevo al contador.');
   else if (diasParaVencer <= AVISO_DIAS) avisos.push(`El CAI vence en ${diasParaVencer} día(s).`);
@@ -120,7 +112,7 @@ router.post('/talonario', async (req, res) => {
   if (!b.caiVencimiento) return res.status(400).json({ error: 'caiVencimiento es obligatorio' });
   const errorVto = errorFecha(b.caiVencimiento, 'caiVencimiento');
   if (errorVto) return res.status(400).json({ error: errorVto });
-  if (fechaTexto(b.caiVencimiento) < hoy()) return res.status(400).json({ error: 'El CAI ya está vencido' });
+  if (fechaISO(b.caiVencimiento) < hoy()) return res.status(400).json({ error: 'El CAI ya está vencido' });
   const { error, datos: emisor } = leerEmisor(b);
   if (error) return res.status(400).json({ error });
 
@@ -156,12 +148,17 @@ router.post('/talonario', async (req, res) => {
         emisor.emisor_inicio_actividades
       ]
     );
-    await registrarEvento(cliente, req.productorId, 'talonario_remito_cargado', {
-      id: rows[0].id,
-      punto_venta: puntoVenta,
-      numero_desde: desde,
-      numero_hasta: hasta
-    });
+    await registrarEvento(
+      req.productorId,
+      'talonario_remito_cargado',
+      {
+        id: rows[0].id,
+        punto_venta: puntoVenta,
+        numero_desde: desde,
+        numero_hasta: hasta
+      },
+      cliente
+    );
     await cliente.query('COMMIT');
     res.status(201).json(resumenTalonario(rows[0], await estadoNumeracion(db, rows[0])));
   } catch (err) {
@@ -185,7 +182,7 @@ router.patch('/talonario', async (req, res) => {
     [...Object.values(datos), req.productorId]
   );
   if (!rows[0]) return res.status(404).json({ error: 'Todavía no cargaste el CAI de autoimpresor' });
-  await registrarEvento(db, req.productorId, 'talonario_remito_emisor_editado', { id: rows[0].id, ...datos });
+  await registrarEvento(req.productorId, 'talonario_remito_emisor_editado', { id: rows[0].id, ...datos });
   res.json(resumenTalonario(rows[0], await estadoNumeracion(db, rows[0])));
 });
 
@@ -253,29 +250,29 @@ router.post('/', async (req, res) => {
     if (vigentes.length) return rechazar(409, 'Este envío ya tiene un remito vigente: anulalo para emitir otro');
 
     const { proximoNumero, ultimaFecha } = await estadoNumeracion(cliente, talonario);
-    if (fechaTexto(fecha) > fechaTexto(talonario.cai_vencimiento)) {
+    if (fechaISO(fecha) > fechaISO(talonario.cai_vencimiento)) {
       return rechazar(409, 'El CAI está vencido para esa fecha: pedí uno nuevo al contador');
     }
     if (proximoNumero > talonario.numero_hasta) {
       return rechazar(409, 'Se terminaron los números del talonario: cargá un CAI nuevo');
     }
-    if (ultimaFecha && fechaTexto(fecha) < ultimaFecha) {
+    if (ultimaFecha && fechaISO(fecha) < ultimaFecha) {
       return rechazar(409, `La fecha no puede ser anterior a la del último remito (${ultimaFecha})`);
     }
 
     const datos = {
       puntoVenta: talonario.punto_venta,
       numero: proximoNumero,
-      fecha: fechaTexto(fecha),
+      fecha: fechaISO(fecha),
       cai: talonario.cai,
-      caiVencimiento: fechaTexto(talonario.cai_vencimiento),
+      caiVencimiento: fechaISO(talonario.cai_vencimiento),
       emisor: {
         razonSocial: talonario.emisor_razon_social,
         cuit: talonario.emisor_cuit,
         domicilio: talonario.emisor_domicilio,
         condicionIva: talonario.emisor_condicion_iva,
         iibb: talonario.emisor_iibb,
-        inicioActividades: talonario.emisor_inicio_actividades ? fechaTexto(talonario.emisor_inicio_actividades) : null
+        inicioActividades: talonario.emisor_inicio_actividades ? fechaISO(talonario.emisor_inicio_actividades) : null
       },
       destino: {
         nombre: envio.destino_nombre,
@@ -311,11 +308,16 @@ router.post('/', async (req, res) => {
        RETURNING id, envio_id, numero, fecha, estado, datos, anulado_motivo, creado_en`,
       [req.productorId, talonario.id, envio.id, talonario.punto_venta, proximoNumero, fecha, JSON.stringify(datos)]
     );
-    await registrarEvento(cliente, req.productorId, 'remito_emitido', {
-      id: rows[0].id,
-      envio_id: envio.id,
-      numero: proximoNumero
-    });
+    await registrarEvento(
+      req.productorId,
+      'remito_emitido',
+      {
+        id: rows[0].id,
+        envio_id: envio.id,
+        numero: proximoNumero
+      },
+      cliente
+    );
     await cliente.query('COMMIT');
     res.status(201).json(rows[0]);
   } catch (err) {
@@ -336,7 +338,7 @@ router.patch('/:id/anular', async (req, res) => {
     [(req.body.motivo || '').trim() || null, Number(req.params.id), req.productorId]
   );
   if (!rows[0]) return res.status(404).json({ error: 'Remito no encontrado o ya anulado' });
-  await registrarEvento(db, req.productorId, 'remito_anulado', { id: rows[0].id, numero: rows[0].numero });
+  await registrarEvento(req.productorId, 'remito_anulado', { id: rows[0].id, numero: rows[0].numero });
   res.json(rows[0]);
 });
 

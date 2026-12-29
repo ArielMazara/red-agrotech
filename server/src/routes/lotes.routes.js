@@ -1,6 +1,7 @@
 const router = require('express').Router();
 const db = require('../db');
 const { errorTexto, errorArea, esIdValido, validarFiltrosId, validarIdParam } = require('../services/validar');
+const { registrarEvento } = require('../services/historial');
 
 const COLORES_VALIDOS = ['blue', 'green', 'red', 'yellow', 'orange', 'purple', 'teal'];
 const RIEGOS_VALIDOS = ['goteo', 'aspersion', 'surco', 'ninguno'];
@@ -92,11 +93,7 @@ router.patch('/:id/archivar', async (req, res) => {
   }
 
   await db.query('UPDATE lotes SET activo = false WHERE id = $1', [id]);
-  await db.query('INSERT INTO historial_eventos (productor_id, tipo, datos) VALUES ($1, $2, $3)', [
-    req.productorId,
-    'lote_archivado',
-    JSON.stringify({ id })
-  ]);
+  await registrarEvento(req.productorId, 'lote_archivado', { id });
   res.json({ id, activo: false });
 });
 

@@ -1,5 +1,5 @@
 // La cuenta del simulador vive en el frontend (simulador.js) y se prueba acá con números calculados a mano.
-const Simulador = require('../../simulador');
+const Simulador = require('../../web/js/simulador');
 
 const base = {
   kgFruta: 100000,

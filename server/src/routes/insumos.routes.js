@@ -6,6 +6,7 @@ const db = require('../db');
 const { iaLimiter } = require('../middleware/rateLimit');
 const { extraerPreciosCotizacion, Anthropic } = require('../services/cotizaciones');
 const { errorFecha, errorOpcion, errorTexto, validarIdParam } = require('../services/validar');
+const { hoy } = require('../services/fechas');
 
 const UNIDADES = ['kg', 'un', 'l'];
 const MAX_POR_VEZ = 100;
@@ -13,8 +14,6 @@ const COLUMNAS = `id, nombre, unidad, precio, presentacion, precio_presentacion,
   origen, creado_en`;
 
 router.param('id', validarIdParam);
-
-const hoy = () => new Date().toLocaleDateString('sv', { timeZone: 'America/Argentina/Buenos_Aires' });
 
 function leerPrecio(p) {
   if (!p || !String(p.nombre || '').trim()) return { error: 'nombre es obligatorio' };

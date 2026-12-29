@@ -4,6 +4,7 @@ const { notificarN8N } = require('../services/n8n');
 const { diagnosticarPlanta, Anthropic } = require('../services/plagas');
 const { iaLimiter } = require('../middleware/rateLimit');
 const { errorOpcion, errorTexto, validarIdParam } = require('../services/validar');
+const { registrarEvento } = require('../services/historial');
 
 const TIPOS_ALERTA = ['plaga', 'clima', 'precio', 'maquinaria', 'otro'];
 const TIPOS_TRUEQUE = ['maquinaria', 'mano_obra', 'insumo'];
@@ -186,11 +187,11 @@ router.post('/trueques/:id/contactar', async (req, res) => {
     interesadoTelefono: interesado.telefono
   });
 
-  await db.query('INSERT INTO historial_eventos (productor_id, tipo, datos) VALUES ($1, $2, $3)', [
-    req.productorId,
-    'trueque_interes',
-    JSON.stringify({ truequeId: trueque.id, titulo: trueque.titulo, autor: trueque.autor })
-  ]);
+  await registrarEvento(req.productorId, 'trueque_interes', {
+    truequeId: trueque.id,
+    titulo: trueque.titulo,
+    autor: trueque.autor
+  });
 
   res.json({ success: resultado.success, autor: trueque.autor });
 });

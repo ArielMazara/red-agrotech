@@ -5,11 +5,10 @@
 const db = require('../db');
 const { notificarN8N } = require('../services/n8n');
 const { pronostico } = require('../services/clima');
+const { fechaCorta } = require('../services/fechas');
 
 const INTERVALO_MS = 6 * 60 * 60 * 1000;
 const DIAS = 3;
-
-const fechaTexto = f => String(f).slice(0, 10).split('-').reverse().join('/');
 
 async function revisarClima() {
   const { rows: fincas } = await db.query(
@@ -37,15 +36,15 @@ async function revisarClima() {
             finca: f.nombre,
             lugar: f.lugar,
             fecha: d.fecha,
-            fechaTexto: fechaTexto(d.fecha),
+            fechaTexto: fechaCorta(d.fecha),
             minima: d.minima,
             maxima: d.maxima,
             umbral: Number(f.umbral_helada),
             descripcion: d.descripcion,
             texto:
               tipo === 'helada'
-                ? `Pronóstico de helada en ${f.nombre} el ${fechaTexto(d.fecha)}: mínima de ${d.minima} °C.`
-                : `Pronóstico de tormenta con granizo en ${f.nombre} el ${fechaTexto(d.fecha)}.`
+                ? `Pronóstico de helada en ${f.nombre} el ${fechaCorta(d.fecha)}: mínima de ${d.minima} °C.`
+                : `Pronóstico de tormenta con granizo en ${f.nombre} el ${fechaCorta(d.fecha)}.`
           });
           if (envio && envio.success) {
             await db.query(

@@ -7,6 +7,8 @@ const db = require('../db');
 const { insumosConStock, avisarStockBajoSinFallar } = require('../services/stock');
 const { errorFecha, errorOpcion, errorTexto, esIdValido, validarIdParam } = require('../services/validar');
 const { leerGasto, partesDelGasto, redondear } = require('../services/repartoGastos');
+const { hoy } = require('../services/fechas');
+const { registrarEvento } = require('../services/historial');
 
 const CATEGORIAS = ['fitosanitario', 'fertilizante', 'combustible', 'repuesto', 'envase', 'otro'];
 const UNIDADES = ['kg', 'l', 'un'];
@@ -14,8 +16,6 @@ const TIPOS = ['compra', 'uso', 'ajuste'];
 const MAX = 1e9;
 
 router.param('id', validarIdParam);
-
-const hoy = () => new Date().toLocaleDateString('sv', { timeZone: 'America/Argentina/Buenos_Aires' });
 
 function leerInsumo(body, parcial = false) {
   const datos = {};
@@ -118,11 +118,7 @@ async function gastoDeLaCompra(cliente, productorId, insumo, mov, gasto) {
        VALUES ($1, $2, $3, $4, $5, $6, $7, true) RETURNING id, lote_id, concepto, monto, estado, fecha`,
       [productorId, p.loteId, concepto, p.monto, gasto.estado, fecha, mov.id]
     );
-    await cliente.query('INSERT INTO historial_eventos (productor_id, tipo, datos) VALUES ($1, $2, $3)', [
-      productorId,
-      'gasto_registrado',
-      JSON.stringify(rows[0])
-    ]);
+    await registrarEvento(productorId, 'gasto_registrado', rows[0], cliente);
     gastos.push({ id: rows[0].id, monto: Number(rows[0].monto), loteId: p.loteId });
   }
   return { gastos };

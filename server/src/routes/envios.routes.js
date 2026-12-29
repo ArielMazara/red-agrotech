@@ -17,6 +17,7 @@ const {
   validarFiltrosId,
   validarIdParam
 } = require('../services/validar');
+const { registrarEvento } = require('../services/historial');
 
 const ESTADOS = ['cargado', 'dtv_registrado', 'entregado', 'anulado'];
 
@@ -25,14 +26,6 @@ const COLUMNAS = `id, lote_id, fecha, producto, kg, bins, destino_nombre, destin
   dtv_vencimiento, kg_balanza, entregado_en, anulado_motivo, tipo_bin_id, creado_en`;
 
 router.param('id', validarIdParam);
-
-async function registrarEvento(productorId, tipo, datos) {
-  await db.query('INSERT INTO historial_eventos (productor_id, tipo, datos) VALUES ($1, $2, $3)', [
-    productorId,
-    tipo,
-    JSON.stringify(datos)
-  ]);
-}
 
 async function binsDelProductor(tipoBinId, productorId) {
   const { rows } = await db.query('SELECT 1 FROM tipos_bin WHERE id = $1 AND productor_id = $2', [

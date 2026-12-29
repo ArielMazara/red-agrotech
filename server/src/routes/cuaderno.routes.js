@@ -14,6 +14,7 @@ const {
   validarFiltrosId,
   validarIdParam
 } = require('../services/validar');
+const { hoy } = require('../services/fechas');
 
 const TIPOS = ['aplicacion', 'fertilizacion', 'riego', 'poda', 'raleo', 'cosecha', 'labor', 'analisis'];
 const ANALISIS = ['suelo', 'agua', 'foliar', 'residuos'];
@@ -28,8 +29,6 @@ function leerCantidadInsumo(valor) {
 }
 
 router.param('id', validarIdParam);
-
-const hoy = () => new Date().toLocaleDateString('sv', { timeZone: 'America/Argentina/Buenos_Aires' });
 
 // Valida un registro y lo devuelve con el nombre de las columnas. `parcial` es para editar.
 function leerRegistro(body, parcial = false) {

@@ -3,11 +3,9 @@
 // avisada: si el productor la cambia (o registra el service), se vuelve a avisar con la nueva.
 const db = require('../db');
 const { notificarN8N } = require('../services/n8n');
+const { hoy, fechaCorta } = require('../services/fechas');
 
 const INTERVALO_MS = 6 * 60 * 60 * 1000;
-
-const hoy = () => new Date().toLocaleDateString('sv', { timeZone: 'America/Argentina/Buenos_Aires' });
-const fechaTexto = f => String(f).slice(0, 10).split('-').reverse().join('/');
 
 const AVISOS = [
   { que: 'service', fecha: 'proximo_service', columna: 'aviso_service', antes: 15, texto: 'el service' },
@@ -37,12 +35,12 @@ async function revisarBienes() {
           bien: b.nombre,
           que: a.que,
           fecha,
-          fechaTexto: fechaTexto(fecha),
+          fechaTexto: fechaCorta(fecha),
           dias,
           texto:
             dias < 0
-              ? `${b.nombre}: ${a.texto} venció el ${fechaTexto(fecha)}.`
-              : `${b.nombre}: ${a.texto} vence el ${fechaTexto(fecha)} (en ${dias} días).`
+              ? `${b.nombre}: ${a.texto} venció el ${fechaCorta(fecha)}.`
+              : `${b.nombre}: ${a.texto} vence el ${fechaCorta(fecha)} (en ${dias} días).`
         });
         if (envio && envio.success) {
           await db.query(`UPDATE bienes SET ${a.columna} = $1 WHERE id = $2`, [fecha, b.id]);

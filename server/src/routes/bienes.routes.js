@@ -5,13 +5,13 @@ const router = require('express').Router();
 const db = require('../db');
 const { errorFecha, errorOpcion, errorTexto, esIdValido, validarIdParam } = require('../services/validar');
 const { leerGasto, partesDelGasto, redondear } = require('../services/repartoGastos');
+const { hoy } = require('../services/fechas');
+const { registrarEvento } = require('../services/historial');
 
 const TIPOS = ['tractor', 'implemento', 'vehiculo', 'herramienta', 'instalacion', 'otro'];
 const ESTADOS = ['bueno', 'reparacion', 'baja'];
 
 router.param('id', validarIdParam);
-
-const hoy = () => new Date().toLocaleDateString('sv', { timeZone: 'America/Argentina/Buenos_Aires' });
 
 function leerBien(body, parcial = false) {
   const datos = {};
@@ -241,11 +241,7 @@ router.post('/:id/services', async (req, res) => {
             service.id
           ]
         );
-        await cliente.query('INSERT INTO historial_eventos (productor_id, tipo, datos) VALUES ($1, $2, $3)', [
-          req.productorId,
-          'gasto_registrado',
-          JSON.stringify(g[0])
-        ]);
+        await registrarEvento(req.productorId, 'gasto_registrado', g[0], cliente);
         gastos.push({ id: g[0].id, loteId: p.loteId, monto: redondear(p.monto) });
       }
     }
