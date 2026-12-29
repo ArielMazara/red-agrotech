@@ -16,6 +16,11 @@ y remito R, simulador "¿vendo la fruta o la elaboro?" y vitrina pública con QR
 
 ### Agregado
 
+- Módulo Contabilidad (`contabilidad.html`, `/api/contabilidad`): plan de cuentas, libro diario que se
+  arma solo con gastos, ingresos, facturas, cheques e inversiones, asientos manuales, mayor, sumas y
+  saldos, cierre mensual y PDF para el contador. Un mes cerrado no admite cambios desde ninguna
+  pantalla. Los gastos guardan cómo y cuándo se pagaron, y los ingresos su fecha (el formulario la
+  pedía, pero no se guardaba). Requiere `server/migrations/016-contabilidad.sql`.
 - Módulo IVA (`iva.html`, `/api/iva`, `/api/comprobantes`): comprobantes de compra y venta con varias
   alícuotas, lectura de la factura con IA (foto o PDF) que se revisa antes de guardar, reparto en
   gastos por cuartel o unión con gastos ya cargados, retenciones, posición mensual estimada con sus

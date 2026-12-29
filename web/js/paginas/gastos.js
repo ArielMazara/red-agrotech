@@ -96,7 +96,8 @@ document.addEventListener('DOMContentLoaded', async function () {
     }
 
     try {
-      await AT.addGasto(loteId, conceptoSeleccionado, monto, estado, fecha);
+      const medio = estado === 'pagado' ? document.getElementById('input-medio').value : '';
+      await AT.addGasto(loteId, conceptoSeleccionado, monto, estado, fecha, medio);
       AT.toast('Gasto registrado correctamente');
       setTimeout(() => (window.location.href = 'index.html'), 600);
     } catch (err) {
@@ -145,7 +146,10 @@ document.addEventListener('DOMContentLoaded', async function () {
     document.getElementById('eg-concepto').value = g.concepto;
     document.getElementById('eg-monto').value = g.monto;
     document.getElementById('eg-estado').value = g.estado;
-    document.getElementById('eg-fecha').value = g.fecha ? String(g.fecha).slice(0, 10) : '';
+    const fecha = g.pagadoEn || g.fecha;
+    document.getElementById('eg-fecha').value = fecha ? String(fecha).slice(0, 10) : '';
+    document.getElementById('eg-medio').value = g.medioPago || '';
+    mostrarSegunEstado();
     modalEditarGasto.classList.add('active');
   }
 
@@ -170,6 +174,19 @@ document.addEventListener('DOMContentLoaded', async function () {
     }
   });
 
+  function mostrarSegunEstado() {
+    const pagado = document.getElementById('eg-estado').value === 'pagado';
+    document.getElementById('eg-label-fecha').textContent = pagado ? 'Fecha de pago' : 'Fecha de vencimiento';
+    document.getElementById('eg-grupo-medio').style.display = pagado ? '' : 'none';
+  }
+  document.getElementById('eg-estado').addEventListener('change', e => {
+    mostrarSegunEstado();
+    // Lo que estaba a pagar se paga hoy, salvo que se elija otra fecha.
+    if (e.target.value === 'pagado') {
+      document.getElementById('eg-fecha').value = new Date().toLocaleDateString('en-CA');
+    }
+  });
+
   document.getElementById('eg-cancelar').addEventListener('click', () => modalEditarGasto.classList.remove('active'));
   document.getElementById('eg-guardar').addEventListener('click', async () => {
     const monto = parseFloat(document.getElementById('eg-monto').value) || 0;
@@ -189,7 +206,9 @@ document.addEventListener('DOMContentLoaded', async function () {
         concepto: document.getElementById('eg-concepto').value,
         monto,
         estado,
-        fecha: fecha || null
+        fecha: fecha || null,
+        pagadoEn: estado === 'pagado' && fecha ? fecha : undefined,
+        medioPago: document.getElementById('eg-medio').value || null
       });
       modalEditarGasto.classList.remove('active');
       AT.toast('Gasto actualizado');

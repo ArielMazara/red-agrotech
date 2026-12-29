@@ -4,6 +4,7 @@ const { notificarN8N } = require('../services/n8n');
 const { loteEsDelProductor } = require('../services/lotes');
 const { errorMonto, errorFecha, errorOpcion, validarFiltrosId } = require('../services/validar');
 const { registrarEvento } = require('../services/historial');
+const { conBloqueo } = require('../services/iva');
 
 const TIPOS = ['contado', 'transferencia', 'fisico', 'echeq'];
 const ESTADOS = ['normal', 'rechazado'];
@@ -23,7 +24,7 @@ router.get('/', async (req, res) => {
   }
 
   const { rows } = await db.query(
-    `SELECT i.id, i.lote_id, i.monto, i.monto_neto, i.tipo, i.estado, i.con_descuento, i.costo_financiero, i.fecha_cobro, i.creado_en,
+    `SELECT i.id, i.lote_id, i.monto, i.monto_neto, i.tipo, i.estado, i.con_descuento, i.costo_financiero, i.fecha, i.fecha_cobro, i.creado_en,
             i.comprobante_id
      FROM ingresos i ${join} WHERE i.productor_id = $1 ${filtroFinca} ORDER BY i.creado_en DESC`,
     params
@@ -32,7 +33,7 @@ router.get('/', async (req, res) => {
 });
 
 router.post('/', async (req, res) => {
-  const { loteId, monto, tipo, estado, conDescuento, montoNeto, fechaCobro } = req.body;
+  const { loteId, monto, tipo, estado, conDescuento, montoNeto, fechaCobro, fecha } = req.body;
   if (!loteId || !monto || !tipo) {
     return res.status(400).json({ error: 'loteId, monto y tipo son obligatorios' });
   }
@@ -40,6 +41,7 @@ router.post('/', async (req, res) => {
     errorMonto(monto) ||
     errorOpcion(tipo, TIPOS, 'tipo') ||
     (estado ? errorOpcion(estado, ESTADOS, 'estado') : null) ||
+    errorFecha(fecha) ||
     errorFecha(fechaCobro, 'fechaCobro');
   if (errorEntrada) return res.status(400).json({ error: errorEntrada });
 
@@ -57,9 +59,9 @@ router.post('/', async (req, res) => {
 
   const { rows } = await db.query(
     `INSERT INTO ingresos
-       (productor_id, lote_id, monto, monto_neto, tipo, estado, con_descuento, costo_financiero, fecha_cobro)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-     RETURNING id, lote_id, monto, tipo, estado, fecha_cobro`,
+       (productor_id, lote_id, monto, monto_neto, tipo, estado, con_descuento, costo_financiero, fecha_cobro, fecha)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+     RETURNING id, lote_id, monto, tipo, estado, fecha, fecha_cobro`,
     [
       req.productorId,
       loteId,
@@ -69,17 +71,18 @@ router.post('/', async (req, res) => {
       estadoFinal,
       aplicaDescuento,
       costoFinanciero,
-      fechaCobro || null
+      fechaCobro || null,
+      fecha || null
     ]
   );
   const ingreso = rows[0];
 
   if (esCheque && estadoFinal === 'normal' && !aplicaDescuento) {
-    const fecha = fechaCobro && fechaCobro.trim() !== '' ? fechaCobro : new Date().toISOString().split('T')[0];
+    const vence = fechaCobro && fechaCobro.trim() !== '' ? fechaCobro : new Date().toISOString().split('T')[0];
     await db.query(
       `INSERT INTO cheques_cartera (productor_id, ingreso_id, tipo, monto, fecha_cobro)
        VALUES ($1, $2, $3, $4, $5)`,
-      [req.productorId, ingreso.id, tipo, monto, fecha]
+      [req.productorId, ingreso.id, tipo, monto, vence]
     );
   }
 
@@ -89,14 +92,14 @@ router.post('/', async (req, res) => {
   res.status(201).json(ingreso);
 });
 
-// Editar: cuartel, monto y fecha de cobro. Tipo, estado y descuento no se cambian
+// Editar: cuartel, monto, fecha y fecha de cobro. Tipo, estado y descuento no se cambian
 // (para eso se borra y se vuelve a cargar). Si es un cheque, la cartera se mantiene en sintonía.
 router.patch('/:id', async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id) || id <= 0) return res.status(404).json({ error: 'Ingreso no encontrado' });
 
   const { rows: actual } = await db.query(
-    'SELECT lote_id, monto, tipo, con_descuento, fecha_cobro FROM ingresos WHERE id = $1 AND productor_id = $2',
+    'SELECT lote_id, monto, tipo, con_descuento, fecha, fecha_cobro FROM ingresos WHERE id = $1 AND productor_id = $2',
     [id, req.productorId]
   );
   if (actual.length === 0) return res.status(404).json({ error: 'Ingreso no encontrado' });
@@ -107,7 +110,9 @@ router.patch('/:id', async (req, res) => {
   const monto = req.body.monto !== undefined ? Number(req.body.monto) : Number(ing.monto);
   const fechaCobro = esCheque && req.body.fechaCobro ? req.body.fechaCobro : ing.fecha_cobro;
 
-  const errorEntrada = errorMonto(monto) || errorFecha(req.body.fechaCobro, 'fechaCobro');
+  const fecha = req.body.fecha || ing.fecha;
+
+  const errorEntrada = errorMonto(monto) || errorFecha(req.body.fecha) || errorFecha(req.body.fechaCobro, 'fechaCobro');
   if (errorEntrada) return res.status(400).json({ error: errorEntrada });
   if (ing.con_descuento && monto !== Number(ing.monto)) {
     return res
@@ -118,21 +123,25 @@ router.patch('/:id', async (req, res) => {
     return res.status(404).json({ error: 'Lote no encontrado' });
   }
 
-  const { rows } = await db.query(
-    `UPDATE ingresos SET lote_id = $1, monto = $2, fecha_cobro = $3
-     WHERE id = $4 AND productor_id = $5
-     RETURNING id, lote_id, monto, tipo, estado, fecha_cobro`,
-    [loteId, monto, fechaCobro, id, req.productorId]
-  );
-  if (esCheque) {
-    await db.query(
-      `UPDATE cheques_cartera SET monto = $1, fecha_cobro = COALESCE($2, fecha_cobro)
-       WHERE ingreso_id = $3 AND productor_id = $4`,
-      [monto, fechaCobro, id, req.productorId]
+  // El ingreso y su cheque cambian juntos o no cambia ninguno.
+  const editado = await conBloqueo(req.productorId, async cliente => {
+    const { rows } = await cliente.query(
+      `UPDATE ingresos SET lote_id = $1, monto = $2, fecha_cobro = $3, fecha = $4
+       WHERE id = $5 AND productor_id = $6
+       RETURNING id, lote_id, monto, tipo, estado, fecha, fecha_cobro`,
+      [loteId, monto, fechaCobro, fecha, id, req.productorId]
     );
-  }
-  await registrarEvento(req.productorId, 'ingreso_editado', rows[0]);
-  res.json(rows[0]);
+    if (esCheque) {
+      await cliente.query(
+        `UPDATE cheques_cartera SET monto = $1, fecha_cobro = COALESCE($2, fecha_cobro)
+         WHERE ingreso_id = $3 AND productor_id = $4`,
+        [monto, fechaCobro, id, req.productorId]
+      );
+    }
+    await registrarEvento(req.productorId, 'ingreso_editado', rows[0], cliente);
+    return rows[0];
+  });
+  res.json(editado);
 });
 
 router.delete('/:id', async (req, res) => {
@@ -146,9 +155,14 @@ router.delete('/:id', async (req, res) => {
   if (existe.length === 0) return res.status(404).json({ error: 'Ingreso no encontrado' });
 
   // El cheque de la cartera queda con ingreso_id nulo si solo se borra el ingreso: se borra también.
-  await db.query('DELETE FROM cheques_cartera WHERE ingreso_id = $1 AND productor_id = $2', [id, req.productorId]);
-  await db.query('DELETE FROM ingresos WHERE id = $1 AND productor_id = $2', [id, req.productorId]);
-  await registrarEvento(req.productorId, 'ingreso_eliminado', existe[0]);
+  await conBloqueo(req.productorId, async cliente => {
+    await cliente.query('DELETE FROM cheques_cartera WHERE ingreso_id = $1 AND productor_id = $2', [
+      id,
+      req.productorId
+    ]);
+    await cliente.query('DELETE FROM ingresos WHERE id = $1 AND productor_id = $2', [id, req.productorId]);
+    await registrarEvento(req.productorId, 'ingreso_eliminado', existe[0], cliente);
+  });
   res.json({ id });
 });
 

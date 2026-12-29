@@ -18,6 +18,7 @@
   <a href="ingresos.html" aria-current="page">Ingresos</a>
   <a href="balance.html">Balance</a>
   <a href="iva.html">IVA</a>
+  <a href="contabilidad.html">Contabilidad</a>
   <a href="inversiones.html">Inversiones</a>
   <h2>Finca</h2>
   <a href="campo.html">Campo</a>
@@ -186,6 +187,10 @@
         <input type="number" class="form-input" id="ei-monto" min="1" step="0.01">
         <p id="ei-aviso-descuento" style="display:none;font-size:0.8125rem;color:var(--text-muted);margin-top:4px;">Este ingreso tiene descuento: para cambiar el monto, borralo y cargalo de nuevo.</p>
       </div>
+      <div class="form-group">
+        <label class="form-label" for="ei-fecha-ingreso">Fecha de ingreso</label>
+        <input type="date" class="form-input" id="ei-fecha-ingreso">
+      </div>
       <div class="form-group" id="ei-grupo-fecha">
         <label class="form-label">Fecha de cobro (cheque)</label>
         <input type="date" class="form-input" id="ei-fecha">
@@ -197,10 +202,10 @@
 </div>
 
 <script src="js/util.js?v=1"></script>
-<script src="js/api.js?v=29"></script>
+<script src="js/api.js?v=30"></script>
 <script src="js/icons.js?v=4"></script>
-<script src="js/shared.js?v=17"></script>
-<script src="js/paginas/ingresos.js?v=1"></script>
+<script src="js/shared.js?v=18"></script>
+<script src="js/paginas/ingresos.js?v=2"></script>
 <script src="js/registrar-sw.js?v=1"></script>
 </body>
 </html>

@@ -6,6 +6,7 @@
   'use strict';
 
   const AT = AgroTech;
+  const { numero, pesos, cent, hoy, mayuscula, correr, nombreMes, mesPedido, confirmar } = Contable;
   const $ = id => document.getElementById(id);
   const TIPOS = {
     FA: 'Factura A',
@@ -20,28 +21,14 @@
   };
   const ALICUOTAS = [21, 10.5, 27, 5, 2.5, 0];
 
-  const numero = n => (n < 0 ? '−' : '') + Math.abs(n).toLocaleString('es-AR', { maximumFractionDigits: 2 });
-  const pesos = n => (n < 0 ? '−' : '') + '$ ' + numero(Math.abs(n));
-  const cent = n => Math.round((Number(n) || 0) * 100);
   const ivaDe = (netoCent, alicuota) => Math.round((netoCent * Math.round(alicuota * 10)) / 1000);
   const avisar = (texto, tipo) => AT.toast(escapeHtml(texto), tipo);
-  const hoy = () => new Date().toLocaleDateString('en-CA');
-  const correr = (p, pasos) => {
-    const [a, m] = p.split('-').map(Number);
-    return new Date(Date.UTC(a, m - 1 + pasos, 1)).toISOString().slice(0, 7);
-  };
-  const nombreMes = (p, formato = { month: 'long', year: 'numeric' }) => {
-    const texto = new Date(`${p}-01T12:00:00Z`).toLocaleDateString('es-AR', { ...formato, timeZone: 'UTC' });
-    return texto.replace(' de ', ' ');
-  };
-  const mayuscula = t => t.charAt(0).toUpperCase() + t.slice(1);
   const conGuiones = c => (c ? `${c.slice(0, 2)}-${c.slice(2, 10)}-${c.slice(10)}` : '');
   const numeracion = c => `${String(c.punto_venta).padStart(4, '0')}-${String(c.numero).padStart(8, '0')}`;
   const signo = c => (c.tipo.startsWith('NC') ? -1 : 1);
 
-  const pedido = new URLSearchParams(location.search).get('periodo') || '';
   const estado = {
-    periodo: /^20\d{2}-(0[1-9]|1[0-2])$/.test(pedido) ? pedido : hoy().slice(0, 7),
+    periodo: mesPedido(),
     config: null,
     posicion: null,
     comprobantes: [],
@@ -296,18 +283,6 @@
     document
       .querySelectorAll('[data-solapa]')
       .forEach(b => b.setAttribute('aria-selected', String(b.dataset.solapa === cual)));
-  }
-
-  function confirmar(titulo, texto, boton) {
-    $('titulo-confirmar').textContent = titulo;
-    $('texto-confirmar').textContent = texto;
-    $('si-confirmar').textContent = boton;
-    const dlg = $('dlg-confirmar');
-    dlg.returnValue = 'no';
-    dlg.showModal();
-    return new Promise(listo => {
-      dlg.addEventListener('close', () => listo(dlg.returnValue === 'si'), { once: true });
-    });
   }
 
   // ---------- Comprobante ----------

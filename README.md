@@ -168,10 +168,11 @@ red-agrotech/
 │   │   ├── tema.css         # Colores, letra, menú y encabezado de todas las pantallas
 │   │   ├── styles.css       # Componentes: paneles, botones, formularios, tablas, avisos
 │   │   ├── acceso.css       # Login, recuperar contraseña y confirmar email
-│   │   └── (campo, envios, iva, red, ventas, vitrina).css  # Lo propio de cada pantalla
+│   │   └── (campo, contabilidad, envios, iva, red, ventas, vitrina).css  # Lo propio de cada pantalla
 │   ├── js/
 │   │   ├── util.js          # Funciones chicas que usan varias pantallas
 │   │   ├── api.js           # Cliente REST hacia server/ (fetch + JWT)
+│   │   ├── contable.js      # Importes, meses y confirmación de IVA y Contabilidad
 │   │   ├── shared.js        # Datos y cuentas compartidas (caché + API)
 │   │   ├── icons.js         # Catálogo de íconos de línea (SVG)
 │   │   ├── simulador.js     # Cuenta del simulador ¿vendo la fruta o la elaboro?
@@ -298,6 +299,7 @@ Probado end-to-end (Postgres real vía Docker): registro → login → gastos �
 | `compradores`, `vitrinas`, `productos_vitrina` | Agenda de compradores, vitrina pública y productos por lote (ver [migración 004](server/migrations/004-comercial.sql)) |
 | `tipos_bin`, `movimientos_bins` | Bins en comodato de cada fábrica y sus entregas, retiros y conteos; los que vuelven llenos salen de `envios` (ver [migración 013](server/migrations/013-bins.sql)) |
 | `config_fiscal`, `comprobantes`, `comprobante_alicuotas`, `retenciones_iva`, `periodos_iva` | Módulo IVA: datos fiscales, comprobantes con sus alícuotas, retenciones y meses cerrados (ver [migración 015](server/migrations/015-iva.sql)) |
+| `config_contable`, `cuentas`, `reglas_cuenta`, `asientos`, `lineas_asiento`, `periodos_contables` | Contabilidad: plan de cuentas, palabras que eligen la cuenta, asientos y meses cerrados (ver [migración 016](server/migrations/016-contabilidad.sql)) |
 | `envios` | Envíos de materia prima a la fábrica o la bodega, con su DTV-e y los kg de balanza (ver [migración 002](server/migrations/002-envios.sql)) |
 
 El esquema completo está en [`server/schema.sql`](server/schema.sql).
@@ -325,6 +327,7 @@ Backend en `server/` (Node + Express + PostgreSQL, sin ORM pesado — misma filo
 | Stock de insumos | `GET /api/stock`, `POST /api/stock/insumos`, `PATCH/DELETE /api/stock/insumos/:id`, `GET /api/stock/insumos/:id/movimientos`, `POST /api/stock/movimientos`, `POST /api/stock/movimientos/:id/gasto`, `DELETE /api/stock/movimientos/:id`, `GET /api/stock/maquinas` |
 | Bins en comodato | `GET /api/bins`, `POST /api/bins/tipos`, `PATCH/DELETE /api/bins/tipos/:id`, `GET /api/bins/tipos/:id/movimientos`, `POST /api/bins/movimientos`, `DELETE /api/bins/movimientos/:id` |
 | IVA | `GET/POST /api/comprobantes`, `PUT /api/comprobantes/:id`, `POST /api/comprobantes/:id/anular`, `POST /api/comprobantes/leer`, `GET/PUT /api/iva/config`, `GET /api/iva/posicion`, `GET/POST /api/iva/retenciones`, `DELETE /api/iva/retenciones/:id`, `POST /api/iva/periodos/:periodo/cerrar`, `POST /api/iva/periodos/:periodo/reabrir` |
+| Contabilidad | `GET/PUT /api/contabilidad/config`, `GET/POST /api/contabilidad/cuentas`, `PATCH /api/contabilidad/cuentas/:id`, `GET/POST /api/contabilidad/reglas`, `DELETE /api/contabilidad/reglas/:id`, `GET /api/contabilidad/diario`, `POST /api/contabilidad/asientos`, `PUT/DELETE /api/contabilidad/asientos/:id`, `POST /api/contabilidad/clasificar`, `GET /api/contabilidad/mayor`, `GET /api/contabilidad/sumas-y-saldos`, `POST /api/contabilidad/periodos/:periodo/cerrar`, `POST /api/contabilidad/periodos/:periodo/reabrir` |
 | Maquinaria | `GET/POST /api/bienes`, `PATCH/DELETE /api/bienes/:id`, `GET/POST /api/bienes/:id/services`, `DELETE /api/bienes/:id/services/:service` |
 | Clima | `GET /api/clima/fincas`, `PUT /api/clima/fincas/:id/ubicacion`, `GET /api/clima/buscar`, `GET /api/clima/pronostico`, `GET/PUT /api/clima/config` |
 | Certificaciones | `GET /api/certificaciones/plantillas`, `GET/POST /api/certificaciones`, `PATCH/DELETE /api/certificaciones/:id`, `POST /api/certificaciones/:id/requisitos`, `PATCH/DELETE /api/certificaciones/:id/requisitos/:requisito` |
@@ -714,6 +717,19 @@ Pantalla `iva.html`, para un productor Responsable Inscripto. Es una **estimaci�
 
 El diseño está en [`docs/diseno/modulo-iva.md`](docs/diseno/modulo-iva.md) y las decisiones en el [ADR 0010](docs/adr/0010-modulo-iva.md).
 
+## 📒 Módulo Contabilidad
+
+Pantalla `contabilidad.html`. Es un **registro de gestión** para el productor y su contador: no es un libro rubricado ni reemplaza los balances.
+
+- **Libro diario automático:** cada gasto, ingreso, factura, cobro de cheque, inversión y cierre de IVA arma su asiento.
+- **Cuenta por palabras:** «gasoil» va a Combustibles, «poda» a Mano de obra. Lo que no se reconoce queda para clasificar, y la app puede recordar la palabra.
+- **Asientos manuales** para ajustes y saldos iniciales. No se guardan si el debe y el haber no coinciden.
+- **Mayor** de cada cuenta y **sumas y saldos**.
+- **Cierre mensual:** numera los asientos y bloquea el mes desde todas las pantallas. Se cierra en orden y solo se reabre el último.
+- **PDF** con el diario, el mayor y las sumas y saldos.
+
+El diseño está en [`docs/diseno/modulo-diario.md`](docs/diseno/modulo-diario.md) y las decisiones en el [ADR 0012](docs/adr/0012-contabilidad.md).
+
 ## 📷 Escaneo de Facturas con IA
 
 Desde `gastos.html` (Cargar Gasto), el botón **"Escanear factura"** abre la cámara del celular, le saca una foto al ticket/factura y la manda al backend. Ahí, `server/src/services/facturas.js` se la pasa a **Claude Haiku 4.5** (API de Anthropic, con visión) pidiéndole que devuelva un JSON con un ítem por cada producto o servicio distinto de la factura — porque pueden pertenecer a cuarteles distintos. El productor revisa la lista (puede editar concepto/monto, sacar ítems mal leídos) y le asigna un cuartel a cada uno antes de confirmar; ahí recién se crea un gasto por línea vía `POST /api/gastos`.
@@ -764,12 +780,12 @@ La sección "Red de Productores" (`red.html`) lista alertas y ofertas de interca
 
 ## 🗺️ Hoja de ruta (Práctica Supervisada 2027)
 
-Estos módulos se construyen durante la práctica, de enero a marzo de 2027. El de IVA ya está programado y falta validarlo con el contador; los demás todavía no.
+Estos módulos se construyen durante la práctica, de enero a marzo de 2027. Los de IVA y Contabilidad ya están programados y falta validarlos con el contador; los demás todavía no.
 
 | Ariel Mazara: gestión contable y operativa | Agustina Zuniga: trazabilidad y comercialización |
 |--------------------------------------------|--------------------------------------------------|
 | Libro IVA compras y ventas (programado) | Stickers con QR para bins y envíos |
-| Plan de cuentas y libro diario | Uso sin conexión en la finca |
+| Plan de cuentas y libro diario (programado) | Uso sin conexión en la finca |
 | Facturación electrónica con ARCA | Lotes de elaboración con costos reales |
 | Carga de documentos en la nube | Stock de producto terminado |
 | Riego por pozo | Marca propia y etiqueta |

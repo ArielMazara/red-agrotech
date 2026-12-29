@@ -21,7 +21,7 @@ document.addEventListener('DOMContentLoaded', async function () {
   const inputMontoNeto = document.getElementById('input-monto-neto');
   const txtCostoFinanciero = document.getElementById('txt-costo-financiero');
 
-  document.getElementById('input-fecha').valueAsDate = new Date();
+  document.getElementById('input-fecha').value = new Date().toLocaleDateString('en-CA');
 
   function actualizarInterfaz() {
     const tipo = tipoPago.value;
@@ -129,6 +129,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     document.getElementById('ei-aviso-descuento').style.display = ing.conDescuento ? 'block' : 'none';
     document.getElementById('ei-grupo-fecha').style.display = esCheque(ing) ? '' : 'none';
     document.getElementById('ei-fecha').value = ing.fechaCobro ? String(ing.fechaCobro).slice(0, 10) : '';
+    document.getElementById('ei-fecha-ingreso').value = ing.fecha;
     modalEditarIngreso.classList.add('active');
   }
 
@@ -166,6 +167,8 @@ document.addEventListener('DOMContentLoaded', async function () {
     const datos = { loteId: Number(document.getElementById('ei-lote').value), monto };
     const fecha = document.getElementById('ei-fecha').value;
     if (fecha) datos.fechaCobro = fecha;
+    const fechaIngreso = document.getElementById('ei-fecha-ingreso').value;
+    if (fechaIngreso) datos.fecha = fechaIngreso;
     try {
       await AT.editarIngreso(ingresoEditandoId, datos);
       modalEditarIngreso.classList.remove('active');
@@ -222,7 +225,8 @@ document.addEventListener('DOMContentLoaded', async function () {
     }
 
     try {
-      await AT.addIngreso(origen, montoNominal, tipo, estado, chkDescuento.checked, montoNeto, fechaCobro);
+      const fecha = document.getElementById('input-fecha').value;
+      await AT.addIngreso(origen, montoNominal, tipo, estado, chkDescuento.checked, montoNeto, fechaCobro, fecha);
       AT.toast('Ingreso registrado correctamente');
       setTimeout(() => (window.location.href = 'index.html'), 600);
     } catch (err) {
