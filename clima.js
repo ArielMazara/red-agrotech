@@ -43,7 +43,7 @@ document.addEventListener('DOMContentLoaded', async function () {
   // ----- Sin ubicación: buscar el lugar o usar el GPS -----
   function pedirUbicacion(mensaje) {
     marco(`
-      <p style="font-size:0.82rem;margin-bottom:10px;">${mensaje || 'Ubicá la finca para ver el pronóstico y recibir el aviso de helada.'}</p>
+      <p style="font-size:0.875rem;margin-bottom:10px;">${mensaje || 'Ubicá la finca para ver el pronóstico y recibir el aviso de helada.'}</p>
       <form id="clima-buscar" style="display:flex;gap:8px;margin-bottom:8px;" novalidate>
         <input class="form-input" id="clima-q" placeholder="Ej: Tunuyán, Vista Flores, La Consulta" maxlength="80" aria-label="Lugar" style="flex:1;min-width:0;">
         <button type="submit" class="btn btn-sm btn-primary">Buscar</button>
@@ -62,7 +62,7 @@ document.addEventListener('DOMContentLoaded', async function () {
           ? lugares
               .map(
                 (l, i) =>
-                  `<button type="button" class="list-item" data-lugar="${i}" style="width:100%;text-align:left;margin-bottom:6px;cursor:pointer;font-size:0.8rem;">${escapeHtml(l.nombre)}</button>`
+                  `<button type="button" class="list-item" data-lugar="${i}" style="width:100%;text-align:left;margin-bottom:6px;cursor:pointer;font-size:0.875rem;">${escapeHtml(l.nombre)}</button>`
               )
               .join('')
           : '<p class="clima-nota">No encontré ese lugar. Probá con el nombre del pueblo o del distrito.</p>';

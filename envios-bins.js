@@ -51,7 +51,7 @@ document.addEventListener('DOMContentLoaded', async function () {
         ? 'Si los bins son de una fábrica, elegila: así se descuentan de su cuenta.'
         : ''
       : cantidad > t.saldo
-        ? `<span style="color:var(--warning-600, #b45309);font-weight:700;">Ojo: en la finca quedan ${t.saldo} bins de ${escapeHtml(t.fabrica_nombre)} y estás mandando ${cantidad}.</span>`
+        ? `<span style="color:var(--warning-600);font-weight:600;">Ojo: en la finca quedan ${t.saldo} bins de ${escapeHtml(t.fabrica_nombre)} y estás mandando ${cantidad}.</span>`
         : `En la finca hay ${t.saldo} bins de ${escapeHtml(t.fabrica_nombre)}.`;
   }
   let elegidoAMano = false;
@@ -89,7 +89,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     const cont = $('bins-saldos');
     if (!bins.length) {
       cont.innerHTML =
-        '<p style="font-size:0.78rem;color:var(--text-muted);margin-bottom:12px;">Agregá los bins que te presta cada fábrica para llevar la cuenta: cuántos trajo, cuántos volvieron llenos con los envíos y cuántos tenés en la finca.</p>';
+        '<p style="font-size:0.875rem;color:var(--text-muted);margin-bottom:12px;">Agregá los bins que te presta cada fábrica para llevar la cuenta: cuántos trajo, cuántos volvieron llenos con los envíos y cuántos tenés en la finca.</p>';
       return;
     }
     cont.innerHTML = '';
@@ -100,16 +100,16 @@ document.addEventListener('DOMContentLoaded', async function () {
       div.innerHTML = `
         <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">
           <div style="min-width:0;">
-            <p style="font-size:0.85rem;font-weight:800;">${escapeHtml(t.fabrica_nombre)}${t.activo ? '' : ' <span class="status-badge status-danger">De baja</span>'}</p>
-            <p style="font-size:0.72rem;color:var(--text-muted);">${escapeHtml(nombreBins(t))}</p>
-            <p style="font-size:0.7rem;color:var(--text-muted);margin-top:4px;">Trajo ${t.entregados} · volvieron llenos ${t.enviados} · retiró ${t.retirados}${t.rotos ? ` · rotos ${t.rotos}` : ''}${t.ajustes ? ` · ajuste ${t.ajustes > 0 ? '+' : ''}${t.ajustes}` : ''}</p>
+            <p style="font-size:0.9375rem;font-weight:600;">${escapeHtml(t.fabrica_nombre)}${t.activo ? '' : ' <span class="status-badge status-danger">De baja</span>'}</p>
+            <p style="font-size:0.8125rem;color:var(--text-muted);">${escapeHtml(nombreBins(t))}</p>
+            <p style="font-size:0.8125rem;color:var(--text-muted);margin-top:4px;">Trajo ${t.entregados} · volvieron llenos ${t.enviados} · retiró ${t.retirados}${t.rotos ? ` · rotos ${t.rotos}` : ''}${t.ajustes ? ` · ajuste ${t.ajustes > 0 ? '+' : ''}${t.ajustes}` : ''}</p>
           </div>
           <div style="text-align:right;flex-shrink:0;">
-            <p style="font-size:1.3rem;font-weight:800;${t.saldo < 0 ? 'color:var(--danger-500);' : ''}">${t.saldo}</p>
-            <p style="font-size:0.62rem;color:var(--text-muted);">en la finca</p>
+            <p style="font-size:1.3rem;font-weight:600;${t.saldo < 0 ? 'color:var(--danger-500);' : ''}">${t.saldo}</p>
+            <p style="font-size:0.8125rem;color:var(--text-muted);">en la finca</p>
           </div>
         </div>
-        ${t.saldo < 0 ? '<p style="font-size:0.7rem;color:var(--danger-500);margin-top:6px;">Salieron más de los que trajo: falta cargar una entrega, o contalos y cargá el conteo.</p>' : ''}
+        ${t.saldo < 0 ? '<p style="font-size:0.8125rem;color:var(--danger-500);margin-top:6px;">Salieron más de los que trajo: falta cargar una entrega, o contalos y cargá el conteo.</p>' : ''}
         <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
           <button type="button" class="btn btn-sm btn-ghost" data-historial><span class="ico" data-icon="clock"></span> Historial</button>
           <button type="button" class="btn btn-sm btn-ghost" data-baja>${t.activo ? 'Dar de baja' : 'Reactivar'}</button>
@@ -134,10 +134,10 @@ document.addEventListener('DOMContentLoaded', async function () {
           lista.innerHTML = movs.length
             ? movs
                 .map(
-                  m => `<div style="display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--border-glass);font-size:0.75rem;">
+                  m => `<div style="display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--border-glass);font-size:0.875rem;">
                     <div>
-                      <p style="font-weight:700;">${TIPOS[m.tipo]} · ${AT.formatDate(m.fecha)}</p>
-                      <p style="color:var(--text-muted);font-size:0.7rem;">${[
+                      <p style="font-weight:600;">${TIPOS[m.tipo]} · ${AT.formatDate(m.fecha)}</p>
+                      <p style="color:var(--text-muted);font-size:0.8125rem;">${[
                         m.envio_id && `Envío a ${m.nota}${m.estado_envio === 'anulado' ? ' (anulado: no cuenta)' : ''}`,
                         m.remito_fabrica && `Remito ${m.remito_fabrica}`,
                         !m.envio_id && m.nota
@@ -153,7 +153,7 @@ document.addEventListener('DOMContentLoaded', async function () {
                   </div>`
                 )
                 .join('')
-            : '<p style="font-size:0.75rem;color:var(--text-muted);">Sin movimientos.</p>';
+            : '<p style="font-size:0.875rem;color:var(--text-muted);">Sin movimientos.</p>';
           lista.style.display = 'block';
           lista.querySelectorAll('[data-borrar]').forEach(b =>
             b.addEventListener('click', () =>

@@ -1,137 +1,5 @@
-/* Pantalla de IVA: el estilo nuevo de AgroTech (docs/diseno/maqueta-iva.html). El resto de la app
-   sigue con styles.css hasta que se rediseñe. */
-:root {
-  --fondo: #f5f7f6;
-  --papel: #ffffff;
-  --linea: #dde3e0;
-  --linea-fuerte: #b9c4bf;
-  --tinta: #15201b;
-  --tinta-2: #52605a;
-  --marca: #0b6349;
-  --marca-suave: #e5f0eb;
-  --sobre-marca: #ffffff;
-  --lateral: #12251e;
-  --lateral-texto: #b7c7bf;
-  --lateral-activo: #1f3b30;
-  --alerta: #8a5200;
-  --alerta-suave: #fbf1df;
-  --error: #a3301f;
-  --barra-2: #a9b8b1;
-  --radio: 6px;
-}
-[data-theme='dark'] {
-  --fondo: #0f1614;
-  --papel: #17211d;
-  --linea: #2a3732;
-  --linea-fuerte: #465650;
-  --tinta: #ecf2ef;
-  --tinta-2: #a3b2ab;
-  --marca: #63c39f;
-  --marca-suave: #1c3a2f;
-  --sobre-marca: #0c1a14;
-  --lateral: #0b110f;
-  --lateral-activo: #1b2b25;
-  --alerta: #e8b765;
-  --alerta-suave: #33291a;
-  --error: #f0917f;
-  --barra-2: #53655d;
-}
-* {
-  box-sizing: border-box;
-  margin: 0;
-}
-[hidden] {
-  display: none !important;
-}
-body {
-  font:
-    400 15px/1.45 'IBM Plex Sans',
-    system-ui,
-    sans-serif;
-  color: var(--tinta);
-  background: var(--fondo);
-  display: grid;
-  grid-template-columns: 224px minmax(0, 1fr);
-  min-height: 100vh;
-}
-button,
-input,
-select {
-  font: inherit;
-  color: inherit;
-}
-button {
-  cursor: pointer;
-}
-:focus-visible {
-  outline: 2px solid var(--marca);
-  outline-offset: 2px;
-}
-.num {
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-  white-space: nowrap;
-}
-
-/* Menú */
-.lateral {
-  background: var(--lateral);
-  color: var(--lateral-texto);
-  padding: 22px 12px;
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  overflow-y: auto;
-}
-.logo {
-  color: #fff;
-  font-size: 19px;
-  font-weight: 600;
-  padding: 0 12px 20px;
-}
-.lateral h2 {
-  font-size: 13px;
-  font-weight: 400;
-  padding: 18px 12px 6px;
-  color: #84988e;
-}
-.lateral a {
-  display: block;
-  padding: 8px 12px;
-  border-radius: var(--radio);
-  color: inherit;
-  text-decoration: none;
-}
-.lateral a:hover {
-  background: var(--lateral-activo);
-}
-.lateral a[aria-current] {
-  background: var(--lateral-activo);
-  color: #fff;
-  font-weight: 500;
-}
-.inferior {
-  display: none;
-}
-
+/* Lo propio de la pantalla de IVA. Colores, menú y encabezado salen de tema.css. */
 /* Página */
-main {
-  padding: 28px 36px 60px;
-  max-width: 1240px;
-  width: 100%;
-}
-.cabecera {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px 20px;
-  align-items: center;
-  margin-bottom: 22px;
-}
-h1 {
-  font-size: 26px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
 h2.t {
   font-size: 17px;
   font-weight: 600;
@@ -153,15 +21,6 @@ h2.t {
   min-width: 124px;
   text-align: center;
   font-weight: 500;
-}
-.estado {
-  color: var(--tinta-2);
-}
-.acciones {
-  margin-left: auto;
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
 }
 .btn {
   border: 1px solid var(--linea-fuerte);
@@ -199,21 +58,6 @@ h2.t {
   color: var(--tinta);
   border-color: var(--marca);
   font-weight: 500;
-}
-.dos {
-  display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr);
-  gap: 36px;
-  align-items: start;
-}
-.papel {
-  background: var(--papel);
-  border: 1px solid var(--linea);
-  border-radius: var(--radio);
-}
-.papel + section,
-section + section {
-  margin-top: 32px;
 }
 
 /* Liquidación */
@@ -259,9 +103,6 @@ section + section {
 }
 
 /* Tablas */
-.rueda {
-  overflow-x: auto;
-}
 table {
   width: 100%;
   border-collapse: collapse;
@@ -316,15 +157,6 @@ tfoot td {
 .pend p {
   color: var(--tinta-2);
   font-size: 14px;
-}
-.enlace {
-  background: none;
-  border: 0;
-  padding: 4px 0 0;
-  color: var(--marca);
-  font-weight: 500;
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 .barras {
   display: grid;
@@ -608,49 +440,8 @@ select:disabled {
 }
 
 @media (max-width: 1000px) {
-  .dos {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 @media (max-width: 760px) {
-  body {
-    display: block;
-    padding-bottom: 66px;
-  }
-  .lateral {
-    display: none;
-  }
-  .inferior {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    position: fixed;
-    inset: auto 0 0;
-    background: var(--papel);
-    border-top: 1px solid var(--linea);
-    z-index: 2;
-  }
-  .inferior a {
-    padding: 16px 2px;
-    font-size: 14px;
-    color: var(--tinta-2);
-    text-align: center;
-    text-decoration: none;
-  }
-  .inferior a[aria-current] {
-    color: var(--marca);
-    font-weight: 600;
-    box-shadow: inset 0 2px var(--marca);
-  }
-  main {
-    padding: 18px 16px 30px;
-  }
-  .acciones {
-    margin: 0;
-    width: 100%;
-  }
-  .acciones .btn {
-    flex: 1;
-  }
   .resultado {
     padding: 18px;
   }

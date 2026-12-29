@@ -133,7 +133,7 @@ document.addEventListener('DOMContentLoaded', async function () {
         i => `<div class="ficha" data-insumo="${i.id}">
           <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">
             <div style="min-width:0;">
-              <p style="font-size:0.85rem;font-weight:800;">${escapeHtml(i.nombre)}</p>
+              <p style="font-size:0.9375rem;font-weight:600;">${escapeHtml(i.nombre)}</p>
               <p class="form-hint">${[
                 CATEGORIAS[i.categoria],
                 i.maquina && `para ${i.maquina}`,
@@ -146,14 +146,14 @@ document.addEventListener('DOMContentLoaded', async function () {
                 .join(' · ')}</p>
             </div>
             <div style="text-align:right;flex-shrink:0;">
-              <p style="font-size:1rem;font-weight:800;${Number(i.stock) < 0 ? 'color:var(--danger-500);' : ''}">${num(i.stock)} ${i.unidad}</p>
+              <p style="font-size:1rem;font-weight:600;${Number(i.stock) < 0 ? 'color:var(--danger-500);' : ''}">${num(i.stock)} ${i.unidad}</p>
               ${!i.activo ? '<span class="status-badge status-danger">De baja</span>' : i.bajo && i.stock_minimo !== null ? '<span class="status-badge status-warn">Reponer</span>' : ''}
             </div>
           </div>
           <div class="acciones">
             <button type="button" class="btn btn-sm btn-ghost" data-accion="historial"><span class="ico" data-icon="clock"></span> Movimientos</button>
             <label class="form-hint" style="display:flex;align-items:center;gap:6px;flex:1 1 140px;">Mínimo
-              <input type="number" class="form-input" data-minimo min="0" step="any" value="${i.stock_minimo != null ? Number(i.stock_minimo) : ''}" style="padding:6px 8px;font-size:0.75rem;width:90px;">
+              <input type="number" class="form-input" data-minimo min="0" step="any" value="${i.stock_minimo != null ? Number(i.stock_minimo) : ''}" style="padding:6px 8px;font-size:0.875rem;width:90px;">
             </label>
             <button type="button" class="btn btn-sm btn-ghost" data-accion="baja">${i.activo ? 'Dar de baja' : 'Reactivar'}</button>
           </div>
@@ -188,7 +188,7 @@ document.addEventListener('DOMContentLoaded', async function () {
                       <p class="form-hint">${[m.proveedor, m.precio_unitario && `${AT.formatMoney(Number(m.precio_unitario))}/${i.unidad}`, m.nota].filter(Boolean).map(escapeHtml).join(' · ')}</p>
                     </div>
                     <div style="display:flex;align-items:center;gap:6px;">
-                      <b style="font-size:0.8rem;">${Number(m.cantidad) > 0 ? '+' : ''}${num(m.cantidad)} ${i.unidad}</b>
+                      <b style="font-size:0.875rem;">${Number(m.cantidad) > 0 ? '+' : ''}${num(m.cantidad)} ${i.unidad}</b>
                       ${m.cuaderno_id ? '' : `<button type="button" class="btn-icono" data-borrar-mov="${m.id}" data-con-gasto="${m.gastos || 0}" aria-label="Borrar movimiento">${AgroIcons.svg('trash')}</button>`}
                     </div>
                   </div>
@@ -198,7 +198,7 @@ document.addEventListener('DOMContentLoaded', async function () {
                       : m.gastos
                         ? `<p class="form-hint" style="margin:-4px 0 6px;">En Gastos: ${AT.formatMoney(Number(m.importe_gastos))}${m.gastos > 1 ? ` (${m.gastos} cuarteles)` : ''}</p>`
                         : `<div class="acciones" style="margin:-4px 0 8px;">
-                            <select class="form-select" data-unir-select="${m.id}" style="flex:3 1 200px;padding:6px 8px;font-size:0.72rem;">
+                            <select class="form-select" data-unir-select="${m.id}" style="flex:3 1 200px;padding:6px 8px;font-size:0.8125rem;">
                               <option value="repartir">Cargar el gasto repartido por hectárea</option>
                               ${gastosSueltos.map(g => `<option value="g${g.id}">Unir con: ${escapeHtml(textoGasto(g))}</option>`).join('')}
                             </select>

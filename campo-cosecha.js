@@ -171,7 +171,7 @@ document.addEventListener('DOMContentLoaded', async function () {
           { modalidad: m, precio: valor('t-precio'), kgPorUnidad: datos.kgPorUnidad }
         ]);
       }
-      AT.toast(`Tarja guardada${r.borradas ? ` (${r.borradas} quitada/s)` : ''}`);
+      AT.toast(`Registro guardado${r.borradas ? ` (${r.borradas} quitada/s)` : ''}`);
       await Promise.all([cargarDia(), cargarLiquidacion()]);
     } catch (err) {
       AT.toast(err.message, 'error');
@@ -287,7 +287,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     const cont = $('liquidacion');
     const lista = liquidacion.cosecheros;
     if (!lista.length) {
-      cont.innerHTML = '<div class="empty-state"><p class="empty-state-title">Sin tarjas en estas fechas</p></div>';
+      cont.innerHTML = '<div class="empty-state"><p class="empty-state-title">Sin registros en estas fechas</p></div>';
       $('rendimiento').innerHTML = '';
       return;
     }
@@ -307,9 +307,9 @@ document.addEventListener('DOMContentLoaded', async function () {
           </div>`
         )
         .join('')}
-      <div class="registro" style="font-weight:800;">
+      <div class="registro" style="font-weight:600;">
         <span>Total${tot.kg ? ` · ${num(tot.kg)} kg` : ''}</span>
-        <span>${plata(tot.importe)}${tot.pendiente ? ` · <span style="color:var(--warning-600, #b45309);">pendiente ${plata(tot.pendiente)}</span>` : ''}</span>
+        <span>${plata(tot.importe)}${tot.pendiente ? ` · <span style="color:var(--warning-600);">pendiente ${plata(tot.pendiente)}</span>` : ''}</span>
       </div>`;
     cont
       .querySelectorAll('[data-pagar]')
@@ -353,7 +353,7 @@ document.addEventListener('DOMContentLoaded', async function () {
 
   // Planilla para que firme cada cosechero.
   $('btn-planilla').addEventListener('click', () => {
-    if (!liquidacion || !liquidacion.cosecheros.length) return AT.toast('No hay tarjas en estas fechas', 'error');
+    if (!liquidacion || !liquidacion.cosecheros.length) return AT.toast('No hay registros en estas fechas', 'error');
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF();
     const productor = AgroAPI.getProductor() || {};

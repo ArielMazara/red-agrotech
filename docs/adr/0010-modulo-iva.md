@@ -28,4 +28,5 @@ cuarteles. El contador presenta la declaración jurada y la app no puede reempla
 - Falta validar con el contador las alícuotas, el pago anual y el formato de la planilla.
 - El balance por cuartel sigue mostrando el costo con IVA. Mostrarlo neto del IVA computable queda como
   una decisión aparte.
-- `iva.html` estrena el estilo nuevo con su propia hoja, `iva.css`. Hasta que se rediseñe el resto conviven dos estilos.
+- `iva.html` estrena el estilo nuevo con su propia hoja, `iva.css`. El resto de la app
+  pasó después a ese estilo y la base común quedó en `tema.css`.
