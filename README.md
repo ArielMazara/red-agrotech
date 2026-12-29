@@ -394,14 +394,12 @@ La `DATABASE_URL` queda guardada en `~/.config/agrotech/db_url`; el script se ni
 
 Ya está desplegado y probado en producción.
 
-> **Por ahora producción se despliega desde el repositorio del equipo**, no desde este. Un cambio acá no
-> llega a la app publicada hasta que se conecten los servicios de Render a este repositorio. Al hacerlo, el
-> Root Directory de la API es `server` y el Publish Directory del frontend es `web`.
+Los dos servicios de Render se despliegan solos desde `main` de este repositorio: **todo PR fusionado sale publicado**. Para volver atrás, en Render: servicio → Deploys → Rollback.
 
-- **Backend (Render)**: https://agrotech-api-719u.onrender.com — Web Service Free que se despliega solo desde `main` cada vez que se fusiona un PR, sin Root Directory (el path del repo tiene paréntesis, que Render no acepta ahí) — en su lugar, Build/Start Command hacen `cd "Metodologia de Sistema II/agrotech-mvp-modernizado (nube) V2.1/server" && npm install|start`. Variables: `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGIN` (los dominios del frontend separados por coma; `*` lo deja abierto).
+- **Backend (Render)**: https://agrotech-api-719u.onrender.com — Web Service Free, con runtime Node (no Docker). Build Command `cd server && npm install` y Start Command `cd server && npm start`. Variables: `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGIN` (los dominios del frontend separados por coma; `*` lo deja abierto).
   - ⚠️ Plan free: se duerme a los 15 min de inactividad, el primer request después puede tardar ~50s.
   - El esquema (`schema.sql`) no se aplica solo — hay que correr `npm run migrate` una vez apuntando `DATABASE_URL` a la base (se hizo manualmente desde la terminal local para este deploy).
-- **Frontend (Render)**: https://www.redagrotech.com.ar — Static Site `agrotech-frontend-d2qd.onrender.com`, que también se despliega solo desde `main` con cada PR fusionado. Sirve los archivos de esta carpeta tal cual, sin build.
+- **Frontend (Render)**: https://www.redagrotech.com.ar — Static Site `agrotech-frontend-d2qd.onrender.com`. Publica la carpeta `web` (Publish Directory) tal cual, sin build.
   - Dominio: `www.redagrotech.com.ar` es un CNAME a `agrotech-frontend-d2qd.onrender.com` y `redagrotech.com.ar` apunta a la IP de Render.
   - La CDN de Render guarda el HTML unos 5 minutos (`s-maxage=300`): después de un deploy, el dominio puede tardar ese tiempo en mostrar lo nuevo. Para ver la versión nueva al instante: agregar `?v=algo` al final de la URL.
   - Render no lee el archivo `_headers` (es el formato de Netlify / Cloudflare Pages); los encabezados de caché se configuran en el panel del Static Site.
