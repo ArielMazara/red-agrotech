@@ -534,8 +534,11 @@
       ? 'Comprobante anulado'
       : cerrado
         ? 'Comprobante (mes cerrado)'
-        : 'Corregir comprobante';
-    mostrarFormulario(titulo, !c.anulado_en && !cerrado);
+        : c.factura_id
+          ? 'Comprobante con CAE de ARCA'
+          : 'Corregir comprobante';
+    // Lo que autorizó ARCA se corrige con una nota de crédito, en Facturas.
+    mostrarFormulario(titulo, !c.anulado_en && !cerrado && !c.factura_id);
   }
 
   function leerFormulario() {

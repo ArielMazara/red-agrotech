@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgroTech — Maqueta de Facturación</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root {
+  --fondo: #f5f7f6; --papel: #ffffff; --linea: #dde3e0; --linea-fuerte: #b9c4bf;
+  --tinta: #15201b; --tinta-2: #52605a; --marca: #0b6349; --marca-suave: #e5f0eb; --sobre-marca: #ffffff;
+  --lateral: #12251e; --lateral-texto: #b7c7bf; --lateral-activo: #1f3b30;
+  --alerta: #8a5200; --alerta-suave: #fbf1df; --error: #a3301f; --barra-2: #a9b8b1;
+  --radio: 6px;
+}
+[data-theme='dark'] {
+  --fondo: #0f1614; --papel: #17211d; --linea: #2a3732; --linea-fuerte: #465650;
+  --tinta: #ecf2ef; --tinta-2: #a3b2ab; --marca: #63c39f; --marca-suave: #1c3a2f; --sobre-marca: #0c1a14;
+  --lateral: #0b110f; --lateral-activo: #1b2b25; --alerta: #e8b765; --alerta-suave: #33291a; --error: #f0917f; --barra-2: #53655d;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+body { font: 400 15px/1.45 'IBM Plex Sans', system-ui, sans-serif; color: var(--tinta); background: var(--fondo); display: grid; grid-template-columns: 224px minmax(0, 1fr); min-height: 100vh; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--marca); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+
+/* Menú */
+.lateral { background: var(--lateral); color: var(--lateral-texto); padding: 22px 12px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+.logo { color: #fff; font-size: 19px; font-weight: 600; padding: 0 12px 20px; }
+.lateral h2 { font-size: 13px; font-weight: 400; padding: 18px 12px 6px; color: #84988e; }
+.lateral button { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 8px 12px; border-radius: var(--radio); color: inherit; }
+.lateral button:hover { background: var(--lateral-activo); }
+.lateral button[aria-current] { background: var(--lateral-activo); color: #fff; font-weight: 500; }
+.inferior { display: none; }
+
+/* Página */
+main { padding: 28px 36px 60px; max-width: 1240px; width: 100%; }
+.cabecera { display: flex; flex-wrap: wrap; gap: 14px 20px; align-items: center; margin-bottom: 22px; }
+h1 { font-size: 26px; font-weight: 600; letter-spacing: -0.01em; }
+h2.t { font-size: 17px; font-weight: 600; margin-bottom: 12px; }
+.periodo { display: flex; align-items: center; border: 1px solid var(--linea); border-radius: var(--radio); background: var(--papel); }
+.periodo button { background: none; border: 0; padding: 8px 12px; }
+.periodo span { min-width: 124px; text-align: center; font-weight: 500; }
+.estado { color: var(--tinta-2); }
+.acciones { margin-left: auto; display: flex; gap: 10px; flex-wrap: wrap; }
+.btn { border: 1px solid var(--linea-fuerte); background: var(--papel); border-radius: var(--radio); padding: 9px 15px; font-weight: 500; }
+.btn:hover { border-color: var(--tinta-2); }
+.btn.p { background: var(--marca); border-color: var(--marca); color: var(--sobre-marca); }
+.btn.p:hover { filter: brightness(1.1); }
+.solapas { display: flex; gap: 26px; border-bottom: 1px solid var(--linea); margin-bottom: 24px; }
+.solapas button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 9px 0; color: var(--tinta-2); margin-bottom: -1px; }
+.solapas button[aria-selected='true'] { color: var(--tinta); border-color: var(--marca); font-weight: 500; }
+.dos { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr); gap: 36px; align-items: start; }
+.papel { background: var(--papel); border: 1px solid var(--linea); border-radius: var(--radio); }
+.papel + section { margin-top: 32px; }
+
+/* Liquidación */
+.resultado { padding: 22px 24px; border-bottom: 1px solid var(--linea); }
+.resultado p { color: var(--tinta-2); }
+.resultado strong { display: block; font-size: 38px; line-height: 1.2; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.liq { padding: 8px 24px 14px; }
+.liq div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--linea); }
+.liq div:last-child { border: 0; }
+.liq dt small { display: block; color: var(--tinta-2); font-size: 13px; }
+.liq dd { margin: 0; }
+.liq .sub { font-weight: 600; border-bottom-color: var(--linea-fuerte); }
+
+/* Tablas */
+.rueda { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-weight: 500; color: var(--tinta-2); font-size: 13px; padding: 11px 14px; border-bottom: 1px solid var(--linea-fuerte); white-space: nowrap; }
+th.num { text-align: right; }
+td { padding: 11px 14px; border-bottom: 1px solid var(--linea); vertical-align: top; }
+td small { color: var(--tinta-2); font-size: 13px; display: block; }
+tbody tr:hover { background: color-mix(in srgb, var(--marca-suave) 45%, transparent); }
+tfoot td { font-weight: 600; border: 0; border-top: 1px solid var(--linea-fuerte); }
+
+/* Pendientes y barras */
+.pend { list-style: none; padding: 0; }
+.pend li { padding: 14px 18px; border-bottom: 1px solid var(--linea); }
+.pend li:last-child { border: 0; }
+.pend b { font-weight: 600; display: block; }
+.pend p { color: var(--tinta-2); font-size: 14px; }
+.enlace { background: none; border: 0; padding: 4px 0 0; color: var(--marca); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+.barras { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; height: 150px; align-items: end; padding: 18px 18px 0; }
+.barras div { display: flex; gap: 3px; align-items: end; height: 100%; }
+.barras i { flex: 1; background: var(--marca); border-radius: 2px 2px 0 0; min-height: 2px; }
+.barras i + i { background: var(--barra-2); }
+.meses { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; padding: 6px 18px 12px; text-align: center; color: var(--tinta-2); font-size: 13px; }
+.ley { padding: 0 18px 14px; color: var(--tinta-2); font-size: 13px; display: flex; gap: 18px; }
+.ley span::before { content: ''; display: inline-block; width: 9px; height: 9px; border-radius: 2px; background: var(--marca); margin-right: 6px; }
+.ley span + span::before { background: var(--barra-2); }
+
+/* Inicio */
+.cifras { display: grid; grid-template-columns: repeat(4, 1fr); }
+.cifras div { padding: 18px 22px; border-right: 1px solid var(--linea); }
+.cifras div:last-child { border: 0; }
+.cifras p { color: var(--tinta-2); font-size: 14px; }
+.cifras b { font-size: 23px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+
+/* Formulario */
+dialog { border: 0; padding: 0; margin: 0 0 0 auto; height: 100vh; max-height: none; width: min(560px, 100vw); max-width: none; background: var(--papel); color: var(--tinta); }
+dialog::backdrop { background: rgb(10 20 16 / 0.45); }
+dialog form { display: flex; flex-direction: column; min-height: 100%; padding: 24px; gap: 18px; }
+.fila { display: grid; gap: 14px; grid-template-columns: 1fr 1fr; }
+label { display: block; font-size: 14px; font-weight: 500; }
+input, select { width: 100%; margin-top: 5px; padding: 9px 11px; border: 1px solid var(--linea-fuerte); border-radius: var(--radio); background: var(--papel); font-weight: 400; font-size: 15px; }
+.ia { background: var(--marca-suave); border-radius: var(--radio); padding: 14px 16px; display: flex; gap: 14px; align-items: center; justify-content: space-between; }
+.ia p { font-size: 14px; }
+.alic { display: grid; grid-template-columns: 1fr 96px 1fr; gap: 10px; align-items: end; }
+.alic output { padding: 10px 0; }
+.tot { border-top: 1px solid var(--linea-fuerte); padding-top: 14px; display: flex; justify-content: space-between; font-size: 18px; font-weight: 600; }
+.nota { color: var(--tinta-2); font-size: 14px; }
+.error { color: var(--error); font-size: 14px; font-weight: 500; }
+.aviso { background: var(--alerta-suave); color: var(--alerta); border-radius: var(--radio); padding: 11px 16px; margin-bottom: 20px; font-size: 14px; }
+#toast { position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%); background: var(--tinta); color: var(--papel); padding: 11px 18px; border-radius: var(--radio); }
+
+@media (max-width: 1000px) {
+  .dos { grid-template-columns: minmax(0, 1fr); }
+  .cifras { grid-template-columns: 1fr 1fr; }
+  .cifras div:nth-child(2) { border-right: 0; }
+  .cifras div:nth-child(-n + 2) { border-bottom: 1px solid var(--linea); }
+}
+@media (max-width: 760px) {
+  body { display: block; padding-bottom: 66px; }
+  .lateral { display: none; }
+  .inferior { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; inset: auto 0 0; background: var(--papel); border-top: 1px solid var(--linea); z-index: 2; }
+  .inferior button { background: none; border: 0; padding: 16px 2px; font-size: 14px; color: var(--tinta-2); }
+  .inferior button[aria-current] { color: var(--marca); font-weight: 600; box-shadow: inset 0 2px var(--marca); }
+  main { padding: 18px 16px 30px; }
+  .acciones { margin: 0; width: 100%; }
+  .acciones .btn { flex: 1; }
+  .resultado { padding: 18px; } .liq { padding: 4px 18px 10px; }
+  .resultado strong { font-size: 32px; }
+  #facturas table { display: block; }
+  #facturas thead { display: none; }
+  #facturas tbody, #facturas tfoot { display: block; }
+  #facturas tr { display: grid; grid-template-columns: 1fr auto; padding: 12px 16px; border-bottom: 1px solid var(--linea); gap: 2px 12px; }
+  #facturas td { border: 0; padding: 0; }
+  #facturas td.sec { display: none; }
+  #toast { bottom: 80px; width: max-content; max-width: 90vw; }
+}
+@media (prefers-reduced-motion: no-preference) { dialog[open] { animation: entra 0.18s ease-out; } @keyframes entra { from { transform: translateX(24px); opacity: 0; } } }
+
+/* Facturación */
+.marca { display: inline-block; font-size: 13px; font-weight: 500; padding: 2px 9px; border-radius: 10px; background: var(--marca-suave); color: var(--marca); white-space: nowrap; }
+.cel { display: none; }
+.marca.ojo { background: var(--alerta-suave); color: var(--alerta); }
+.freno { background: var(--alerta-suave); color: var(--alerta); border-radius: var(--radio); padding: 13px 16px; font-size: 14px; }
+.freno b { display: block; }
+.freno .enlace { color: inherit; }
+.ren { display: grid; grid-template-columns: minmax(0, 1fr) 110px 110px; gap: 10px; }
+.sumas { display: grid; gap: 6px; }
+.sumas div { display: flex; justify-content: space-between; color: var(--tinta-2); }
+.pasos { list-style: none; padding: 0; counter-reset: p; }
+.pasos li { counter-increment: p; display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 4px 12px; padding: 16px 20px; border-bottom: 1px solid var(--linea); align-items: start; }
+.pasos li:last-child { border: 0; }
+.pasos li::before { content: counter(p); width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--linea-fuerte); display: grid; place-items: center; font-size: 13px; }
+.pasos li.ok::before { content: '✓'; background: var(--marca); border-color: var(--marca); color: var(--sobre-marca); }
+.pasos p { color: var(--tinta-2); font-size: 14px; }
+.hoja { background: #fff; color: #15201b; border: 1px solid #b9c4bf; font-size: 12.5px; position: relative; overflow: hidden; }
+.hoja::after { content: 'EJEMPLO SIN VALIDEZ FISCAL'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 27px; font-weight: 600; color: rgb(163 48 31 / 0.17); transform: rotate(-28deg); pointer-events: none; text-align: center; }
+.hoja .sup { display: grid; grid-template-columns: 1fr 44px 1fr; border-bottom: 1px solid #b9c4bf; }
+.hoja .sup > div { padding: 12px; }
+.hoja .letra { border: 1px solid #b9c4bf; border-top: 0; text-align: center; font-size: 25px; line-height: 1.1; font-weight: 600; padding: 4px 0 !important; align-self: start; }
+.hoja .letra small { display: block; font-size: 9px; font-weight: 400; }
+.hoja .cli { padding: 10px 12px; border-bottom: 1px solid #b9c4bf; }
+.hoja th, .hoja td { padding: 7px 12px; font-size: 12.5px; color: #15201b; border-color: #dde3e0; }
+.hoja tbody tr:hover { background: none; }
+.hoja .pie { display: grid; grid-template-columns: 84px 1fr; gap: 12px; padding: 12px; align-items: center; }
+.qr { width: 84px; height: 84px; border: 1px dashed #52605a; display: grid; place-items: center; text-align: center; font-size: 11px; color: #52605a; }
+@media (max-width: 760px) {
+  .solapas { gap: 16px; } .solapas button { font-size: 14px; white-space: nowrap; }
+  .ren { grid-template-columns: 1fr 1fr; } .ren label:first-child { grid-column: 1 / -1; }
+  .pasos li { grid-template-columns: 30px minmax(0, 1fr); padding: 14px 16px; } .pasos li > button { grid-column: 2; justify-self: start; }
+  .cel { display: block; }
+  #facturas td.num { grid-column: 2; grid-row: 1; } #facturas td.est { grid-column: 1 / -1; display: flex; gap: 12px; align-items: center; } #facturas td.est br { display: none; } #facturas td.est .enlace { padding: 0; }
+  #clientes .sec { display: none; } #clientes th, #clientes td { padding-left: 8px; padding-right: 8px; font-size: 14px; white-space: normal; }
+}
+</style>
+</head>
+<body>
+<nav class="lateral" aria-label="Menú principal">
+  <div class="logo">AgroTech</div>
+  <button data-no>Inicio</button>
+  <h2>Finanzas</h2>
+  <button data-no>Gastos</button><button data-no>Ingresos</button><button data-no>Balance</button>
+  <button aria-current="page">Facturas</button><button data-no>IVA</button><button data-no>Contabilidad</button><button data-no>Inversiones</button>
+  <h2>Finca</h2>
+  <button data-no>Campo</button><button data-no>Envíos</button><button data-no>Ventas</button>
+  <h2>Comunidad</h2>
+  <button data-no>Red de productores</button>
+  <h2>Cuenta</h2>
+  <button data-no>Configuración</button><button data-tema>Cambiar a oscuro</button>
+</nav>
+
+<main>
+  <p class="aviso">Maqueta con datos inventados. No se conecta con ARCA y no emite nada.</p>
+  <header class="cabecera"><h1>Facturas</h1>
+    <div class="periodo"><button aria-label="Mes anterior" data-no>‹</button><span>Diciembre 2026</span><button aria-label="Mes siguiente" data-no>›</button></div>
+    <span class="estado">Punto de venta 0005</span>
+    <div class="acciones"><button class="btn p" id="nueva">Nueva factura</button></div></header>
+  <div class="solapas" role="tablist">
+    <button role="tab" data-sol="emitidas" aria-selected="true">Emitidas</button>
+    <button role="tab" data-sol="clientes" aria-selected="false">Clientes</button>
+    <button role="tab" data-sol="conexion" aria-selected="false">Conexión con ARCA</button>
+  </div>
+
+  <div id="emitidas" class="dos">
+    <div id="facturas" class="papel rueda"></div>
+    <div><h2 class="t">Para resolver</h2><ul class="papel pend" id="pend"></ul></div>
+  </div>
+  <div id="clientes" class="papel rueda" hidden></div>
+  <div id="conexion" class="dos" hidden>
+    <ol class="papel pasos">
+      <li class="ok"><div><b>Datos del emisor</b><p>Domicilio, Ingresos Brutos e inicio de actividades.</p></div><button class="enlace" data-no>Cambiar</button></li>
+      <li class="ok"><div><b>Pedido de certificado</b><p>AgroTech lo genera. La clave privada queda cifrada en el servidor.</p></div><button class="enlace" data-no>Descargar</button></li>
+      <li class="ok"><div><b>Certificado de ARCA</b><p>Lo descargaste de ARCA con tu clave fiscal y lo subiste acá. Vence el 20/12/2028.</p></div><button class="enlace" data-no>Reemplazar</button></li>
+      <li class="ok"><div><b>Punto de venta 0005</b><p>Dado de alta en ARCA para web services.</p></div><button class="enlace" data-no>Cambiar</button></li>
+      <li class="ok"><div><b>Prueba de conexión</b><p id="prueba">Última prueba correcta: hoy, 9:40.</p></div><button class="enlace" id="probar">Probar ahora</button></li>
+    </ol>
+    <div><h2 class="t">Modo de trabajo</h2><ul class="papel pend">
+      <li><b>Producción</b><p>Las facturas tienen validez fiscal y entran en IVA ventas y en el diario.</p><button class="enlace" data-no>Volver al modo prueba</button></li>
+      <li><b>Tu clave fiscal</b><p>AgroTech no la pide ni la guarda. Se usa solo en la página de ARCA.</p></li></ul></div>
+  </div>
+</main>
+
+<nav class="inferior" aria-label="Menú"><button data-no>Inicio</button><button data-no>Gastos</button><button data-no>Ingresos</button><button data-no>IVA</button><button aria-current="page">Más</button></nav>
+
+<dialog id="dlg" aria-labelledby="dlg-t"><form id="form" novalidate>
+  <div class="cabecera" style="margin:0"><h2 class="t" id="dlg-t" style="margin:0;font-size:20px">Nueva factura</h2><button type="button" class="btn" data-cerrar style="margin-left:auto">Cancelar</button></div>
+  <div id="datos" style="display:grid;gap:18px">
+    <label>Traer datos de un envío<select name="envio"></select></label>
+    <div class="fila"><label>Cliente<select name="cliente"></select></label><label>Fecha<input name="fecha" type="date" value="2026-12-29" min="2026-12-28" max="2026-12-31"></label></div>
+    <p class="nota" id="tipo"></p>
+    <div class="ren"><label>Producto<input name="det" autocomplete="off"></label><label>Kilos<input name="kg" type="number" min="0" step="1"></label><label>Precio sin IVA<input name="precio" type="number" min="0" step="0.01"></label></div>
+    <label>IVA<select name="ali"><option value="10.5">10,5 % (fruta fresca)</option><option value="21">21 %</option></select></label>
+  </div>
+  <div id="repaso" hidden></div>
+  <div class="sumas" id="sumas"></div>
+  <div class="tot"><span>Total</span><span class="num" id="total"></span></div>
+  <div id="freno" class="freno" role="alert" hidden></div>
+  <p class="error" id="err" role="alert"></p>
+  <button class="btn p" id="seguir" style="padding:13px">Revisar factura</button>
+  <button type="button" class="btn" id="volver" hidden>Volver a los datos</button>
+</form></dialog>
+
+<dialog id="ver" aria-labelledby="ver-t"><form method="dialog">
+  <div class="cabecera" style="margin:0"><h2 class="t" id="ver-t" style="margin:0;font-size:20px"></h2><button class="btn" style="margin-left:auto">Cerrar</button></div>
+  <div class="hoja" id="hoja"></div>
+  <p class="nota" id="registro"></p>
+  <button type="button" class="btn p" data-no style="padding:13px">Descargar PDF</button>
+  <button type="button" class="btn" id="nc">Corregir con nota de crédito</button>
+</form></dialog>
+
+<dialog id="dlg-nc" aria-labelledby="nc-t"><form id="form-nc" novalidate>
+  <div class="cabecera" style="margin:0"><h2 class="t" id="nc-t" style="margin:0;font-size:20px">Nota de crédito</h2><button type="button" class="btn" data-cerrar style="margin-left:auto">Cancelar</button></div>
+  <p class="nota" id="nc-de"></p>
+  <label>Motivo<input name="motivo" value="Descuento por calidad"></label>
+  <label>Importe sin IVA<input name="neto" type="number" min="0" step="0.01"></label>
+  <div class="tot"><span>Total a acreditar</span><span class="num" id="nc-total"></span></div>
+  <p class="error" id="nc-err" role="alert"></p>
+  <button class="btn p" style="padding:13px">Emitir nota de crédito</button>
+</form></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const nro = n => Math.abs(n).toLocaleString('es-AR', { maximumFractionDigits: 2 });
+const pesos = n => (n < 0 ? '−' : '') + '$ ' + nro(n);
+const r2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const TOPE = 5549862;
+const COND = { ri: 'Responsable inscripto', mono: 'Monotributo', ex: 'Exento', cf: 'Consumidor final' };
+const clientes = [
+  { n: 'Frutas Ejemplo S.R.L.', c: '30-00000002-3', i: 'ri' },
+  { n: 'Conservera Ejemplo S.A.', c: '30-00000001-5', i: 'ri', grande: true },
+  { n: 'Escuela Ejemplo', c: '30-00000008-2', i: 'ex' },
+  { n: 'Consumidor final', c: '', i: 'cf' }
+];
+const envios = [
+  { t: '27/12 · Frutas Ejemplo · 12.000 kg de balanza', cli: 0, det: 'Durazno fresco', kg: 12000, precio: 320 },
+  { t: '28/12 · Conservera Ejemplo · 28.000 kg de balanza', cli: 1, det: 'Durazno para industria', kg: 28000, precio: 300 }
+];
+const facturas = [
+  { f: '18/12', tipo: 'A', num: 12, cli: 0, det: 'Durazno fresco', kg: 10000, precio: 315, ali: 10.5, cae: true },
+  { f: '20/12', tipo: 'B', num: 4, cli: 3, det: 'Durazno en cajón', kg: 600, precio: 1000, ali: 10.5, cae: true },
+  { f: '22/12', tipo: 'A', nc: 12, num: 2, cli: 0, det: 'Descuento por calidad', kg: 1, precio: 150000, ali: 10.5, cae: true },
+  { f: '28/12', tipo: 'A', num: 13, cli: 0, det: 'Durazno fresco', kg: 4000, precio: 330, ali: 10.5, cae: false }
+];
+const signo = x => (x.nc ? -1 : 1);
+const neto = x => r2(x.kg * x.precio), iva = x => r2((neto(x) * x.ali) / 100), total = x => r2(neto(x) + iva(x));
+const numero = x => '0005-' + String(x.num).padStart(8, '0');
+const nombre = x => (x.nc ? 'Nota de crédito ' : 'Factura ') + x.tipo;
+const pendiente = () => facturas.find(x => !x.cae);
+
+function dibujar() {
+  const ok = facturas.filter(x => x.cae), s = f => ok.reduce((t, x) => t + signo(x) * f(x), 0);
+  $('facturas').innerHTML = `<table><thead><tr><th>Fecha</th><th>Cliente</th><th>Comprobante</th><th>Estado</th><th class="num">Total</th></tr></thead><tbody>${facturas
+    .map((x, i) => [x, i]).reverse().map(([x, i]) => `<tr><td class="sec">${x.f}</td><td>${esc(clientes[x.cli].n)}<small>${esc(x.det)}</small><small class="cel">${x.nc ? 'NC' : 'Factura'} ${x.tipo} ${numero(x)}</small></td><td class="sec">${nombre(x)}<small>${numero(x)}</small></td>
+      <td class="est">${x.cae ? '<span class="marca">Con CAE</span>' : '<span class="marca ojo">Sin respuesta</span>'}<br><button class="enlace" ${x.cae ? `data-ver="${i}" aria-label="Ver ${nombre(x)} ${numero(x)}">Ver` : 'data-consultar>Consultar'}</button></td>
+      <td class="num">${pesos(signo(x) * total(x))}</td></tr>`).join('')}</tbody>
+    <tfoot><tr><td class="sec"></td><td>Total con CAE<small>Incluye ${pesos(s(iva))} de IVA</small></td><td class="sec"></td><td class="sec"></td><td class="num">${pesos(s(total))}</td></tr></tfoot></table>`;
+  const p = pendiente();
+  $('pend').innerHTML = (p ? `<li><b>La factura ${p.tipo} ${numero(p)} quedó sin respuesta</b><p>Se cortó la conexión con ARCA. Hay que consultar si la autorizó antes de emitir otra factura A.</p><button class="enlace" data-consultar>Consultar a ARCA</button></li>` : '') +
+    envios.filter(e => !e.hecho).map(e => `<li><b>Envío sin facturar</b><p>${esc(e.t)}</p><button class="enlace" data-envio="${envios.indexOf(e)}">Facturar este envío</button></li>`).join('') ||
+    '<li><p>No hay nada pendiente.</p></li>';
+  $('clientes').innerHTML = `<table><thead><tr><th>Cliente</th><th class="sec">CUIT</th><th>Condición ante el IVA</th><th>Se le emite</th><th class="sec">Empresa grande</th></tr></thead><tbody>${clientes
+    .map(c => `<tr><td>${esc(c.n)}</td><td class="sec">${c.c || 'Sin identificar'}</td><td>${COND[c.i]}</td><td>Factura ${letra(c)}</td><td class="sec">${c.grande ? 'Sí, según ARCA' : 'No'}</td></tr>`).join('')}</tbody></table>`;
+}
+const letra = c => (c.i === 'ri' || c.i === 'mono' ? 'A' : 'B');
+
+const F = $('form').elements;
+let revisando = false;
+const leer = () => ({ cli: Number(F.cliente.value), det: F.det.value.trim(), kg: Number(F.kg.value) || 0, precio: Number(F.precio.value) || 0, ali: Number(F.ali.value) });
+function calcular() {
+  const x = leer(), c = clientes[x.cli], l = letra(c), p = pendiente();
+  $('tipo').textContent = `Corresponde factura ${l}: el cliente es ${COND[c.i].toLowerCase()}.`;
+  $('sumas').innerHTML = `<div><span>Neto gravado</span><span class="num">${pesos(neto(x))}</span></div><div><span>IVA ${nro(x.ali)} %</span><span class="num">${pesos(iva(x))}</span></div>`;
+  $('total').textContent = pesos(total(x));
+  const fce = c.grande && total(x) >= TOPE, traba = p && p.tipo === l;
+  $('freno').hidden = !fce && !traba;
+  $('freno').innerHTML = fce
+    ? `<b>Corresponde Factura de Crédito Electrónica</b>El cliente es empresa grande y el total llega a ${pesos(TOPE)}. Emitila en la página de ARCA y después cargala en IVA.`
+    : traba ? `<b>Hay una factura ${l} sin respuesta</b>Primero hay que saber si ARCA la autorizó, para no duplicarla. <button type="button" class="enlace" data-consultar>Consultar a ARCA</button>` : '';
+  $('seguir').disabled = fce || traba; $('seguir').style.opacity = fce || traba ? 0.45 : 1;
+}
+function paso(r) {
+  revisando = r; $('datos').hidden = r; $('repaso').hidden = $('volver').hidden = !r;
+  $('seguir').textContent = r ? 'Emitir factura' : 'Revisar factura'; $('dlg-t').textContent = r ? 'Revisar antes de emitir' : 'Nueva factura';
+}
+function abrir(envio = '') {
+  $('form').reset(); $('err').textContent = ''; paso(false);
+  F.envio.innerHTML = '<option value="">Sin envío</option>' + envios.map((e, i) => (e.hecho ? '' : `<option value="${i}">${esc(e.t)}</option>`)).join('');
+  F.cliente.innerHTML = clientes.map((c, i) => `<option value="${i}">${esc(c.n)}</option>`).join('');
+  F.envio.value = envio; traer(); $('dlg').showModal();
+}
+function traer() { const e = envios[F.envio.value]; if (e && F.envio.value !== '') { F.cliente.value = e.cli; F.det.value = e.det; F.kg.value = e.kg; F.precio.value = e.precio; } calcular(); }
+$('nueva').onclick = () => abrir();
+F.envio.onchange = traer; $('form').oninput = e => { if (e.target !== F.envio) calcular(); };
+$('volver').onclick = () => paso(false);
+$('form').onsubmit = e => {
+  e.preventDefault(); if ($('seguir').disabled) return;
+  const x = leer(), c = clientes[x.cli], fecha = F.fecha.value;
+  const m = !x.det ? 'Falta el producto.' : !x.kg ? 'Faltan los kilos.' : !x.precio ? 'Falta el precio.' : fecha < '2026-12-28' || fecha > '2026-12-31' ? 'La fecha tiene que estar entre el 28 y el 31 de diciembre.' : '';
+  $('err').textContent = m; if (m) return;
+  if (!revisando) {
+    paso(true);
+    $('repaso').innerHTML = `<p><b>Factura ${letra(c)}</b> a ${esc(c.n)}, con fecha ${fecha.split('-').reverse().join('/')}.</p><p>${esc(x.det)}: ${nro(x.kg)} kg a ${pesos(x.precio)}.</p><p class="nota" style="margin-top:12px">Una factura emitida no se puede editar ni borrar. Se corrige con una nota de crédito.</p>`;
+    return;
+  }
+  const tipo = letra(c), num = Math.max(0, ...facturas.filter(y => y.tipo === tipo && !y.nc).map(y => y.num)) + 1;
+  facturas.push({ ...x, tipo, num, f: fecha.slice(8) + '/' + fecha.slice(5, 7), cae: true });
+  if (F.envio.value !== '') envios[F.envio.value].hecho = true;
+  dibujar(); $('dlg').close(); ver(facturas.length - 1); avisar('Factura emitida (simulación)');
+};
+
+let actual;
+function ver(i) {
+  const x = (actual = facturas[i]), c = clientes[x.cli], b = x.tipo === 'B', k = b ? 1 + x.ali / 100 : 1;
+  $('ver-t').textContent = `${nombre(x)} ${numero(x)}`;
+  $('hoja').innerHTML = `<div class="sup"><div><b>Finca Ejemplo</b><br>Ruta de ejemplo s/n, Tunuyán, Mendoza<br>IVA Responsable Inscripto</div><div class="letra">${x.tipo}<small>COD. ${{ A: x.nc ? '03' : '01', B: x.nc ? '08' : '06' }[x.tipo]}</small></div>
+    <div><b>${x.nc ? 'NOTA DE CRÉDITO' : 'FACTURA'}</b><br>N.º ${numero(x)}<br>Fecha: ${x.f}/2026<br>CUIT: 20-00000000-1<br>Ing. Brutos: de ejemplo<br>Inicio de act.: 01/01/2010</div></div>
+    <div class="cli"><b>${esc(c.n)}</b>${c.c ? `<br>CUIT: ${c.c}` : ''}<br>${COND[c.i]}${x.nc ? `<br>Corrige la factura 0005-${String(x.nc).padStart(8, '0')}` : ''}</div>
+    <table><thead><tr><th>Detalle</th><th class="num">Cant.</th><th class="num">Precio</th><th class="num">Importe</th></tr></thead><tbody><tr><td>${esc(x.det)}</td><td class="num">${nro(x.kg)}</td><td class="num">${nro(r2(x.precio * k))}</td><td class="num">${nro(b ? total(x) : neto(x))}</td></tr>
+    ${b ? '' : `<tr><td colspan="3">Neto gravado</td><td class="num">${nro(neto(x))}</td></tr><tr><td colspan="3">IVA ${nro(x.ali)} %</td><td class="num">${nro(iva(x))}</td></tr>`}<tr><td colspan="3"><b>Total</b></td><td class="num"><b>${pesos(total(x))}</b></td></tr></tbody></table>
+    ${b ? `<div class="cli">Régimen de Transparencia Fiscal al Consumidor (Ley 27.743)<br>IVA Contenido: ${pesos(iva(x))}</div>` : ''}
+    <div class="pie"><div class="qr">QR de ARCA</div><div>CAE N.º: 00000000000000<br>Vencimiento del CAE: de ejemplo</div></div>`;
+  $('registro').textContent = 'Ya está en IVA ventas de diciembre y en el libro diario.';
+  $('nc').hidden = !!x.nc; $('ver').showModal();
+}
+const N = $('form-nc').elements;
+const acreditado = () => facturas.filter(y => y.nc === actual.num && y.tipo === actual.tipo).reduce((t, y) => t + neto(y), 0);
+const calcularNc = () => { const n = Number(N.neto.value) || 0; $('nc-total').textContent = pesos(r2(n + r2((n * actual.ali) / 100))); };
+$('nc').onclick = () => {
+  $('ver').close(); $('form-nc').reset(); $('nc-err').textContent = ''; const q = r2(neto(actual) - acreditado());
+  $('nc-de').textContent = `Corrige la factura ${actual.tipo} ${numero(actual)}. Se puede acreditar hasta ${pesos(q)} sin IVA.`;
+  N.neto.value = q; calcularNc(); $('dlg-nc').showModal();
+};
+$('form-nc').oninput = calcularNc;
+$('form-nc').onsubmit = e => {
+  e.preventDefault(); const n = Number(N.neto.value) || 0, q = r2(neto(actual) - acreditado());
+  const m = !N.motivo.value.trim() ? 'Falta el motivo.' : n <= 0 ? 'Falta el importe.' : n > q ? `No puede superar ${pesos(q)}.` : '';
+  $('nc-err').textContent = m; if (m) return;
+  const num = Math.max(0, ...facturas.filter(y => y.nc && y.tipo === actual.tipo).map(y => y.num)) + 1;
+  facturas.push({ f: '29/12', tipo: actual.tipo, nc: actual.num, num, cli: actual.cli, det: N.motivo.value.trim(), kg: 1, precio: n, ali: actual.ali, cae: true });
+  dibujar(); $('dlg-nc').close(); avisar('Nota de crédito emitida (simulación)');
+};
+
+let tt; const avisar = s => { $('toast').textContent = s; $('toast').hidden = false; clearTimeout(tt); tt = setTimeout(() => ($('toast').hidden = true), 3200); };
+$('probar').onclick = () => { $('prueba').textContent = 'Prueba correcta (simulación): recién.'; };
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.sol) { for (const x of ['emitidas', 'clientes', 'conexion']) $(x).hidden = x !== d.sol; document.querySelectorAll('[data-sol]').forEach(o => o.setAttribute('aria-selected', o === b)); }
+  else if (d.ver) ver(Number(d.ver)); else if (d.envio) abrir(d.envio); else if ('cerrar' in d) b.closest('dialog').close();
+  else if ('consultar' in d) { pendiente().cae = true; dibujar(); if ($('dlg').open) calcular(); avisar('ARCA la había autorizado: se recuperó el CAE (simulación)'); }
+  else if ('no' in d) avisar('Esa parte no está en la maqueta');
+  else if ('tema' in d) { const o = document.documentElement.dataset.theme !== 'dark'; document.documentElement.dataset.theme = o ? 'dark' : 'light'; b.textContent = o ? 'Cambiar a claro' : 'Cambiar a oscuro'; }
+});
+dibujar();
+</script>
+</body>
+</html>

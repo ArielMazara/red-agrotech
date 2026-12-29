@@ -4,6 +4,7 @@ const db = require('../db');
 const { errorFecha, errorOpcion, normalizarCuit, validarIdParam } = require('../services/validar');
 const iva = require('../services/iva');
 const { importe, textoObligatorio } = require('../services/comprobantes');
+const { exigirSinPendientes } = require('../services/facturacion');
 
 const { PERIODO, aPesos, fallar } = iva;
 const CONDICIONES = ['responsable_inscripto', 'monotributo', 'exento'];
@@ -201,6 +202,7 @@ router.post('/periodos/:periodo/cerrar', async (req, res) => {
   const posicion = await iva.conBloqueo(req.productorId, async cliente => {
     const config = await configParaPosicion(req.productorId, periodo, cliente);
     await iva.exigirAbierto(req.productorId, periodo, cliente);
+    await exigirSinPendientes(req.productorId, periodo, cliente);
     const { posicion: p, abiertosAntes } = await iva.posicionDelPeriodo(req.productorId, config, periodo, cliente);
     if (abiertosAntes.length) fallar(`Primero cerrá ${abiertosAntes[0]}`, 409);
     await cliente.query(

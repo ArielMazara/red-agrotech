@@ -168,11 +168,12 @@ red-agrotech/
 │   │   ├── tema.css         # Colores, letra, menú y encabezado de todas las pantallas
 │   │   ├── styles.css       # Componentes: paneles, botones, formularios, tablas, avisos
 │   │   ├── acceso.css       # Login, recuperar contraseña y confirmar email
-│   │   └── (campo, contabilidad, envios, iva, red, ventas, vitrina).css  # Lo propio de cada pantalla
+│   │   └── (campo, contabilidad, envios, facturas, iva, red, ventas, vitrina).css  # Lo propio de cada pantalla
 │   ├── js/
 │   │   ├── util.js          # Funciones chicas que usan varias pantallas
 │   │   ├── api.js           # Cliente REST hacia server/ (fetch + JWT)
 │   │   ├── contable.js      # Importes, meses y confirmación de IVA y Contabilidad
+│   │   ├── factura-pdf.js   # La factura en PDF, con el QR de ARCA
 │   │   ├── shared.js        # Datos y cuentas compartidas (caché + API)
 │   │   ├── icons.js         # Catálogo de íconos de línea (SVG)
 │   │   ├── simulador.js     # Cuenta del simulador ¿vendo la fruta o la elaboro?
@@ -300,6 +301,7 @@ Probado end-to-end (Postgres real vía Docker): registro → login → gastos �
 | `tipos_bin`, `movimientos_bins` | Bins en comodato de cada fábrica y sus entregas, retiros y conteos; los que vuelven llenos salen de `envios` (ver [migración 013](server/migrations/013-bins.sql)) |
 | `config_fiscal`, `comprobantes`, `comprobante_alicuotas`, `retenciones_iva`, `periodos_iva` | Módulo IVA: datos fiscales, comprobantes con sus alícuotas, retenciones y meses cerrados (ver [migración 015](server/migrations/015-iva.sql)) |
 | `config_contable`, `cuentas`, `reglas_cuenta`, `asientos`, `lineas_asiento`, `periodos_contables` | Contabilidad: plan de cuentas, palabras que eligen la cuenta, asientos y meses cerrados (ver [migración 016](server/migrations/016-contabilidad.sql)) |
+| `config_facturacion`, `conexiones_arca`, `clientes_fiscales`, `facturas` | Facturación ARCA: datos del emisor, certificados cifrados, clientes y facturas con su CAE (ver [migración 017](server/migrations/017-facturacion.sql)) |
 | `envios` | Envíos de materia prima a la fábrica o la bodega, con su DTV-e y los kg de balanza (ver [migración 002](server/migrations/002-envios.sql)) |
 
 El esquema completo está en [`server/schema.sql`](server/schema.sql).
@@ -328,6 +330,7 @@ Backend en `server/` (Node + Express + PostgreSQL, sin ORM pesado — misma filo
 | Bins en comodato | `GET /api/bins`, `POST /api/bins/tipos`, `PATCH/DELETE /api/bins/tipos/:id`, `GET /api/bins/tipos/:id/movimientos`, `POST /api/bins/movimientos`, `DELETE /api/bins/movimientos/:id` |
 | IVA | `GET/POST /api/comprobantes`, `PUT /api/comprobantes/:id`, `POST /api/comprobantes/:id/anular`, `POST /api/comprobantes/leer`, `GET/PUT /api/iva/config`, `GET /api/iva/posicion`, `GET/POST /api/iva/retenciones`, `DELETE /api/iva/retenciones/:id`, `POST /api/iva/periodos/:periodo/cerrar`, `POST /api/iva/periodos/:periodo/reabrir` |
 | Contabilidad | `GET/PUT /api/contabilidad/config`, `GET/POST /api/contabilidad/cuentas`, `PATCH /api/contabilidad/cuentas/:id`, `GET/POST /api/contabilidad/reglas`, `DELETE /api/contabilidad/reglas/:id`, `GET /api/contabilidad/diario`, `POST /api/contabilidad/asientos`, `PUT/DELETE /api/contabilidad/asientos/:id`, `POST /api/contabilidad/clasificar`, `GET /api/contabilidad/mayor`, `GET /api/contabilidad/sumas-y-saldos`, `POST /api/contabilidad/periodos/:periodo/cerrar`, `POST /api/contabilidad/periodos/:periodo/reabrir` |
+| Facturación | `GET/PUT /api/facturacion/config`, `PUT /api/facturacion/ambiente`, `PUT /api/facturacion/conexion`, `POST /api/facturacion/conexion/pedido`, `PUT /api/facturacion/conexion/certificado`, `POST /api/facturacion/conexion/probar`, `GET/POST /api/facturacion/clientes`, `PUT /api/facturacion/clientes/:id`, `GET/POST /api/facturas`, `POST /api/facturas/:id/nota-de-credito`, `POST /api/facturas/:id/consultar`, `POST /api/facturas/:id/reintentar`, `POST /api/facturas/:id/descartar` |
 | Maquinaria | `GET/POST /api/bienes`, `PATCH/DELETE /api/bienes/:id`, `GET/POST /api/bienes/:id/services`, `DELETE /api/bienes/:id/services/:service` |
 | Clima | `GET /api/clima/fincas`, `PUT /api/clima/fincas/:id/ubicacion`, `GET /api/clima/buscar`, `GET /api/clima/pronostico`, `GET/PUT /api/clima/config` |
 | Certificaciones | `GET /api/certificaciones/plantillas`, `GET/POST /api/certificaciones`, `PATCH/DELETE /api/certificaciones/:id`, `POST /api/certificaciones/:id/requisitos`, `PATCH/DELETE /api/certificaciones/:id/requisitos/:requisito` |
@@ -399,7 +402,7 @@ Ya está desplegado y probado en producción.
 
 Los dos servicios de Render se despliegan solos desde `main` de este repositorio: **todo PR fusionado sale publicado**. Para volver atrás, en Render: servicio → Deploys → Rollback.
 
-- **Backend (Render)**: https://agrotech-api-719u.onrender.com — Web Service Free, con runtime Node (no Docker). Build Command `cd server && npm install` y Start Command `cd server && npm start`. Variables: `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGIN` (los dominios del frontend separados por coma; `*` lo deja abierto).
+- **Backend (Render)**: https://agrotech-api-719u.onrender.com — Web Service Free, con runtime Node (no Docker). Build Command `cd server && npm install` y Start Command `cd server && npm start`. Variables: `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGIN` (los dominios del frontend separados por coma; `*` lo deja abierto), `ARCA_CLAVE_CIFRADO` (sin ella no se puede facturar).
   - ⚠️ Plan free: se duerme a los 15 min de inactividad, el primer request después puede tardar ~50s.
   - El esquema (`schema.sql`) no se aplica solo — hay que correr `npm run migrate` una vez apuntando `DATABASE_URL` a la base (se hizo manualmente desde la terminal local para este deploy).
 - **Frontend (Render)**: https://www.redagrotech.com.ar — Static Site `agrotech-frontend-d2qd.onrender.com`. Publica la carpeta `web` (Publish Directory) tal cual, sin build.
@@ -730,6 +733,21 @@ Pantalla `contabilidad.html`. Es un **registro de gestión** para el productor y
 
 El diseño está en [`docs/diseno/modulo-diario.md`](docs/diseno/modulo-diario.md) y las decisiones en el [ADR 0012](docs/adr/0012-contabilidad.md).
 
+## 🧾 Módulo Facturación ARCA
+
+Pantalla `facturas.html`, para un productor Responsable Inscripto. Emite facturas A y B y sus notas de crédito con CAE. **Está probado contra un ARCA simulado; falta la primera factura en el ARCA de prueba, con un certificado real.**
+
+- **La letra** sale de la condición del cliente, y los kilos se pueden traer del envío ya entregado.
+- **Se registra sola** en IVA ventas y en el libro diario. Con CAE ya no se edita: se corrige con una nota de crédito.
+- **Si se corta la conexión** la factura queda pendiente y la app consulta a ARCA antes de reintentar, para no facturar dos veces.
+- **PDF** original y duplicado, con el QR de ARCA.
+- **Modo prueba:** no tiene validez fiscal ni entra en IVA. Se pasa a producción después de emitir una factura de prueba.
+- **Factura de Crédito Electrónica:** la app avisa cuando corresponde, pero no la emite.
+
+Requiere la variable `ARCA_CLAVE_CIFRADO` (`openssl rand -hex 32`), que cifra los certificados. Si se pierde, hay que generarlos de nuevo. La clave fiscal nunca se pide ni se guarda.
+
+El diseño está en [`docs/diseno/modulo-facturacion.md`](docs/diseno/modulo-facturacion.md) y las decisiones en el [ADR 0013](docs/adr/0013-facturacion-arca.md).
+
 ## 📷 Escaneo de Facturas con IA
 
 Desde `gastos.html` (Cargar Gasto), el botón **"Escanear factura"** abre la cámara del celular, le saca una foto al ticket/factura y la manda al backend. Ahí, `server/src/services/facturas.js` se la pasa a **Claude Haiku 4.5** (API de Anthropic, con visión) pidiéndole que devuelva un JSON con un ítem por cada producto o servicio distinto de la factura — porque pueden pertenecer a cuarteles distintos. El productor revisa la lista (puede editar concepto/monto, sacar ítems mal leídos) y le asigna un cuartel a cada uno antes de confirmar; ahí recién se crea un gasto por línea vía `POST /api/gastos`.
@@ -780,7 +798,7 @@ La sección "Red de Productores" (`red.html`) lista alertas y ofertas de interca
 
 ## 🗺️ Hoja de ruta (Práctica Supervisada 2027)
 
-Estos módulos se construyen durante la práctica, de enero a marzo de 2027. Los de IVA y Contabilidad ya están programados y falta validarlos con el contador; los demás todavía no.
+Estos módulos se construyen durante la práctica, de enero a marzo de 2027. Los de IVA, Contabilidad y Facturación ARCA ya están programados y falta validarlos con el contador; los demás todavía no.
 
 | Ariel Mazara: gestión contable y operativa | Agustina Zuniga: trazabilidad y comercialización |
 |--------------------------------------------|--------------------------------------------------|
