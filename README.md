@@ -1,8 +1,8 @@
 # 🌾 AgroTech MVP v2.1
 
-**Metodología de Sistemas II — UTN FRSR 2025/2026** · Ariel Mazara y Agustina Zuniga
+**Práctica Supervisada — Tecnicatura Universitaria en Programación, UTN FRSR** · Ariel Mazara y Agustina Zuniga
 
-[![AgroTech - CI (lint + tests)](https://github.com/HotCode2025/Codigo-Critico-Cuarto-Semestre/actions/workflows/agrotech-tests.yml/badge.svg)](https://github.com/HotCode2025/Codigo-Critico-Cuarto-Semestre/actions/workflows/agrotech-tests.yml)
+[![AgroTech - CI (lint + tests)](https://github.com/ArielMazara/red-agrotech/actions/workflows/agrotech-tests.yml/badge.svg)](https://github.com/ArielMazara/red-agrotech/actions/workflows/agrotech-tests.yml)
 
 > Startup innovadora y social de gestión financiera agrícola con integración N8N para automatización de workflows y red colaborativa de productores.
 
@@ -400,7 +400,10 @@ La `DATABASE_URL` queda guardada en `~/.config/agrotech/db_url`; el script se ni
 
 ### Deploy
 
-Ya está desplegado y probado en producción:
+Ya está desplegado y probado en producción.
+
+> **Por ahora producción se despliega desde el repositorio del equipo**, no desde este. Un cambio acá no
+> llega a la app publicada hasta que se conecten los servicios de Render a este repositorio.
 
 - **Backend (Render)**: https://agrotech-api-719u.onrender.com — Web Service Free que se despliega solo desde `main` cada vez que se fusiona un PR, sin Root Directory (el path del repo tiene paréntesis, que Render no acepta ahí) — en su lugar, Build/Start Command hacen `cd "Metodologia de Sistema II/agrotech-mvp-modernizado (nube) V2.1/server" && npm install|start`. Variables: `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGIN` (los dominios del frontend separados por coma; `*` lo deja abierto).
   - ⚠️ Plan free: se duerme a los 15 min de inactividad, el primer request después puede tardar ~50s.
@@ -755,36 +758,40 @@ La sección "Red de Productores" (`red.html`) lista alertas y ofertas de interca
 
 ---
 
-## 🗺️ Hoja de ruta (v3)
+## 🗺️ Hoja de ruta (Práctica Supervisada 2027)
 
-AgroTech v3 pasa de las finanzas por lote a seguir la materia prima de la cosecha al producto final. Se presenta como práctica profesional en febrero de 2027 con un MVP de tres módulos:
+Estos módulos todavía no están programados: se construyen durante la práctica, de enero a marzo de 2027.
 
-1. **Envíos de materia prima**: preparar y seguir el DTV-e y emitir el remito R preimpreso, cargando el envío una sola vez. El DTV-e se emite en ARCA; AgroTech nunca guarda la clave fiscal.
-2. **Simulador "¿vendo la fruta o la elaboro?"**: compara vender el durazno o la uva contra elaborarlos a façon (conservas y vino).
-3. **Vitrina pública con QR por lote**: cada lote muestra de dónde viene el producto.
+| Ariel Mazara: gestión contable y operativa | Agustina Zuniga: trazabilidad y comercialización |
+|--------------------------------------------|--------------------------------------------------|
+| Libro IVA compras y ventas | Stickers con QR para bins y envíos |
+| Plan de cuentas y libro diario | Uso sin conexión en la finca |
+| Facturación electrónica con ARCA | Lotes de elaboración con costos reales |
+| Carga de documentos en la nube | Stock de producto terminado |
+| Riego por pozo | Marca propia y etiqueta |
+| Rastreo GPS de vehículos | Cobro con Mercado Pago |
+| Control de combustible (control con GPS) | Control de combustible (carga del chofer) |
+| Migración a servicios pagos en la nube | |
 
-Lo demás (envases en comodato, cosecha, certificaciones, marca, viveros, compradores, Red AgroTech, uso sin conexión y frontend con Vite) es la visión del producto. Los cambios se van anotando en el [CHANGELOG](CHANGELOG.md).
+AgroTech nunca pide ni guarda la clave fiscal. Los cambios se van anotando en el [CHANGELOG](CHANGELOG.md).
 
 ---
 
 ## 👨‍💻 Equipo
 
-| Integrante | Módulos de la práctica (v3) |
-|------------|-----------------------------|
-| **Ariel Mazara** | Envíos de materia prima (DTV-e y remito R) |
-| **Agustina Zuniga** | Simulador de elaboración y vitrina pública con QR |
+**Práctica Supervisada (2027):** Ariel Mazara y Agustina Zuniga.
 
-El cierre de la práctica (uso real, plan de pruebas, manual de usuario e informe) es de los dos. El reparto es una propuesta a confirmar.
-
-**Materia:** Metodología de Sistemas II  
-**Institución:** UTN — Facultad Regional San Rafael  
-**Año:** 2025 / 2026
+AgroTech nació en las materias Metodología de Sistemas I y II de la Tecnicatura Universitaria en
+Programación (UTN — Facultad Regional San Rafael), como proyecto del equipo **Código Crítico**. Este
+repositorio continúa esa versión y conserva su historial; el original está en
+[HotCode2025/Codigo-Critico-Cuarto-Semestre](https://github.com/HotCode2025/Codigo-Critico-Cuarto-Semestre).
 
 ---
 
 ## 📜 Licencia
 
-Proyecto académico desarrollado para la materia Metodología de Sistemas II de la UTN FRSR.
+Proyecto académico de la UTN FRSR. El código se puede ver, pero no tiene una licencia que permita
+usarlo, copiarlo ni distribuirlo.
 
 ---
 

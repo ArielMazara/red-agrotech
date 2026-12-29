@@ -6,7 +6,7 @@
 const PRONOSTICO_URL = 'https://api.open-meteo.com/v1/forecast';
 const MET_URL = 'https://api.met.no/weatherapi/locationforecast/2.0/complete';
 // MET Norway pide identificar la aplicación con un User-Agent y un contacto.
-const USER_AGENT = 'AgroTech/2.1 github.com/HotCode2025/Codigo-Critico-Cuarto-Semestre';
+const USER_AGENT = 'AgroTech/2.1 github.com/ArielMazara/red-agrotech';
 // Mendoza no tiene horario de verano: UTC-3 todo el año.
 const OFFSET_HORAS = -3;
 const GEOCODING_URL = 'https://geocoding-api.open-meteo.com/v1/search';

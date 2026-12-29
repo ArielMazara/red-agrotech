@@ -8,7 +8,8 @@ Guía para trabajar en el proyecto sin romper lo que ya está en producción. Re
 Necesitás Node 18 o más nuevo (el CI usa Node 20) y Docker.
 
 ```bash
-cd "Metodologia de Sistema II/agrotech-mvp-modernizado (nube) V2.1"
+git clone https://github.com/ArielMazara/red-agrotech.git
+cd red-agrotech
 npm install                 # herramientas de lint (ESLint + Prettier)
 cd server && npm install    # dependencias del backend
 ```
@@ -32,7 +33,7 @@ Para borrar la base y empezar de cero: `docker compose down -v`.
 ## 2. Ramas
 
 - `main` es lo que se entrega. Nadie trabaja directo sobre `main`.
-- Cada integrante trabaja en su rama (por ejemplo `metodologiariel`) o en una rama por tarea
+- Cada integrante trabaja en su rama o en una rama por tarea
   (`feat/remito-r`, `fix/fecha-cheques`).
 - Antes de empezar, traé lo último de `main`:
 
@@ -103,7 +104,7 @@ Además, según lo que cambie:
 ## 5. Pull request
 
 1. Abrí el PR de tu rama hacia `main` en
-   [HotCode2025/Codigo-Critico-Cuarto-Semestre](https://github.com/HotCode2025/Codigo-Critico-Cuarto-Semestre).
+   [ArielMazara/red-agrotech](https://github.com/ArielMazara/red-agrotech).
 2. Explicá qué cambia y cómo se probó, y revisá la lista de la sección 4.
 3. El CI tiene que quedar en verde (lint + tests).
 4. Lo revisa el otro integrante del equipo antes de fusionarlo.

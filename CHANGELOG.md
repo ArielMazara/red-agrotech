@@ -152,6 +152,5 @@ Primera versión en la nube: los datos pasan de `localStorage` a una base propia
 
 MVP original: aplicación web (PWA) con los datos guardados en el navegador (`localStorage`).
 
-[Sin publicar]: https://github.com/HotCode2025/Codigo-Critico-Cuarto-Semestre/compare/agrotech-v2.1.0...main
-[2.1.0]: https://github.com/HotCode2025/Codigo-Critico-Cuarto-Semestre/compare/agrotech-v2.0.0...agrotech-v2.1.0
-[2.0.0]: https://github.com/HotCode2025/Codigo-Critico-Cuarto-Semestre/releases/tag/agrotech-v2.0.0
+Las versiones 2.1.0 y anteriores se hicieron en el
+[repositorio del equipo](https://github.com/HotCode2025/Codigo-Critico-Cuarto-Semestre).
