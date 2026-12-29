@@ -49,7 +49,7 @@ document.addEventListener('DOMContentLoaded', async function () {
   function fechaConAviso(f, que, antes) {
     if (!f) return '';
     const d = dias(f);
-    const color = d < 0 ? 'var(--danger-500)' : d <= antes ? 'var(--warning-600, #b45309)' : 'inherit';
+    const color = d < 0 ? 'var(--danger-500)' : d <= antes ? 'var(--warning-600)' : 'inherit';
     return `<p class="form-hint" style="color:${color};">${que} ${AT.formatDate(f)}${d < 0 ? ' (vencido)' : d === 0 ? ' (hoy)' : ` (en ${d} días)`}</p>`;
   }
 
@@ -82,7 +82,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     div.innerHTML = `
       <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">
         <div style="min-width:0;">
-          <p style="font-size:0.85rem;font-weight:800;">${escapeHtml(b.nombre)}${b.cantidad > 1 ? ` <span class="form-hint">× ${b.cantidad}</span>` : ''}</p>
+          <p style="font-size:0.9375rem;font-weight:600;">${escapeHtml(b.nombre)}${b.cantidad > 1 ? ` <span class="form-hint">× ${b.cantidad}</span>` : ''}</p>
           ${datos.length ? `<p class="form-hint">${datos.map(escapeHtml).join(' · ')}</p>` : ''}
           ${b.ultimo_service ? `<p class="form-hint">Último service: ${AT.formatDate(b.ultimo_service)}${b.service_cada_meses ? ` · cada ${b.service_cada_meses} meses` : ''}</p>` : b.service_cada_meses ? '<p class="form-hint">Cargá el último service para calcular el próximo.</p>' : ''}
           ${fechaConAviso(b.proximo_service, 'Próximo service:', 15)}

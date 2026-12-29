@@ -20,7 +20,7 @@ y remito R, simulador "¿vendo la fruta o la elaboro?" y vitrina pública con QR
   alícuotas, lectura de la factura con IA (foto o PDF) que se revisa antes de guardar, reparto en
   gastos por cuartel o unión con gastos ya cargados, retenciones, posición mensual estimada con sus
   dos saldos a favor, cierre de período y planilla para el contador. Un comprobante no se borra: se
-  anula. Primera pantalla con el estilo nuevo. Requiere `server/migrations/015-iva.sql`.
+  anula. Requiere `server/migrations/015-iva.sql`.
 - Envíos de materia prima (`envios.html`, `/api/envios`): cargar el envío (cuartel, kg, bins,
   fábrica o bodega, transportista, chofer y patentes), ficha para emitir el DTV-e en ARCA, registro
   del número y vencimiento del DTV-e y llegada con los kg del ticket de balanza. Un envío nunca se
@@ -76,6 +76,11 @@ y remito R, simulador "¿vendo la fruta o la elaboro?" y vitrina pública con QR
 
 ### Cambiado
 
+- Estilo nuevo en toda la app: menú lateral agrupado en la computadora, barra de cinco accesos en el
+  celular con el resto en Más, letra más grande, un solo color de marca y sin degradés. La base común
+  está en `tema.css`.
+- Inicio muestra una tabla con ingresos, gastos y margen por cuartel en lugar del gráfico de flujo de
+  caja, que solo tenía datos en el primer mes.
 - Menú: Campo reemplaza a N8N, que pasó a Más. Versión de la app en Más: 2.1.0.
 - Se quitaron las plantillas de issue y de PR.
 - Seguridad: Row Level Security en todas las tablas y sin permisos para los roles anon y

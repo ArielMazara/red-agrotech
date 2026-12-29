@@ -3,29 +3,31 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#9d174d">
+  <meta name="theme-color" content="#12251e">
   <title>Vitrina — AgroTech</title>
   <meta name="description" content="Productos elaborados con la fruta de la finca, con la trazabilidad de cada lote.">
-  <link rel="stylesheet" href="styles.css?v=8">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="tema.css?v=1">
+  <link rel="stylesheet" href="styles.css?v=9">
   <style>
     /* Página pública: sin menú ni login, pensada para abrirse desde el QR de una etiqueta. */
     body { background:var(--bg-body); }
     .vitrina { max-width:760px; margin:0 auto; padding:0 16px 40px; }
-    .portada { background:linear-gradient(135deg, #be185d 0%, #831843 100%); color:#fff; padding:28px 20px 32px; border-radius:0 0 24px 24px; margin:0 -16px 20px; }
-    .portada h1 { font-size:1.5rem; font-weight:800; }
-    .portada p { opacity:0.9; font-size:0.85rem; margin-top:6px; }
+    .portada { background:var(--marca);color:var(--sobre-marca); padding:28px 20px 32px; border-radius:0 0 var(--radio) var(--radio); margin:0 -16px 20px; }
+    .portada h1 { font-size:1.5rem; font-weight:600; }
+    .portada p { opacity:0.9; font-size:0.9375rem; margin-top:6px; }
     .contactos { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
-    .contactos a { background:rgba(255,255,255,0.18); color:#fff; border-radius:999px; padding:8px 14px; font-size:0.8rem; font-weight:700; text-decoration:none; }
+    .contactos a { background:rgba(255,255,255,0.18); color:#fff; border-radius:var(--radio); padding:8px 14px; font-size:0.875rem; font-weight:600; text-decoration:none; }
     .productos { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:12px; }
-    .producto { border:1px solid var(--border-glass); border-radius:14px; padding:14px; background:var(--bg-card); }
-    .producto.destacado { border:2px solid #be185d; }
-    .producto h3 { font-size:0.95rem; font-weight:800; }
-    .dato { display:flex; justify-content:space-between; gap:8px; font-size:0.78rem; padding:4px 0; border-bottom:1px solid var(--border-glass); }
+    .producto { border:1px solid var(--border-glass); border-radius:var(--radio); padding:14px; background:var(--bg-card); }
+    .producto.destacado { border:2px solid var(--marca); }
+    .producto h3 { font-size:0.9375rem; font-weight:600; }
+    .dato { display:flex; justify-content:space-between; gap:8px; font-size:0.875rem; padding:4px 0; border-bottom:1px solid var(--border-glass); }
     .dato:last-child { border-bottom:none; }
     .dato span:first-child { color:var(--text-muted); }
     .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
     .trampa { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
-    .pie { text-align:center; font-size:0.7rem; color:var(--text-muted); margin-top:28px; }
+    .pie { text-align:center; font-size:0.8125rem; color:var(--text-muted); margin-top:28px; }
     @media (max-width: 420px) { .grid-2 { grid-template-columns:1fr; } }
   </style>
 </head>
@@ -87,7 +89,7 @@
     const tarjeta = (p, clase = '') => `
       <article class="producto ${clase}">
         <h3>${escapeHtml(p.nombre)}</h3>
-        ${p.descripcion ? `<p style="font-size:0.78rem;color:var(--text-secondary);margin:6px 0 8px;">${escapeHtml(p.descripcion)}</p>` : ''}
+        ${p.descripcion ? `<p style="font-size:0.875rem;color:var(--text-secondary);margin:6px 0 8px;">${escapeHtml(p.descripcion)}</p>` : ''}
         ${filas(p)}
         <button type="button" class="btn btn-sm btn-primary btn-full" data-consultar="${escapeHtml(p.codigo)}" style="margin-top:10px;">Consultar por este producto</button>
       </article>`;
@@ -96,10 +98,10 @@
     const otros = v.productos.filter(p => !destacado || p.codigo !== destacado.codigo);
     cont.innerHTML = `
       <header class="portada">
-        <p style="text-transform:uppercase;letter-spacing:0.08em;font-size:0.7rem;font-weight:700;margin:0;">${escapeHtml(v.zona || 'Productor')}</p>
+        <p style="font-size:0.8125rem;font-weight:600;margin:0;">${escapeHtml(v.zona || 'Productor')}</p>
         <h1>${escapeHtml(v.nombre_publico)}</h1>
         ${v.descripcion ? `<p>${escapeHtml(v.descripcion)}</p>` : ''}
-        ${(v.certificaciones || []).length ? `<div class="contactos" style="margin-top:10px;">${v.certificaciones.map(c => `<span style="background:#fff;color:#831843;border-radius:999px;padding:6px 12px;font-size:0.75rem;font-weight:800;" title="${escapeHtml([c.certificador, c.numero && 'N.º ' + c.numero, c.vencimiento && 'vigente hasta ' + fecha(c.vencimiento)].filter(Boolean).join(' · '))}"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;margin-right:4px;"><polyline points="20 6 9 17 4 12"/></svg>${escapeHtml(c.nombre)}</span>`).join('')}</div>` : ''}
+        ${(v.certificaciones || []).length ? `<div class="contactos" style="margin-top:10px;">${v.certificaciones.map(c => `<span style="background:#fff;color:#0b6349;border-radius:var(--radio);padding:6px 12px;font-size:0.875rem;font-weight:600;" title="${escapeHtml([c.certificador, c.numero && 'N.º ' + c.numero, c.vencimiento && 'vigente hasta ' + fecha(c.vencimiento)].filter(Boolean).join(' · '))}"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;margin-right:4px;"><polyline points="20 6 9 17 4 12"/></svg>${escapeHtml(c.nombre)}</span>`).join('')}</div>` : ''}
         <div class="contactos">
           ${whatsapp ? `<a href="${whatsapp}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
           ${v.email ? `<a href="mailto:${encodeURIComponent(v.email)}">${escapeHtml(v.email)}</a>` : ''}
@@ -134,9 +136,9 @@
         </div>
         <div class="form-group"><label class="form-label" for="q-mensaje">Consulta</label><textarea class="form-input" id="q-mensaje" rows="3" maxlength="1000" placeholder="Ej: ¿Precio y entrega para 50 cajas en Mendoza?"></textarea></div>
         <div class="trampa" aria-hidden="true"><label for="q-web">No completar</label><input id="q-web" tabindex="-1" autocomplete="off"></div>
-        <p class="form-hint" style="font-size:0.7rem;color:var(--text-muted);margin-bottom:10px;">Dejá un teléfono o un email para que te respondan. Tus datos solo los ve este productor.</p>
+        <p class="form-hint" style="font-size:0.8125rem;color:var(--text-muted);margin-bottom:10px;">Dejá un teléfono o un email para que te respondan. Tus datos solo los ve este productor.</p>
         <button type="submit" class="btn btn-primary btn-full" id="btn-consulta">Enviar consulta</button>
-        <p id="resultado-consulta" role="status" style="font-size:0.85rem;font-weight:700;margin-top:10px;"></p>
+        <p id="resultado-consulta" role="status" style="font-size:0.9375rem;font-weight:600;margin-top:10px;"></p>
       </form>
       <p class="pie">Vitrina hecha con AgroTech</p>`;
 

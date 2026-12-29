@@ -12,38 +12,38 @@ const AgroTech = (function () {
   const COLORS = {
     orange: {
       css: 'bg-orange-50 border-orange-200 text-orange-800 text-orange-600',
-      hex: '#fb923c',
-      gradient: 'linear-gradient(135deg, #fb923c 0%, #ea580c 100%)'
+      hex: '#b9763a',
+      gradient: '#b9763a'
     },
     purple: {
       css: 'bg-purple-50 border-purple-200 text-purple-800 text-purple-600',
-      hex: '#a855f7',
-      gradient: 'linear-gradient(135deg, #a855f7 0%, #7c3aed 100%)'
+      hex: '#7d6394',
+      gradient: '#7d6394'
     },
     teal: {
       css: 'bg-teal-50 border-teal-200 text-teal-800 text-teal-600',
-      hex: '#14b8a6',
-      gradient: 'linear-gradient(135deg, #14b8a6 0%, #0d9488 100%)'
+      hex: '#3f8a85',
+      gradient: '#3f8a85'
     },
     blue: {
       css: 'bg-blue-50 border-blue-200 text-blue-800 text-blue-600',
-      hex: '#3b82f6',
-      gradient: 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)'
+      hex: '#4f7396',
+      gradient: '#4f7396'
     },
     green: {
       css: 'bg-green-50 border-green-200 text-green-800 text-green-600',
-      hex: '#22c55e',
-      gradient: 'linear-gradient(135deg, #22c55e 0%, #16a34a 100%)'
+      hex: '#5b8f5e',
+      gradient: '#5b8f5e'
     },
     red: {
       css: 'bg-red-50 border-red-200 text-red-800 text-red-600',
-      hex: '#ef4444',
-      gradient: 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)'
+      hex: '#a85a4c',
+      gradient: '#a85a4c'
     },
     yellow: {
       css: 'bg-yellow-50 border-yellow-200 text-yellow-800 text-yellow-600',
-      hex: '#f59e0b',
-      gradient: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)'
+      hex: '#b3943c',
+      gradient: '#b3943c'
     }
   };
 
@@ -616,8 +616,8 @@ const AgroTech = (function () {
     overlay.innerHTML = `
       <div class="modal-sheet" style="max-height: auto; padding: 28px; text-align: center;">
         <div style="font-size: 3rem; margin-bottom: 12px; color: var(--text-muted);"><span class="ico" data-icon="help-circle"></span></div>
-        <h3 style="font-size: 1.1rem; font-weight: 800; margin-bottom: 8px;">¿Confirmar?</h3>
-        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 24px;">${message}</p>
+        <h3 style="font-size: 1.1rem; font-weight:600; margin-bottom: 8px;">¿Confirmar?</h3>
+        <p style="font-size: 0.9375rem; color: var(--text-secondary); margin-bottom: 24px;">${message}</p>
         <div style="display: flex; gap: 10px;">
           <button class="btn btn-secondary btn-full" id="btn-cancel">Cancelar</button>
           <button class="btn btn-danger btn-full" id="btn-confirm">Confirmar</button>
@@ -634,6 +634,11 @@ const AgroTech = (function () {
     overlay.addEventListener('click', e => {
       if (e.target === overlay) overlay.remove();
     });
+  }
+
+  // Color del tema activo, para los gráficos (Chart.js no entiende las variables de CSS).
+  function colorTema(variable) {
+    return getComputedStyle(document.documentElement).getPropertyValue(variable).trim();
   }
 
   function initTheme() {
@@ -667,7 +672,7 @@ const AgroTech = (function () {
       aviso.id = 'aviso-conexion';
       aviso.setAttribute('role', 'alert');
       aviso.style.cssText =
-        'position:fixed;top:0;left:0;right:0;z-index:300;background:#f59e0b;color:#451a03;padding:10px 16px;font-size:0.8rem;font-weight:700;display:flex;gap:12px;align-items:center;justify-content:center;text-align:center;';
+        'position:fixed;top:0;left:0;right:0;z-index:300;background:var(--alerta-suave);color:var(--alerta);border-bottom:1px solid var(--alerta);padding:10px 16px;font-size:0.875rem;font-weight:600;display:flex;gap:12px;align-items:center;justify-content:center;text-align:center;';
       document.body.appendChild(aviso);
     }
     aviso.textContent = '';
@@ -678,7 +683,7 @@ const AgroTech = (function () {
       const boton = document.createElement('button');
       boton.textContent = 'Reintentar';
       boton.style.cssText =
-        'background:#451a03;color:#fff;border:none;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer;';
+        'background:var(--alerta);color:var(--papel);border:none;border-radius:var(--radio);padding:6px 12px;font-weight:600;cursor:pointer;';
       boton.addEventListener('click', () => location.reload());
       aviso.appendChild(boton);
     }
@@ -706,17 +711,18 @@ const AgroTech = (function () {
     const aviso = document.createElement('div');
     aviso.id = 'aviso-email';
     aviso.setAttribute('role', 'status');
-    const abajo = window.matchMedia('(min-width:1024px)').matches ? 16 : 84;
-    aviso.style.cssText = `position:fixed;left:12px;right:12px;bottom:${abajo}px;z-index:250;max-width:520px;margin:0 auto;background:#e0f2fe;color:#0c4a6e;border:1px solid #7dd3fc;border-radius:12px;padding:10px 14px;font-size:0.78rem;box-shadow:0 6px 20px rgba(0,0,0,0.18);`;
+    const abajo = window.matchMedia('(min-width:761px)').matches ? 16 : 84;
+    aviso.style.cssText = `position:fixed;left:12px;right:12px;bottom:${abajo}px;z-index:250;max-width:520px;margin:0 auto;background:var(--papel);color:var(--tinta);border:1px solid var(--linea-fuerte);border-radius:var(--radio);padding:10px 14px;font-size:0.875rem;box-shadow:0 6px 20px rgba(0,0,0,0.18);`;
     const texto = document.createElement('p');
     texto.style.cssText = 'margin:0 0 8px;line-height:1.4;';
     texto.textContent = `Confirmá tu email: te mandamos un link a ${email}. Hasta que lo hagas no recibís avisos por email ni WhatsApp.`;
     const botones = document.createElement('div');
     botones.style.cssText = 'display:flex;gap:8px;justify-content:flex-end;';
-    const estilo = 'border:none;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer;font-size:0.75rem;';
+    const estilo =
+      'border:none;border-radius:var(--radio);padding:6px 12px;font-weight:600;cursor:pointer;font-size:0.875rem;';
     const reenviar = document.createElement('button');
     reenviar.textContent = 'Reenviar email';
-    reenviar.style.cssText = estilo + 'background:#0c4a6e;color:#fff;';
+    reenviar.style.cssText = estilo + 'background:var(--marca);color:var(--sobre-marca);';
     reenviar.addEventListener('click', async () => {
       reenviar.disabled = true;
       try {
@@ -733,7 +739,7 @@ const AgroTech = (function () {
     });
     const cerrar = document.createElement('button');
     cerrar.textContent = 'Ahora no';
-    cerrar.style.cssText = estilo + 'background:transparent;color:#0c4a6e;';
+    cerrar.style.cssText = estilo + 'background:transparent;color:var(--tinta-2);';
     cerrar.addEventListener('click', () => {
       try {
         sessionStorage.setItem('agrotech_aviso_email_oculto', '1');
@@ -840,6 +846,7 @@ const AgroTech = (function () {
     animateValue,
     toast,
     confirmDialog,
+    colorTema,
     initTheme,
     toggleTheme,
     logout,

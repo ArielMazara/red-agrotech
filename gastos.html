@@ -3,36 +3,47 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#047857">
+  <meta name="theme-color" content="#12251e">
   <title>AgroTech — Cargar Gasto</title>
-  <link rel="stylesheet" href="styles.css?v=8">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="tema.css?v=1">
+  <link rel="stylesheet" href="styles.css?v=9">
 </head>
 <body>
+<nav class="lateral" aria-label="Menú principal">
+  <div class="logo">AgroTech</div>
+  <a href="index.html">Inicio</a>
+  <h2>Finanzas</h2>
+  <a href="gastos.html" aria-current="page">Gastos</a>
+  <a href="ingresos.html">Ingresos</a>
+  <a href="balance.html">Balance</a>
+  <a href="iva.html">IVA</a>
+  <a href="inversiones.html">Inversiones</a>
+  <h2>Finca</h2>
+  <a href="campo.html">Campo</a>
+  <a href="envios.html">Envíos</a>
+  <a href="ventas.html">Ventas</a>
+  <h2>Comunidad</h2>
+  <a href="red.html">Red de productores</a>
+  <h2>Cuenta</h2>
+  <a href="n8n.html">WhatsApp y email</a>
+  <a href="configuracion.html">Configuración</a>
+</nav>
 
-<div class="mobile-container flex flex-col">
-  <header class="app-header" style="padding-bottom:24px;">
-    <div class="header-content">
-      <div class="header-top">
-        <a href="index.html" class="header-badge" style="text-decoration:none;">←</a>
-        <div style="text-align:right;">
-          <div class="header-subtitle">Registro de Movimientos</div>
-          <h1 class="header-title" style="font-size:1.25rem;">Cargar Gasto</h1>
-        </div>
-      </div>
-    </div>
-  </header>
+<div class="pagina">
+  <header class="cabecera"><h1>Gastos</h1></header>
 
-  <div class="scroll-area">
-    <div class="mb-4 animate-fade-in-up">
+  <div class="scroll-area con-lista">
+    <div class="mb-4">
       <button type="button" class="btn btn-secondary btn-full" id="btn-escanear-factura">
         <span class="ico" data-icon="camera"></span> Escanear factura
       </button>
       <input type="file" id="input-foto-factura" accept="image/*" capture="environment" style="display:none;">
-      <p style="font-size:0.7rem;color:var(--text-muted);text-align:center;margin-top:6px;">Le sacás una foto a la factura y una IA arma un gasto por cada producto. Lo que va al depósito (gasoil, repuestos, productos) se suma al stock sin cargarlo dos veces.</p>
+      <p style="font-size:0.8125rem;color:var(--text-muted);text-align:center;margin-top:6px;">Le sacás una foto a la factura y una IA arma un gasto por cada producto. Lo que va al depósito (gasoil, repuestos, productos) se suma al stock sin cargarlo dos veces.</p>
     </div>
 
     <div id="panel-revision-factura" style="display:none;">
-      <div class="alert alert-info animate-fade-in-up" style="margin-bottom:16px;">
+      <div class="alert alert-info" style="margin-bottom:16px;">
         <span class="alert-icon"><span class="ico" data-icon="bot"></span></span>
         <div class="alert-content">
           <h4>Revisá antes de guardar</h4>
@@ -43,21 +54,21 @@
       <div id="lista-items-factura"></div>
 
       <div class="form-group" style="margin-top:4px;">
-        <label class="form-label">Estado del Pago (para todos los ítems)</label>
+        <label class="form-label">Estado del pago (para todos los ítems)</label>
         <div style="display:flex;gap:8px;">
           <label class="checkbox-custom checked" style="flex:1;">
             <input type="radio" name="estado-pago-factura" value="pagado" checked>
-            <div><p style="font-weight:700;font-size:0.85rem;"><span class="ico" data-icon="banknote"></span> Liquidado</p></div>
+            <div><p style="font-weight:600;font-size:0.9375rem;"><span class="ico" data-icon="banknote"></span> Liquidado</p></div>
           </label>
           <label class="checkbox-custom" style="flex:1;">
             <input type="radio" name="estado-pago-factura" value="programado">
-            <div><p style="font-weight:700;font-size:0.85rem;"><span class="ico" data-icon="calendar"></span> A Pagar</p></div>
+            <div><p style="font-weight:600;font-size:0.9375rem;"><span class="ico" data-icon="calendar"></span> A pagar</p></div>
           </label>
         </div>
       </div>
 
       <div class="form-group" id="grupo-fecha-factura" style="display:none;">
-        <label class="form-label">Fecha de Vencimiento</label>
+        <label class="form-label">Fecha de vencimiento</label>
         <input type="date" id="input-fecha-factura" class="form-input">
       </div>
 
@@ -67,16 +78,16 @@
       <button type="button" class="btn btn-ghost btn-full" id="btn-cancelar-factura">Cancelar y volver a carga manual</button>
     </div>
 
-    <form id="form-gasto" class="animate-fade-in-up">
+    <form id="form-gasto" >
       <div class="form-group">
-        <label class="form-label">Cuartel y Variedad</label>
+        <label class="form-label">Cuartel y variedad</label>
         <select id="select-lote" class="form-select" required>
           <option value="">Seleccionar cuartel...</option>
         </select>
       </div>
 
       <div class="form-group">
-        <label class="form-label">Concepto del Gasto</label>
+        <label class="form-label">Concepto del gasto</label>
         <div class="chip-grid" id="grid-conceptos">
           <div class="chip active" data-concepto="Personal Efectivo"><span class="ico" data-icon="hard-hat"></span> Personal</div>
           <div class="chip" data-concepto="Jornales (Temp)"><span class="ico" data-icon="users"></span> Jornales</div>
@@ -92,113 +103,74 @@
       </div>
 
       <div class="form-group">
-        <label class="form-label">Monto Total ($)</label>
+        <label class="form-label">Monto total ($)</label>
         <input type="number" id="input-monto" placeholder="Ej: 150000" class="form-input" min="1" step="0.01" required>
-        <p style="font-size:0.7rem;color:var(--text-muted);margin-top:4px;" id="preview-impacto"></p>
+        <p style="font-size:0.8125rem;color:var(--text-muted);margin-top:4px;" id="preview-impacto"></p>
       </div>
 
       <div class="form-group">
-        <label class="form-label">Estado del Pago</label>
+        <label class="form-label">Estado del pago</label>
         <div style="display:flex;gap:8px;">
           <label class="checkbox-custom" style="flex:1;" id="label-pagado">
             <input type="radio" name="estado-pago" value="pagado" checked style="accent-color:var(--primary-600);">
             <div>
-              <p style="font-weight:700;font-size:0.85rem;"><span class="ico" data-icon="banknote"></span> Liquidado</p>
-              <p style="font-size:0.7rem;color:var(--text-muted);">Descuenta de caja hoy</p>
+              <p style="font-weight:600;font-size:0.9375rem;"><span class="ico" data-icon="banknote"></span> Liquidado</p>
+              <p style="font-size:0.8125rem;color:var(--text-muted);">Descuenta de caja hoy</p>
             </div>
           </label>
           <label class="checkbox-custom" style="flex:1;" id="label-programado">
             <input type="radio" name="estado-pago" value="programado" style="accent-color:var(--primary-600);">
             <div>
-              <p style="font-weight:700;font-size:0.85rem;"><span class="ico" data-icon="calendar"></span> A Pagar</p>
-              <p style="font-size:0.7rem;color:var(--text-muted);">Agenda para el futuro</p>
+              <p style="font-weight:600;font-size:0.9375rem;"><span class="ico" data-icon="calendar"></span> A pagar</p>
+              <p style="font-size:0.8125rem;color:var(--text-muted);">Agenda para el futuro</p>
             </div>
           </label>
         </div>
       </div>
 
       <div class="form-group" id="grupo-fecha">
-        <label class="form-label" id="label-fecha">Fecha de Pago</label>
+        <label class="form-label" id="label-fecha">Fecha de pago</label>
         <input type="date" id="input-fecha" class="form-input">
       </div>
 
-      <div class="card" style="background:linear-gradient(135deg, var(--primary-50) 0%, var(--primary-100) 100%);border-color:var(--primary-200);margin-bottom:20px;">
-        <p style="font-size:0.7rem;font-weight:700;color:var(--primary-700);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;"><span class="ico" data-icon="bar-chart"></span> Impacto en Caja</p>
+      <div class="card" style="background:var(--marca-suave);border-color:var(--linea);margin-bottom:20px;">
+        <p style="font-size:0.8125rem;font-weight:600;color:var(--primary-700);margin-bottom:8px;"><span class="ico" data-icon="bar-chart"></span> Impacto en caja</p>
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <div>
-            <p style="font-size:0.75rem;color:var(--text-secondary);">Saldo actual</p>
-            <p style="font-size:1.1rem;font-weight:800;" id="preview-saldo-actual">$0</p>
+            <p style="font-size:0.875rem;color:var(--text-secondary);">Saldo actual</p>
+            <p style="font-size:1.1rem;font-weight:600;" id="preview-saldo-actual">$0</p>
           </div>
           <span style="font-size:1.5rem;opacity:0.5;">→</span>
           <div style="text-align:right;">
-            <p style="font-size:0.75rem;color:var(--text-secondary);">Saldo proyectado</p>
-            <p style="font-size:1.1rem;font-weight:800;" id="preview-saldo-proyectado">$0</p>
+            <p style="font-size:0.875rem;color:var(--text-secondary);">Saldo proyectado</p>
+            <p style="font-size:1.1rem;font-weight:600;" id="preview-saldo-proyectado">$0</p>
           </div>
         </div>
       </div>
 
       <button type="submit" class="btn btn-primary btn-full btn-lg" id="btn-guardar">
-        <span class="ico" data-icon="check-circle"></span> Registrar Gasto
+        <span class="ico" data-icon="check-circle"></span> Registrar gasto
       </button>
     </form>
 
-    <div class="mt-4" id="seccion-gastos-cargados">
+    <div class="lado" id="seccion-gastos-cargados">
       <h3 class="section-title">Gastos cargados</h3>
       <div id="lista-gastos-cargados"></div>
     </div>
   </div>
 
-  <nav class="bottom-nav">
-    <a href="index.html" class="bottom-nav-item">
-      <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>
-      <span>Inicio</span>
-    </a>
-    <a href="gastos.html" class="bottom-nav-item active">
-      <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></svg></span>
-      <span>Gastos</span>
-    </a>
-    <a href="ingresos.html" class="bottom-nav-item">
-      <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" x2="21" y1="22" y2="22"/><line x1="6" x2="6" y1="18" y2="11"/><line x1="10" x2="10" y1="18" y2="11"/><line x1="14" x2="14" y1="18" y2="11"/><line x1="18" x2="18" y1="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg></span>
-      <span>Ingresos</span>
-    </a>
-    <a href="envios.html" class="bottom-nav-item">
-      <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg></span>
-      <span>Envíos</span>
-    </a>
-    <a href="ventas.html" class="bottom-nav-item">
-      <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span>
-      <span>Ventas</span>
-    </a>
-    <a href="balance.html" class="bottom-nav-item">
-      <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></span>
-      <span>Balance</span>
-    </a>
-    <a href="iva.html" class="bottom-nav-item solo-escritorio">
-      <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" x2="5" y1="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg></span>
-      <span>IVA</span>
-    </a>
-    <a href="red.html" class="bottom-nav-item">
-      <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
-      <span>Red</span>
-    </a>
-    <a href="inversiones.html" class="bottom-nav-item">
-      <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></span>
-      <span>ONs</span>
-    </a>
-    <a href="campo.html" class="bottom-nav-item">
-      <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/></svg></span>
-      <span>Campo</span>
-    </a>
-    <a href="configuracion.html" class="bottom-nav-item">
-      <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg></span>
-      <span>Más</span>
-    </a>
-  </nav>
+<nav class="inferior" aria-label="Menú">
+  <a href="index.html">Inicio</a>
+  <a href="gastos.html" aria-current="page">Gastos</a>
+  <a href="ingresos.html">Ingresos</a>
+  <a href="iva.html">IVA</a>
+  <a href="configuracion.html">Más</a>
+</nav>
 
   <div class="modal-overlay" id="modal-editar-gasto">
     <div class="modal-sheet">
       <div class="modal-handle"></div>
-      <h3 style="font-size:1rem;font-weight:800;margin-bottom:16px;">Editar gasto</h3>
+      <h3 style="font-size:1rem;font-weight:600;margin-bottom:16px;">Editar gasto</h3>
       <div class="form-group">
         <label class="form-label">Cuartel</label>
         <select class="form-select" id="eg-lote"></select>
@@ -232,7 +204,7 @@
 
 <script src="api.js?v=28"></script>
 <script src="icons.js?v=3"></script>
-<script src="shared.js?v=15"></script>
+<script src="shared.js?v=16"></script>
 <script>
   document.addEventListener('DOMContentLoaded', async function() {
     const AT = AgroTech;
@@ -340,14 +312,14 @@
       const cont = document.getElementById('lista-gastos-cargados');
       const gastos = AT.getGastosLista().slice(0, 15);
       if (gastos.length === 0) {
-        cont.innerHTML = '<p style="font-size:0.8rem;color:var(--text-secondary);">Todavía no cargaste gastos.</p>';
+        cont.innerHTML = '<p style="font-size:0.875rem;color:var(--text-secondary);">Todavía no cargaste gastos.</p>';
         return;
       }
       cont.innerHTML = gastos.map(g => `
         <div class="list-item" style="margin-bottom:8px;gap:8px;">
           <div style="flex:1;min-width:0;">
             <div class="list-item-name">${escapeHtml(g.concepto)}</div>
-            <div style="font-size:0.7rem;color:var(--text-muted);">${escapeHtml(AT.getNombreLote(g.loteId))} · ${g.estado === 'programado' ? 'Vence ' + AT.formatDate(g.fecha) : 'Liquidado'}${g.movimientoStockId ? ' · en Stock' : ''}</div>
+            <div style="font-size:0.8125rem;color:var(--text-muted);">${escapeHtml(AT.getNombreLote(g.loteId))} · ${g.estado === 'programado' ? 'Vence ' + AT.formatDate(g.fecha) : 'Liquidado'}${g.movimientoStockId ? ' · en Stock' : ''}</div>
           </div>
           <div class="list-item-value" style="margin-right:4px;">${AT.formatMoney(g.monto)}</div>
           <button type="button" class="btn btn-sm btn-secondary" data-editar-gasto="${g.id}" title="Editar"><span class="ico" data-icon="pencil"></span></button>
@@ -465,7 +437,7 @@
               ${opcionesLotes}
             </select>
           </div>
-          <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:0.78rem;font-weight:600;"><input type="checkbox" class="input-item-stock" ${sumar ? 'checked' : ''}> Sumar al stock (gasoil, repuestos, productos)</label>
+          <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:0.875rem;font-weight:600;"><input type="checkbox" class="input-item-stock" ${sumar ? 'checked' : ''}> Sumar al stock (gasoil, repuestos, productos)</label>
           <div class="item-stock" style="display:${sumar ? '' : 'none'};margin-top:8px;">
             <div class="form-group" style="margin-bottom:8px;">
               <label class="form-label">Insumo</label>

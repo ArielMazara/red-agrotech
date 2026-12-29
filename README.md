@@ -18,7 +18,7 @@
 
 | Inicio (PC) | Estado de resultados (PC) |
 |-------------|---------------------------|
-| ![Inicio en computadora: caja disponible, flujo de caja proyectado y métricas](docs/capturas/inicio-pc.jpg) | ![Balance: resultado neto, composición y rendimiento por cuartel](docs/capturas/balance-pc.jpg) |
+| ![Inicio en computadora: caja disponible, resultado por cuartel y asuntos para atender](docs/capturas/inicio-pc.jpg) | ![Balance: resultado neto, composición y rendimiento por cuartel](docs/capturas/balance-pc.jpg) |
 
 | Inicio (celular) | Cargar ingreso (celular) | Login (PC) |
 |------------------|--------------------------|------------|
@@ -102,8 +102,8 @@ AgroTech MVP es una **versión simplificada pero funcional** que permite validar
 
 ### Características técnicas
 
-- 🎨 **Glassmorphism + Dark Mode**
-- 📱 **Diseño mobile-first** con navbar inferior
+- 🎨 **Estilo sobrio** con modo claro y oscuro
+- 📱 **Diseño mobile-first** con barra inferior
 - 📊 **Gráficos interactivos** con Chart.js
 - 🤖 **Webhook N8N** con test de conexión
 - 💾 **Exportar CSV/JSON**, y listados detallados de gastos/ingresos en **CSV o PDF**
@@ -173,16 +173,17 @@ agrotech-mvp/
 ├── red.html            # Red de Productores (componente social)
 ├── envios.html         # Envíos de materia prima con DTV-e y remito R
 ├── envios-bins.js      # Bins en comodato de cada fábrica (sección de Envíos)
-├── iva.html, iva.js, iva.css # Módulo IVA, con el estilo nuevo
+├── iva.html, iva.js, iva.css # Módulo IVA
 ├── ventas.html         # Simulador, agenda de compradores y vitrina
 ├── campo.html          # Cuaderno de campo, cosecha, stock y certificaciones
-├── campo-cosecha.js    # Pestaña Cosecha: tarja del día, liquidación y planilla
+├── campo-cosecha.js    # Pestaña Cosecha: registro del día, liquidación y planilla
 ├── campo-stock.js      # Pestaña Stock: insumos, compras, usos y ajustes
 ├── campo-maquinaria.js # Pestaña Máquinas: bienes de uso, service y vencimientos
 ├── clima.js            # Tarjeta del clima por finca en el Inicio
 ├── vitrina.html        # Vitrina pública (sin login), la que abre el QR
 ├── simulador.js        # Cuenta del simulador ¿vendo la fruta o la elaboro?
-├── styles.css          # Estilos modernos (glassmorphism, dark mode)
+├── tema.css            # Colores, letra, menú y encabezado de todas las pantallas
+├── styles.css          # Componentes: paneles, botones, formularios, tablas, avisos
 ├── api.js              # Cliente REST hacia server/ (fetch + JWT)
 ├── shared.js           # Motor central de datos y lógica (caché + API)
 ├── manifest.json       # Configuración PWA
@@ -264,11 +265,13 @@ docker compose down -v           # apagar y borrar la base para empezar de cero
 
 ## 🖥️ Diseño para computadora
 
-En pantallas de 1024 px o más la app cambia de forma sin perder el diseño de celular (que sigue siendo el principal):
+La misma pantalla se acomoda a la computadora y al celular:
 
-- **Inicio y Balance** usan una grilla de varias columnas (gráficos y tarjetas lado a lado) y la barra inferior pasa a ser un **menú lateral** con la marca, el ítem activo resaltado y íconos de línea.
+- **Menú:** en la computadora es una barra lateral con las secciones agrupadas (Finanzas, Finca, Comunidad y Cuenta). En el celular es una barra inferior con Inicio, Gastos, Ingresos, IVA y Más; desde Más se abre el resto.
+- **Columnas:** Inicio, Balance, Gastos e Ingresos usan dos columnas cuando hay lugar: por ejemplo, el formulario a la izquierda y lo ya cargado a la derecha.
+- **Colores:** salen de las variables de `tema.css`, en claro y en oscuro. Para cambiar un color se toca un solo archivo.
 - **Login, recuperar contraseña y confirmar email** se muestran en dos paneles: a la izquierda la foto del viñedo con el mensaje y los cuatro beneficios de la app, y a la derecha el formulario grande y centrado.
-- **Íconos:** no queda ningún emoji en la interfaz. Se reemplazaron por íconos vectoriales de línea, que toman el color del tema, se ven nítidos en cualquier pantalla y funcionan en modo claro y oscuro. El menú, las tarjetas de métricas y los botones del encabezado llevan el SVG dentro del propio HTML; el resto sale de un catálogo único, `icons.js` (52 íconos al estilo [Lucide](https://lucide.dev), licencia ISC). En el HTML se usa `<span class="ico" data-icon="trash"></span>` y desde el código `AgroIcons.svg('trash')`; los elementos que se agregan después con `innerHTML` se completan solos.
+- **Íconos:** no queda ningún emoji en la interfaz. Se reemplazaron por íconos vectoriales de línea, que toman el color del tema, se ven nítidos en cualquier pantalla y funcionan en modo claro y oscuro. Los botones del encabezado llevan el SVG dentro del propio HTML; el resto sale de un catálogo único, `icons.js` (52 íconos al estilo [Lucide](https://lucide.dev), licencia ISC). En el HTML se usa `<span class="ico" data-icon="trash"></span>` y desde el código `AgroIcons.svg('trash')`; los elementos que se agregan después con `innerHTML` se completan solos.
 
 ## 🗄️ Backend + Base de Datos
 
@@ -679,7 +682,7 @@ En `campo.html` (menú **Campo**), con cinco pestañas: Cuaderno, Cosecha, Stock
 - **Tarja del día:** fecha, cuartel y modalidad (tacho, bin, kilo o jornal), y para cada cosechero cuánto hizo, con botones − y + para cargarlo en el celular. El precio y los kilos por tacho o bin quedan guardados como tarifa. Avisa si el cuartel está en carencia.
 - **Liquidación** por período: días, tachos, bins, jornales, kilos, importe, pagado y pendiente por cosechero. Al pagar se marca lo pendiente y, si querés, se carga como **gasto por cuartel** (entra en el balance). Lo pagado ya no se cambia.
 - **Planilla PDF** para que firme cada cosechero, y **kilos cosechados por cuartel** (y por hectárea).
-- Cada día de tarja cuenta como evidencia de cosecha en las certificaciones.
+- Cada día de cosecha registrado cuenta como evidencia de cosecha en las certificaciones.
 - ⚠️ Es el control de la cosecha y de los pagos: **no reemplaza el registro de los trabajadores (RENATRE, alta temprana) ni el recibo de sueldo**, que hace el contador.
 
 ### Stock de insumos

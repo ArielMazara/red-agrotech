@@ -3,44 +3,55 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#1f2937">
+  <meta name="theme-color" content="#12251e">
   <title>AgroTech — Cargar Ingreso</title>
-  <link rel="stylesheet" href="styles.css?v=8">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="tema.css?v=1">
+  <link rel="stylesheet" href="styles.css?v=9">
 </head>
 <body>
+<nav class="lateral" aria-label="Menú principal">
+  <div class="logo">AgroTech</div>
+  <a href="index.html">Inicio</a>
+  <h2>Finanzas</h2>
+  <a href="gastos.html">Gastos</a>
+  <a href="ingresos.html" aria-current="page">Ingresos</a>
+  <a href="balance.html">Balance</a>
+  <a href="iva.html">IVA</a>
+  <a href="inversiones.html">Inversiones</a>
+  <h2>Finca</h2>
+  <a href="campo.html">Campo</a>
+  <a href="envios.html">Envíos</a>
+  <a href="ventas.html">Ventas</a>
+  <h2>Comunidad</h2>
+  <a href="red.html">Red de productores</a>
+  <h2>Cuenta</h2>
+  <a href="n8n.html">WhatsApp y email</a>
+  <a href="configuracion.html">Configuración</a>
+</nav>
 
-<div class="mobile-container flex flex-col">
-  <header class="app-header" style="background:linear-gradient(135deg, #1f2937 0%, #111827 100%);padding-bottom:24px;">
-    <div class="header-content">
-      <div class="header-top">
-        <a href="index.html" class="header-badge" style="text-decoration:none;">←</a>
-        <div style="text-align:right;">
-          <div class="header-subtitle">Registro de Movimientos</div>
-          <h1 class="header-title" style="font-size:1.25rem;">Cargar Ingreso</h1>
-        </div>
-      </div>
-    </div>
-  </header>
+<div class="pagina">
+  <header class="cabecera"><h1>Ingresos</h1></header>
 
-  <div class="scroll-area">
-    <form id="form-ingreso" class="animate-fade-in-up">
+  <div class="scroll-area con-lista">
+    <form id="form-ingreso" >
       <div class="form-group">
-        <label class="form-label">Método de Pago</label>
-        <select id="select-tipo-pago" class="form-select" style="border-color:var(--finance-500);background:var(--finance-50);color:var(--finance-700);">
-          <option value="fisico">Cheque Físico (Ventanilla)</option>
+        <label class="form-label">Método de pago</label>
+        <select id="select-tipo-pago" class="form-select">
+          <option value="fisico">Cheque físico (ventanilla)</option>
           <option value="echeq">Echeq (Electrónico)</option>
-          <option value="transferencia">Transferencia Bancaria</option>
-          <option value="contado">Efectivo / Contado</option>
+          <option value="transferencia">Transferencia bancaria</option>
+          <option value="contado">Efectivo / contado</option>
         </select>
       </div>
 
       <div class="form-group">
-        <label class="form-label">Origen de los Fondos</label>
+        <label class="form-label">Origen de los fondos</label>
         <select id="select-origen" class="form-select"></select>
       </div>
 
       <div class="form-group">
-        <label class="form-label">Monto Nominal ($)</label>
+        <label class="form-label">Monto nominal ($)</label>
         <input type="number" id="input-monto" placeholder="Ej: 1000000" class="form-input" style="font-size:1.5rem;" min="1" step="0.01" required>
       </div>
 
@@ -48,25 +59,25 @@
         <label class="checkbox-custom" id="label-descuento" style="margin-bottom:0;">
           <input type="checkbox" id="chk-hubo-descuento">
           <div>
-            <p style="font-weight:700;font-size:0.85rem;">Se descontó en ALyC / Banco</p>
-            <p style="font-size:0.7rem;color:var(--text-muted);">La diferencia se registrará como Costo Financiero</p>
+            <p style="font-weight:600;font-size:0.9375rem;">Se descontó en ALyC / Banco</p>
+            <p style="font-size:0.8125rem;color:var(--text-muted);">La diferencia se registrará como costo financiero</p>
           </div>
         </label>
       </div>
 
       <div class="form-group hidden" id="modulo-alyc">
-        <label class="form-label" style="color:var(--warning-600);">Monto Neto Acreditado ($)</label>
-        <input type="number" id="input-monto-neto" placeholder="Ej: 850000" class="form-input" style="border-color:var(--warning-400);background:var(--warning-50);" min="1" step="0.01">
-        <p style="font-size:0.7rem;color:var(--warning-600);margin-top:4px;" id="txt-costo-financiero"></p>
+        <label class="form-label" style="color:var(--warning-600);">Monto neto Acreditado ($)</label>
+        <input type="number" id="input-monto-neto" placeholder="Ej: 850000" class="form-input" min="1" step="0.01">
+        <p style="font-size:0.8125rem;color:var(--warning-600);margin-top:4px;" id="txt-costo-financiero"></p>
       </div>
 
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
         <div class="form-group">
-          <label class="form-label">Fecha de Ingreso</label>
+          <label class="form-label">Fecha de ingreso</label>
           <input type="date" id="input-fecha" class="form-input">
         </div>
         <div class="form-group" id="container-banco">
-          <label class="form-label">Banco / Billetera</label>
+          <label class="form-label">Banco / billetera</label>
           <select id="select-banco" class="form-select">
             <option>Galicia</option>
             <option>Santander</option>
@@ -78,57 +89,57 @@
       </div>
 
       <div class="form-group hidden" id="container-fecha-cobro">
-        <label class="form-label">Fecha de Cobro (Cheque)</label>
-        <input type="date" id="input-fecha-cobro" class="form-input" style="border-color:var(--warning-400);background:var(--warning-50);">
-        <p style="font-size:0.7rem;color:var(--text-muted);margin-top:4px;">El sistema te avisará en el dashboard para depositarlo.</p>
+        <label class="form-label">Fecha de cobro (cheque)</label>
+        <input type="date" id="input-fecha-cobro" class="form-input">
+        <p style="font-size:0.8125rem;color:var(--text-muted);margin-top:4px;">El sistema te avisa en Inicio cuándo depositarlo.</p>
       </div>
 
       <div class="form-group" id="container-estado">
-        <label class="form-label">Estado del Documento</label>
+        <label class="form-label">Estado del documento</label>
         <div style="display:flex;gap:8px;">
           <label class="checkbox-custom" style="flex:1;" id="label-normal">
             <input type="radio" name="estado-cheque" value="normal" checked>
             <div>
-              <p style="font-weight:700;font-size:0.85rem;"><span class="ico" data-icon="check-circle"></span> A cobrar</p>
-              <p style="font-size:0.7rem;color:var(--text-muted);">Normal</p>
+              <p style="font-weight:600;font-size:0.9375rem;"><span class="ico" data-icon="check-circle"></span> A cobrar</p>
+              <p style="font-size:0.8125rem;color:var(--text-muted);">Normal</p>
             </div>
           </label>
           <label class="checkbox-custom" style="flex:1;" id="label-rechazado">
             <input type="radio" name="estado-cheque" value="rechazado">
             <div>
-              <p style="font-weight:700;font-size:0.85rem;color:var(--danger-500);"><span class="ico" data-icon="x-circle"></span> Rechazado</p>
-              <p style="font-size:0.7rem;color:var(--text-muted);">Sin fondos</p>
+              <p style="font-weight:600;font-size:0.9375rem;color:var(--danger-500);"><span class="ico" data-icon="x-circle"></span> Rechazado</p>
+              <p style="font-size:0.8125rem;color:var(--text-muted);">Sin fondos</p>
             </div>
           </label>
         </div>
       </div>
 
       <div class="form-group">
-        <label class="form-label"><span class="ico" data-icon="lock"></span> Validación de Auditoría</label>
+        <label class="form-label"><span class="ico" data-icon="lock"></span> Validación de auditoría</label>
         <div id="modulo-fisico" class="validacion-mod">
-          <label class="checkbox-custom" style="background:var(--warning-50);border-color:var(--warning-300);">
+          <label class="checkbox-custom">
             <input type="checkbox" id="chk-fisico">
             <div>
-              <p style="font-weight:700;font-size:0.8rem;">Valido documento físico</p>
-              <p style="font-size:0.7rem;color:var(--text-muted);">Frases de endoso aplicadas correctamente en frente y dorso.</p>
+              <p style="font-weight:600;font-size:0.875rem;">Valido documento físico</p>
+              <p style="font-size:0.8125rem;color:var(--text-muted);">Frases de endoso aplicadas correctamente en frente y dorso.</p>
             </div>
           </label>
         </div>
         <div id="modulo-echeq" class="validacion-mod hidden">
-          <label class="checkbox-custom" style="background:var(--finance-50);border-color:var(--finance-300);">
+          <label class="checkbox-custom">
             <input type="checkbox" id="chk-echeq">
             <div>
-              <p style="font-weight:700;font-size:0.8rem;">Confirmo recepción en plataforma</p>
-              <p style="font-size:0.7rem;color:var(--text-muted);">Aceptación registrada en home banking.</p>
+              <p style="font-weight:600;font-size:0.875rem;">Confirmo recepción en plataforma</p>
+              <p style="font-size:0.8125rem;color:var(--text-muted);">Aceptación registrada en home banking.</p>
             </div>
           </label>
         </div>
         <div id="modulo-transferencia" class="validacion-mod hidden">
-          <label class="checkbox-custom" style="background:var(--purple-50);border-color:#a855f7;">
+          <label class="checkbox-custom" style="border-color:var(--linea);">
             <input type="checkbox" id="chk-transf">
             <div>
-              <p style="font-weight:700;font-size:0.8rem;">Valido fondos impactados</p>
-              <p style="font-size:0.7rem;color:var(--text-muted);">Transferencia confirmada en cuenta destino.</p>
+              <p style="font-weight:600;font-size:0.875rem;">Valido fondos impactados</p>
+              <p style="font-size:0.8125rem;color:var(--text-muted);">Transferencia confirmada en cuenta destino.</p>
             </div>
           </label>
         </div>
@@ -136,75 +147,36 @@
           <label class="checkbox-custom" style="background:var(--primary-50);border-color:var(--primary-300);">
             <input type="checkbox" id="chk-contado">
             <div>
-              <p style="font-weight:700;font-size:0.8rem;">Dinero físico recontado</p>
-              <p style="font-size:0.7rem;color:var(--text-muted);">Efectivo verificado y en caja.</p>
+              <p style="font-weight:600;font-size:0.875rem;">Dinero físico recontado</p>
+              <p style="font-size:0.8125rem;color:var(--text-muted);">Efectivo verificado y en caja.</p>
             </div>
           </label>
         </div>
       </div>
 
-      <button type="submit" class="btn btn-primary btn-full btn-lg" style="background:linear-gradient(135deg, #1f2937 0%, #111827 100%);">
-        <span class="ico" data-icon="landmark"></span> Registrar Ingreso en Flujo
+      <button type="submit" class="btn btn-primary btn-full btn-lg">
+        <span class="ico" data-icon="landmark"></span> Registrar ingreso
       </button>
     </form>
 
-    <div class="mt-4" id="seccion-ingresos-cargados">
+    <div class="lado" id="seccion-ingresos-cargados">
       <h3 class="section-title">Ingresos cargados</h3>
       <div id="lista-ingresos-cargados"></div>
     </div>
   </div>
 
-  <nav class="bottom-nav">
-    <a href="index.html" class="bottom-nav-item">
-      <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>
-      <span>Inicio</span>
-    </a>
-    <a href="gastos.html" class="bottom-nav-item">
-      <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></svg></span>
-      <span>Gastos</span>
-    </a>
-    <a href="ingresos.html" class="bottom-nav-item active">
-      <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" x2="21" y1="22" y2="22"/><line x1="6" x2="6" y1="18" y2="11"/><line x1="10" x2="10" y1="18" y2="11"/><line x1="14" x2="14" y1="18" y2="11"/><line x1="18" x2="18" y1="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg></span>
-      <span>Ingresos</span>
-    </a>
-    <a href="envios.html" class="bottom-nav-item">
-      <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg></span>
-      <span>Envíos</span>
-    </a>
-    <a href="ventas.html" class="bottom-nav-item">
-      <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span>
-      <span>Ventas</span>
-    </a>
-    <a href="balance.html" class="bottom-nav-item">
-      <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></span>
-      <span>Balance</span>
-    </a>
-    <a href="iva.html" class="bottom-nav-item solo-escritorio">
-      <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" x2="5" y1="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg></span>
-      <span>IVA</span>
-    </a>
-    <a href="red.html" class="bottom-nav-item">
-      <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
-      <span>Red</span>
-    </a>
-    <a href="inversiones.html" class="bottom-nav-item">
-      <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></span>
-      <span>ONs</span>
-    </a>
-    <a href="campo.html" class="bottom-nav-item">
-      <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/></svg></span>
-      <span>Campo</span>
-    </a>
-    <a href="configuracion.html" class="bottom-nav-item">
-      <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg></span>
-      <span>Más</span>
-    </a>
-  </nav>
+<nav class="inferior" aria-label="Menú">
+  <a href="index.html">Inicio</a>
+  <a href="gastos.html">Gastos</a>
+  <a href="ingresos.html" aria-current="page">Ingresos</a>
+  <a href="iva.html">IVA</a>
+  <a href="configuracion.html">Más</a>
+</nav>
 
   <div class="modal-overlay" id="modal-editar-ingreso">
     <div class="modal-sheet">
       <div class="modal-handle"></div>
-      <h3 style="font-size:1rem;font-weight:800;margin-bottom:16px;">Editar ingreso</h3>
+      <h3 style="font-size:1rem;font-weight:600;margin-bottom:16px;">Editar ingreso</h3>
       <div class="form-group">
         <label class="form-label">Cuartel</label>
         <select class="form-select" id="ei-lote"></select>
@@ -212,7 +184,7 @@
       <div class="form-group">
         <label class="form-label">Monto ($)</label>
         <input type="number" class="form-input" id="ei-monto" min="1" step="0.01">
-        <p id="ei-aviso-descuento" style="display:none;font-size:0.7rem;color:var(--text-muted);margin-top:4px;">Este ingreso tiene descuento: para cambiar el monto, borralo y cargalo de nuevo.</p>
+        <p id="ei-aviso-descuento" style="display:none;font-size:0.8125rem;color:var(--text-muted);margin-top:4px;">Este ingreso tiene descuento: para cambiar el monto, borralo y cargalo de nuevo.</p>
       </div>
       <div class="form-group" id="ei-grupo-fecha">
         <label class="form-label">Fecha de cobro (cheque)</label>
@@ -226,7 +198,7 @@
 
 <script src="api.js?v=28"></script>
 <script src="icons.js?v=3"></script>
-<script src="shared.js?v=15"></script>
+<script src="shared.js?v=16"></script>
 <script>
   document.addEventListener('DOMContentLoaded', async function() {
     const AT = AgroTech;
@@ -326,14 +298,14 @@
       const cont = document.getElementById('lista-ingresos-cargados');
       const ingresos = AT.getIngresosLista().slice(0, 15);
       if (ingresos.length === 0) {
-        cont.innerHTML = '<p style="font-size:0.8rem;color:var(--text-secondary);">Todavía no cargaste ingresos.</p>';
+        cont.innerHTML = '<p style="font-size:0.875rem;color:var(--text-secondary);">Todavía no cargaste ingresos.</p>';
         return;
       }
       cont.innerHTML = ingresos.map(i => `
         <div class="list-item" style="margin-bottom:8px;gap:8px;">
           <div style="flex:1;min-width:0;">
             <div class="list-item-name">${NOMBRES_TIPO[i.tipo] || i.tipo}${i.estado === 'rechazado' ? ' · rechazado' : ''}</div>
-            <div style="font-size:0.7rem;color:var(--text-muted);">${escapeHtml(AT.getNombreLote(i.loteId))}${esCheque(i) && i.fechaCobro ? ' · Cobro ' + AT.formatDate(i.fechaCobro) : ''}${i.conDescuento ? ' · con descuento' : ''}</div>
+            <div style="font-size:0.8125rem;color:var(--text-muted);">${escapeHtml(AT.getNombreLote(i.loteId))}${esCheque(i) && i.fechaCobro ? ' · Cobro ' + AT.formatDate(i.fechaCobro) : ''}${i.conDescuento ? ' · con descuento' : ''}</div>
           </div>
           <div class="list-item-value" style="margin-right:4px;">${AT.formatMoney(i.conDescuento ? i.montoNeto : i.monto)}</div>
           <button type="button" class="btn btn-sm btn-secondary" data-editar-ingreso="${i.id}" title="Editar"><span class="ico" data-icon="pencil"></span></button>
