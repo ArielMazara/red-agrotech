@@ -2,6 +2,7 @@
 const db = require('../db');
 const { fallar } = require('./errores');
 const { hoy, fechaCorta } = require('./fechas');
+const gps = require('./gps');
 const { notificarN8N } = require('./n8n');
 const { redondear, repartir } = require('./repartoGastos');
 const { partesDelRiego: partesPorHectarea } = require('./riego');
@@ -12,6 +13,7 @@ const MINIMO_ANTERIORES = 3;
 const DESVIO = 0.2;
 const PARTE_FALTANTE = 0.03;
 const DIAS_AVISO = 30;
+const KM_QUIETO = 1;
 
 function delMedio(valores) {
   const v = [...valores].sort((a, b) => a - b);
@@ -86,6 +88,27 @@ function conMedicion(cargas) {
     for (const [id, m] of medir(suyas, suyas[0].mide).mediciones) medidas.set(id, m);
   }
   return cargas.map(c => ({ ...c, medicion: medidas.get(c.id) || null }));
+}
+
+// Marca las cargas en las que el GPS dice que el vehículo casi no se movió desde la anterior. Los dos días
+// extremos cuentan enteros, porque de una carga no se sabe la hora: ante la duda, no marca.
+async function conGps(productorId, cargas) {
+  const pares = cargas.map((c, i) => [c, cargas.slice(0, i).findLast(a => a.bien_id === c.bien_id)]);
+  const { rows } = await db.query('SELECT bien_id FROM equipos_gps WHERE productor_id = $1 AND bien_id IS NOT NULL', [
+    productorId
+  ]);
+  const equipados = rows.map(e => e.bien_id);
+  const conEquipo = pares.filter(([c, anterior]) => anterior && equipados.includes(c.bien_id));
+  const dias = conEquipo.length
+    ? await gps.uso(productorId, { desde: conEquipo.map(([, a]) => a.fecha).sort()[0], hasta: cargas.at(-1).fecha })
+    : [];
+  const quietas = new Set();
+  for (const [c, anterior] of conEquipo) {
+    const suyos = dias.filter(d => d.bien_id === c.bien_id);
+    const t = gps.trabajo(suyos, { desde: anterior.fecha, hasta: c.fecha });
+    if (t.completo && t.km < KM_QUIETO) quietas.add(c.id);
+  }
+  return cargas.map(c => ({ ...c, sin_movimiento: quietas.has(c.id) }));
 }
 
 // ---------- Compra para el tanque ----------
@@ -214,7 +237,8 @@ async function tanquesDe(productorId) {
 
 async function vehiculosDe(productorId) {
   const { rows } = await db.query(
-    `SELECT b.id, b.nombre, b.tipo, b.estado, b.finca_id, ${MIDE} AS mide, b.capacidad_tanque::float
+    `SELECT b.id, b.nombre, b.tipo, b.estado, b.finca_id, ${MIDE} AS mide, b.capacidad_tanque::float,
+            EXISTS (SELECT 1 FROM equipos_gps e WHERE e.bien_id = b.id) AS con_gps
      FROM bienes b
      WHERE b.productor_id = $1 AND (b.tipo IN ('tractor', 'vehiculo') OR b.mide_uso IS NOT NULL
        OR EXISTS (SELECT 1 FROM cargas_combustible c WHERE c.bien_id = b.id))
@@ -236,7 +260,7 @@ async function resumen(productorId, { desde, hasta }) {
   const [tanques, vehiculos, todas] = await Promise.all([
     tanquesDe(productorId),
     vehiculosDe(productorId),
-    cargasDe(productorId).then(conMedicion)
+    cargasDe(productorId).then(cargas => conGps(productorId, conMedicion(cargas)))
   ]);
   const cargas = todas.filter(c => c.fecha >= desde && c.fecha <= hasta);
   const { rows: lotes } = await db.query('SELECT id, nombre, area::float FROM lotes WHERE productor_id = $1', [
@@ -291,9 +315,18 @@ const numero = n => n.toLocaleString('es-AR', { maximumFractionDigits: 1 });
 // Avisa una vez por carga. Las viejas no: cargar el historial no manda una lluvia de mensajes.
 async function avisarConsumos(productorId) {
   const desde = new Date(Date.parse(hoy()) - DIAS_AVISO * 86400000).toISOString().slice(0, 10);
-  const raras = conMedicion(await cargasDe(productorId)).filter(
-    c => c.medicion && c.medicion.raro && !c.avisado && c.fecha >= desde
+  const cargas = (await conGps(productorId, conMedicion(await cargasDe(productorId)))).filter(
+    c => !c.avisado && c.fecha >= desde
   );
+  for (const c of cargas.filter(x => x.sin_movimiento)) {
+    const envio = await notificarN8N(productorId, 'consumo_combustible', {
+      vehiculo: c.vehiculo,
+      fecha: c.fecha,
+      texto: `${c.vehiculo}: se cargaron ${numero(c.litros)} litros el ${fechaCorta(c.fecha)}, pero según el GPS casi no se movió desde la carga anterior.`
+    });
+    if (envio && envio.success) await db.query('UPDATE cargas_combustible SET avisado = true WHERE id = $1', [c.id]);
+  }
+  const raras = cargas.filter(c => c.medicion && c.medicion.raro && !c.sin_movimiento);
   for (const c of raras) {
     const { consumo, habitual, desvio } = c.medicion;
     const unidad = c.mide === 'km' ? 'litros cada 100 km' : 'litros por hora';

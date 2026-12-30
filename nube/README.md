@@ -1,11 +1,13 @@
-# AgroTech en la nube: servidor de N8N y respaldos
+# AgroTech en la nube: servidor de N8N, rastreo GPS y respaldos
 
 Todo esto se prueba gratis en la PC. El servidor se contrata recién para la presentación.
 El porqué de cada decisión y los costos están en [el diseño](../docs/diseno/modulo-nube.md).
 
 | Archivo | Para qué |
 |---|---|
-| `docker-compose.yml` | N8N y el túnel de Cloudflare |
+| `docker-compose.yml` | N8N, Traccar, el puente GPS y el túnel de Cloudflare |
+| `traccar.xml` | Configuración de Traccar, sin claves |
+| `puente-gps.js` | Pasa los puntos del GPS a AgroTech sin perderlos si la API no responde |
 | `respaldo-diario.sh` | Base, documentos y N8N; una vez por semana prueba restaurar la base |
 | `instalar-respaldo-diario.sh` | Lo programa todas las madrugadas a las 3:30 |
 | `respaldar-n8n.sh` | Respalda N8N sin detenerlo |
@@ -70,6 +72,24 @@ Los avisos se cortan unos minutos. **Nunca tienen que atender los dos N8N a la v
 4. Probar un email, un WhatsApp y «Recuperar contraseña» **con la PC apagada**.
 
 **Volver atrás:** apagar el del servidor (`docker compose down`), apuntar el DNS al túnel de la PC y prender el de la PC (`docker start n8n-docker-n8n-1`). No borrar el N8N de la PC hasta que pasen dos semanas sin problemas.
+
+## Rastreo GPS
+
+El celular manda sus puntos a Traccar por el túnel. Traccar los pasa al puente, y el puente a la API.
+
+1. Generar una clave con `openssl rand -hex 32`. Cargarla como `GPS_CLAVE` en Render y en `nube/.env`: tiene que ser la misma.
+2. En Render, cargar también `GPS_SERVIDOR=https://gps.redagrotech.com.ar`.
+3. En el túnel de Cloudflare, agregar `gps.redagrotech.com.ar` con el servicio `http://traccar:5055`.
+4. En `nube/.env`, activar `COMPOSE_PROFILES=gps`. Después, `cd nube && docker compose up -d`.
+5. En AgroTech, en GPS → Agregar equipo, sale lo que hay que cargar en la app Traccar Client del celular.
+
+**Probarlo en la PC**, sin prender un segundo N8N: `docker compose up -d --no-deps puente traccar`.
+
+**Rastreadores:** no usan web, así que no pasan por el túnel. Hay que abrir en `docker-compose.yml` el puerto de su modelo y
+configurarle por SMS la dirección IP del servidor. Docker abre ese puerto aunque `ufw` no lo tenga: abrir solo el necesario.
+
+**Si no llegan puntos:** `docker compose logs puente traccar`. «La API respondió 401» quiere decir que las claves no coinciden.
+Los puntos esperan en el volumen `gps-datos` y se mandan solos cuando la API vuelve.
 
 ## Respaldos
 

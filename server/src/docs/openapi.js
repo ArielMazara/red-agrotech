@@ -471,6 +471,51 @@ const schemas = {
       ahorro: { type: 'number', nullable: true, description: 'Lo que costaba menos en el horario barato' }
     }
   },
+  DatosEquipoGps: {
+    type: 'object',
+    properties: {
+      bienId: { type: 'integer', description: 'El vehículo, en Máquinas. Solo al agregar' },
+      nombre: { type: 'string', maxLength: 80, description: 'En vez de bienId, si es de un transportista' },
+      tipo: { type: 'string', enum: ['celular', 'rastreador'] },
+      imei: { type: 'string', description: 'Del rastreador. Al celular se le genera un código' },
+      avisar: { type: 'string', enum: ['siempre', 'fuera_horario', 'nunca'], description: 'Si sale de la finca' }
+    }
+  },
+  PuntoGps: {
+    type: 'object',
+    required: ['codigo', 'momento', 'latitud', 'longitud'],
+    properties: {
+      codigo: { type: 'string' },
+      momento: { type: 'string', format: 'date-time' },
+      latitud: { type: 'number' },
+      longitud: { type: 'number' },
+      velocidad: { type: 'number', description: 'km/h' },
+      error: { type: 'number', description: 'Metros. Con más de 100 no se usa' },
+      bateria: { type: 'number', description: 'Porcentaje' }
+    }
+  },
+  RecorridoGps: {
+    type: 'object',
+    properties: {
+      km: { type: 'number' },
+      minutos: { type: 'number', description: 'En movimiento: no son horas de motor' },
+      minutosSinSenal: { type: 'number' },
+      puntos: { type: 'array', items: { type: 'object' }, description: 'hueco: true si antes estuvo sin señal' }
+    }
+  },
+  DiaGps: {
+    type: 'object',
+    properties: {
+      equipo_id: { type: 'integer' },
+      bien_id: { type: 'integer' },
+      vehiculo: { type: 'string' },
+      dia: fecha,
+      km: { type: 'number' },
+      minutos: { type: 'number' },
+      minutos_sin_senal: { type: 'number' },
+      lotes: { type: 'array', items: { type: 'object' } }
+    }
+  },
   DatosCarga: {
     type: 'object',
     required: ['bienId', 'fecha', 'litros'],
@@ -484,6 +529,7 @@ const schemas = {
       fechaPago: fecha,
       gastoIds: { type: 'array', items: { type: 'integer' }, description: 'Gastos ya cargados, en vez de importe' },
       lectura: { type: 'number', nullable: true, description: 'Horómetro o cuentakilómetros' },
+      origenLectura: { type: 'string', enum: ['tablero', 'gps'], default: 'tablero' },
       lleno: { type: 'boolean', default: true, description: 'El tanque del vehículo quedó lleno' },
       reinicia: { type: 'boolean', default: false, description: 'Se cambió el horómetro' },
       loteIds: {
@@ -506,6 +552,8 @@ const schemas = {
       insumo_id: { type: 'integer', nullable: true },
       lectura: { type: 'number', nullable: true },
       lleno: { type: 'boolean' },
+      origen_lectura: { type: 'string', enum: ['tablero', 'gps'] },
+      sin_movimiento: { type: 'boolean', description: 'Según el GPS, casi no se movió desde la carga anterior' },
       costo: { type: 'number', nullable: true, description: 'Del tanque: litros por el precio de la última compra' },
       lotes: { type: 'array', items: { type: 'object' } },
       medicion: {
@@ -852,6 +900,9 @@ const schemas = {
     description: 'Envío de materia prima a la fábrica o la bodega',
     properties: {
       id: { type: 'integer' },
+      gps_salida: { type: 'string', format: 'date-time', nullable: true, description: 'Si se siguió con GPS' },
+      gps_llegada: { type: 'string', format: 'date-time', nullable: true },
+      gps_km: { type: 'string', nullable: true },
       lote_id: { type: 'integer', description: 'Cuartel de origen' },
       fecha: { type: 'string', format: 'date-time' },
       producto: { type: 'string', nullable: true, example: 'Durazno para industria' },
@@ -3674,6 +3725,194 @@ const paths = {
       }
     }
   },
+  '/gps': {
+    get: {
+      tags: ['GPS'],
+      summary: 'Equipos con su última posición, límites, horario y envíos para seguir',
+      responses: { 200: ok('Todo lo de la pantalla GPS', { type: 'object' }), 401: E401 }
+    }
+  },
+  '/gps/uso': {
+    get: {
+      tags: ['GPS'],
+      summary: 'Kilómetros, minutos en movimiento y cuarteles de cada vehículo por día',
+      parameters: [
+        { name: 'desde', in: 'query', required: true, schema: fecha },
+        { name: 'hasta', in: 'query', required: true, schema: fecha }
+      ],
+      responses: { 200: ok('Un elemento por vehículo y día', lista('DiaGps')), 400: E400, 401: E401 }
+    }
+  },
+  '/gps/vehiculos/{id}/trabajo': {
+    get: {
+      tags: ['GPS'],
+      summary: 'Cuánto y dónde anduvo un vehículo entre dos días',
+      description: 'Se usa al anotar una carga de combustible.',
+      parameters: [
+        idPath,
+        { name: 'desde', in: 'query', required: true, schema: fecha },
+        { name: 'hasta', in: 'query', required: true, schema: fecha }
+      ],
+      responses: { 200: ok('Listo', { type: 'object' }), 400: E400, 401: E401, 404: E404 }
+    }
+  },
+  '/gps/equipos': {
+    post: {
+      tags: ['GPS'],
+      summary: 'Agregar un equipo',
+      requestBody: cuerpo(ref('DatosEquipoGps')),
+      responses: {
+        201: ok('Equipo, con el código para el celular', { type: 'object' }),
+        400: E400,
+        401: E401,
+        404: E404,
+        409: error('El vehículo ya tiene equipo o el IMEI ya está cargado')
+      }
+    }
+  },
+  '/gps/equipos/{id}': {
+    patch: {
+      tags: ['GPS'],
+      summary: 'Cambiar un equipo. Conserva sus recorridos',
+      parameters: [idPath],
+      requestBody: cuerpo(ref('DatosEquipoGps')),
+      responses: {
+        200: ok('Listo', { type: 'object' }),
+        400: E400,
+        401: E401,
+        404: E404,
+        409: error('El IMEI ya está cargado')
+      }
+    },
+    delete: {
+      tags: ['GPS'],
+      summary: 'Borrar un equipo y sus recorridos',
+      parameters: [idPath],
+      responses: { 200: ok('Borrado', borrado), 401: E401, 404: E404 }
+    }
+  },
+  '/gps/equipos/{id}/recorrido': {
+    get: {
+      tags: ['GPS'],
+      summary: 'Recorrido de un día',
+      parameters: [idPath, { name: 'dia', in: 'query', schema: fecha, description: 'Si no viene, hoy' }],
+      responses: { 200: ok('Recorrido', ref('RecorridoGps')), 400: E400, 401: E401, 404: E404 }
+    }
+  },
+  '/gps/horario': {
+    put: {
+      tags: ['GPS'],
+      summary: 'Horario de trabajo: fuera de él se avisan las salidas',
+      requestBody: cuerpo({
+        type: 'object',
+        required: ['desde', 'hasta'],
+        properties: {
+          desde: { type: 'string', example: '07:00' },
+          hasta: { type: 'string', example: '20:00' },
+          domingos: { type: 'boolean' }
+        }
+      }),
+      responses: { 200: ok('Listo', { type: 'object' }), 400: E400, 401: E401 }
+    }
+  },
+  '/gps/fincas/{id}/limite': {
+    put: {
+      tags: ['GPS'],
+      summary: 'Marcar el límite de una finca',
+      parameters: [idPath],
+      requestBody: cuerpo({
+        type: 'object',
+        properties: {
+          limite: {
+            type: 'array',
+            nullable: true,
+            minItems: 3,
+            maxItems: 200,
+            description: 'Esquinas en orden, como [latitud, longitud]. null lo borra',
+            items: { type: 'array', items: { type: 'number' } }
+          }
+        }
+      }),
+      responses: { 200: ok('Listo', { type: 'object' }), 400: E400, 401: E401, 404: E404 }
+    }
+  },
+  '/gps/lotes/{id}/limite': {
+    put: {
+      tags: ['GPS'],
+      summary: 'Marcar el límite de un cuartel',
+      parameters: [idPath],
+      requestBody: cuerpo({
+        type: 'object',
+        properties: {
+          limite: {
+            type: 'array',
+            nullable: true,
+            minItems: 3,
+            maxItems: 200,
+            description: 'Esquinas en orden, como [latitud, longitud]. null lo borra',
+            items: { type: 'array', items: { type: 'number' } }
+          }
+        }
+      }),
+      responses: { 200: ok('Listo', { type: 'object' }), 400: E400, 401: E401, 404: E404 }
+    }
+  },
+  '/gps/envios/{id}/salida': {
+    post: {
+      tags: ['GPS'],
+      summary: 'Empezar a seguir un envío',
+      parameters: [idPath],
+      requestBody: cuerpo({ type: 'object', required: ['equipoId'], properties: { equipoId: { type: 'integer' } } }),
+      responses: {
+        200: ok('Listo', { type: 'object' }),
+        400: E400,
+        401: E401,
+        404: E404,
+        409: error('Falta el DTV-e, ya salió o el equipo sigue otro envío')
+      }
+    }
+  },
+  '/gps/envios/{id}/llegada': {
+    post: {
+      tags: ['GPS'],
+      summary: 'Terminar el seguimiento de un envío',
+      parameters: [idPath],
+      responses: {
+        200: ok('Listo', { type: 'object' }),
+        401: E401,
+        404: E404,
+        409: error('No salió con GPS o ya llegó')
+      }
+    }
+  },
+  '/gps/envios/{id}/recorrido': {
+    get: {
+      tags: ['GPS'],
+      summary: 'Recorrido de un envío',
+      parameters: [idPath],
+      responses: { 200: ok('Recorrido', ref('RecorridoGps')), 401: E401, 404: E404 }
+    }
+  },
+  '/gps-posiciones': {
+    post: {
+      tags: ['GPS'],
+      summary: 'Recibir puntos del servidor de rastreo',
+      description:
+        'No usa el login: lleva la clave compartida en el encabezado X-AgroTech-Clave. Ignora equipos desconocidos y puntos que no sirven.',
+      security: [],
+      requestBody: cuerpo({
+        type: 'object',
+        required: ['puntos'],
+        properties: { puntos: { type: 'array', maxItems: 500, items: ref('PuntoGps') } }
+      }),
+      responses: {
+        200: ok('Cuántos se recibieron y cuántos eran nuevos', { type: 'object' }),
+        400: E400,
+        401: error('Clave incorrecta'),
+        503: error('Falta GPS_CLAVE en el servidor')
+      }
+    }
+  },
   '/combustible': {
     get: {
       tags: ['Combustible'],
@@ -3901,6 +4140,7 @@ module.exports = {
     { name: 'IVA', description: 'Comprobantes, posición mensual estimada y cierre de períodos' },
     { name: 'Contabilidad', description: 'Plan de cuentas, libro diario, mayor, sumas y saldos y cierre mensual' },
     { name: 'Documentos', description: 'Fotos y PDF de comprobantes, contratos y extractos' },
+    { name: 'GPS', description: 'Dónde está cada vehículo, recorridos, límites de la finca y seguimiento de envíos' },
     { name: 'Combustible', description: 'Cargas, consumo por vehículo, costo por cuartel y tanque de la finca' },
     { name: 'Riego', description: 'Riegos por pozo, costo por cuartel, factura de luz y estado del pozo' },
     { name: 'Historial' }

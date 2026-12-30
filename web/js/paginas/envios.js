@@ -176,6 +176,7 @@ document.addEventListener('DOMContentLoaded', async function () {
               : `
             <button type="button" class="btn btn-sm btn-primary" data-abrir="entregar"><span class="ico" data-icon="check-circle"></span> Marcar entregado</button>
             <button type="button" class="btn btn-sm btn-ghost" data-abrir="dtv"><span class="ico" data-icon="pencil"></span> Corregir DTV-e</button>
+            <a class="btn btn-sm btn-ghost" href="gps.html#envios">${e.gps_salida ? 'Ver en el GPS' : 'Seguir por GPS'}</a>
           `
           }
           <button type="button" class="btn btn-sm btn-ghost" data-abrir="anular"><span class="ico" data-icon="x-circle"></span> Anular</button>

@@ -71,6 +71,9 @@ app.use('/api/facturas', requireAuth, require('./routes/facturas.routes'));
 app.use('/api/documentos', requireAuth, require('./routes/documentos.routes'));
 app.use('/api/riego', requireAuth, require('./routes/riego.routes'));
 app.use('/api/combustible', requireAuth, require('./routes/combustible.routes'));
+app.use('/api/gps', requireAuth, require('./routes/gps.routes'));
+// Sin login: los puntos que manda el servidor de rastreo, con su clave.
+app.use('/api/gps-posiciones', require('./routes/gpsPosiciones.routes'));
 // Sin login: la vitrina pública que ven los compradores y el QR de las etiquetas.
 app.use('/api/vitrina-publica', require('./routes/vitrinaPublica.routes'));
 

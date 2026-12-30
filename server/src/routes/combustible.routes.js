@@ -33,6 +33,7 @@ function leerCarga(b) {
     litros: leerNumero(b.litros, 'litros', { max: 1e5, opcional: false }),
     insumoId,
     lectura: leerNumero(b.lectura, 'lectura', { max: 1e9, cero: true }),
+    origenLectura: b.origenLectura === 'gps' ? 'gps' : 'tablero',
     lleno: b.lleno !== false,
     reinicia: b.reinicia === true,
     loteIds: leerIds(b.loteIds, 'loteIds'),
@@ -167,8 +168,8 @@ router.post('/cargas', async (req, res) => {
     }
     const { rows } = await cliente.query(
       `INSERT INTO cargas_combustible (productor_id, bien_id, fecha, litros, insumo_id, importe, lectura, lleno,
-                                       reinicia, notas, creo_gastos)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING id`,
+                                       reinicia, notas, creo_gastos, origen_lectura)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING id`,
       [
         productorId,
         c.bienId,
@@ -180,7 +181,8 @@ router.post('/cargas', async (req, res) => {
         c.lleno,
         c.reinicia,
         c.notas,
-        creaGastos
+        creaGastos,
+        c.origenLectura
       ]
     );
     const nueva = rows[0].id;
@@ -236,8 +238,8 @@ router.put('/cargas/:id', async (req, res) => {
     const lotes = await lotesDe(c, vehiculo, productorId, cliente, actual.lotes);
     await cliente.query(
       `UPDATE cargas_combustible SET bien_id = $1, fecha = $2, litros = $3, insumo_id = $4, importe = $5, lectura = $6,
-              lleno = $7, reinicia = $8, notas = $9 WHERE id = $10`,
-      [c.bienId, c.fecha, c.litros, c.insumoId, c.importe, c.lectura, c.lleno, c.reinicia, c.notas, id]
+              lleno = $7, reinicia = $8, notas = $9, origen_lectura = $11 WHERE id = $10`,
+      [c.bienId, c.fecha, c.litros, c.insumoId, c.importe, c.lectura, c.lleno, c.reinicia, c.notas, id, c.origenLectura]
     );
     await guardarLotesYTanque(cliente, productorId, id, c, vehiculo, lotes);
     if (!actual.creo_gastos || !actual.gastos.length) return;

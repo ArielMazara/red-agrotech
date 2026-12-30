@@ -6,3 +6,5 @@ package-lock.json
 *.md
 # Workflows exportados desde N8N: se importan tal cual.
 n8n/
+# Librerías de otros, tal como se publican.
+web/vendor/

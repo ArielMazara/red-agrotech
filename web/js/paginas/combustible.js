@@ -118,7 +118,7 @@
     const filas = cargas.map(
       c => `<tr><td><button type="button" class="enlace" data-accion="corregir" data-id="${c.id}">${escapeHtml(c.vehiculo)}</button>
         <small>${AT.formatDate(c.fecha)}, ${c.insumo_id ? 'tanque' : 'estación'}</small></td>
-        <td class="num">${num(c.litros, 1)}</td><td class="num sec">${c.lectura === null ? 'Sin lectura' : enTablero(c.lectura, c.mide)}</td>
+        <td class="num">${num(c.litros, 1)}</td><td class="num sec">${c.lectura === null ? 'Sin lectura' : enTablero(c.lectura, c.mide)}${c.origen_lectura === 'gps' ? '<small>Por GPS</small>' : ''}</td>
         <td class="num">${c.medicion ? marcado(c.medicion, c.mide) : '-'}</td><td class="num sec">${c.costo === null ? '-' : plata(c.costo)}</td></tr>`
     );
     $('cargas').innerHTML =
@@ -153,6 +153,13 @@
         agregar(
           `${c.vehiculo}: consumió ${num(Math.abs(m.desvio) * 100)} % ${m.desvio > 0 ? 'más' : 'menos'}`,
           `Carga del ${AT.formatDate(c.fecha)}: ${consumo(m.consumo, c.mide)}. Lo habitual es ${consumo(m.habitual, c.mide)}.`,
+          ver(c)
+        );
+      }
+      if (c.sin_movimiento) {
+        agregar(
+          `${c.vehiculo}: cargó, pero no se movió`,
+          `Carga del ${AT.formatDate(c.fecha)}: ${num(c.litros, 1)} litros. Según el GPS, desde la anterior anduvo menos de 1 km.`,
           ver(c)
         );
       }
@@ -285,8 +292,53 @@
       FC.notas.value = actual.notas || '';
     }
     $('gastos-sueltos').innerHTML = '';
+    origenLectura = actual ? actual.origen_lectura : 'tablero';
+    tocoLotes = false;
     actualizarCarga();
     abrir('carga');
+    mostrarGps();
+  }
+
+  // Lo que anduvo el vehículo desde su carga anterior, si tiene un equipo GPS: propone los cuarteles y, si se
+  // mide en km y no falta ningún dato, la lectura.
+  let origenLectura = 'tablero';
+  let tocoLotes = false;
+  async function mostrarGps() {
+    const caja = $('segun-gps');
+    const v = vehiculo(FC.vehiculo.value);
+    const fecha = FC.fecha.value;
+    caja.hidden = true;
+    if (actual || !v.con_gps || !v.ultima_fecha || !fecha || fecha < v.ultima_fecha) return;
+    try {
+      // La carga anterior pudo ser a la mañana o a la tarde: para los km se cuenta desde el día siguiente.
+      const siguiente = new Date(Date.parse(v.ultima_fecha) + 86400000).toISOString().slice(0, 10);
+      const [todo, km] = await Promise.all([
+        AgroAPI.getTrabajoGps(v.id, v.ultima_fecha, fecha),
+        siguiente <= fecha ? AgroAPI.getTrabajoGps(v.id, siguiente, fecha) : null
+      ]);
+      if (vehiculo(FC.vehiculo.value) !== v || FC.fecha.value !== fecha) return;
+      if (!tocoLotes) {
+        for (const i of $('lotes').querySelectorAll('input')) {
+          i.checked = todo.lotes.some(l => l.loteId === Number(i.value) && l.minutos >= 5);
+        }
+      }
+      const partes = [`<b>Según el GPS, ${num(todo.km, 1)} km desde la carga anterior</b>`];
+      if (v.mide === 'horas') {
+        partes.push(
+          `<p class="nota">${num(todo.minutos / 60, 1)} horas en movimiento. No reemplazan al horómetro, que cuenta también con el motor prendido y quieto.</p>`
+        );
+      } else if (km && km.completo && km.km > 0 && v.ultima_lectura !== null) {
+        const lectura = Math.round((v.ultima_lectura + km.km) * 10) / 10;
+        partes.push(
+          `<button type="button" class="enlace" style="text-align:left;padding:0" data-accion="usar-gps" data-lectura="${lectura}">Usar ${num(lectura, 1)} km como lectura</button>`
+        );
+      } else if (!todo.completo) partes.push('<p class="nota">Faltan datos de algunos días.</p>');
+      if (todo.lotes.length) partes.push('<p class="nota">Abajo quedaron marcados los cuarteles donde anduvo.</p>');
+      caja.innerHTML = partes.join('');
+      caja.hidden = false;
+    } catch {
+      // Es una ayuda: sin ella la carga se anota igual.
+    }
   }
 
   async function mostrarGastos() {
@@ -377,6 +429,9 @@
     $('cuenta').innerHTML = partes.join('');
   }
   $('form-carga').addEventListener('input', async e => {
+    if (e.target === FC.lectura) origenLectura = 'tablero';
+    if (e.target.closest('#lotes')) tocoLotes = true;
+    if (e.target === FC.vehiculo || e.target === FC.fecha) mostrarGps();
     if (e.target === FC.modo && FC.modo.value === 'unir') await mostrarGastos();
     actualizarCarga();
   });
@@ -392,6 +447,7 @@
       litros: Number(F.litros.value),
       insumoId: valor(F.lugar.value),
       lectura: valor(F.lectura.value),
+      origenLectura,
       lleno: F.lleno.checked,
       reinicia: F.reinicia.checked,
       loteIds: marcados('lotes'),
@@ -520,6 +576,11 @@
       abrir('medir');
     },
     reparto: abrirReparto,
+    'usar-gps'(b) {
+      FC.lectura.value = b.dataset.lectura;
+      origenLectura = 'gps';
+      actualizarCarga();
+    },
     planilla() {
       const { celda, texto, importe } = Archivos;
       const { cargas, cuarteles, desde, hasta } = estado.datos;

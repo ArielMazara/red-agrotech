@@ -1,8 +1,9 @@
-# N8N en el servidor de la nube, detrás de Cloudflare Tunnel. Ver nube/README.md.
+# N8N y el rastreo GPS en el servidor de la nube, detrás de Cloudflare Tunnel. Ver nube/README.md.
 #
 #   cd nube && docker compose up -d
 #
-# No se abre ningún puerto a internet: el túnel sale desde el servidor hacia Cloudflare.
+# No se abre ningún puerto a internet: el túnel sale desde el servidor hacia Cloudflare. La única excepción es el
+# puerto de los rastreadores GPS, cuando los haya.
 
 name: agrotech-nube
 
@@ -52,5 +53,45 @@ services:
       TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
     logging: *registros
 
+  # Recibe a los celulares (por el túnel, http://traccar:5055) y a los rastreadores.
+  traccar:
+    image: traccar/traccar:6.18.1
+    profiles: [gps]
+    restart: unless-stopped
+    depends_on:
+      - puente
+    # Se reinicia una vez por día con la base vacía: los recorridos quedan solo en AgroTech, que los borra a los 90 días.
+    entrypoint:
+      [
+        'sh',
+        '-c',
+        'rm -f data/database*; exec timeout 86400 jre/bin/java -Xmx192m -XX:+ExitOnOutOfMemoryError -jar tracker-server.jar conf/traccar.xml'
+      ]
+    ports:
+      # Solo para probar desde la misma máquina.
+      - '127.0.0.1:${GPS_PUERTO_CELULAR:-5055}:5055'
+      # Con rastreadores se abre el puerto de su modelo (https://www.traccar.org/devices/). Por ejemplo, Jimi:
+      # - '5023:5023'
+    volumes:
+      - ./traccar.xml:/opt/traccar/conf/traccar.xml:ro
+    mem_limit: 450m
+    logging: *registros
+
+  # Guarda en disco lo que llega y lo manda a AgroTech hasta que lo recibe.
+  puente:
+    image: node:22-alpine
+    profiles: [gps]
+    restart: unless-stopped
+    command: node /puente-gps.js
+    environment:
+      AGROTECH_API: ${AGROTECH_API:-https://agrotech-api-719u.onrender.com}
+      GPS_CLAVE: ${GPS_CLAVE:-}
+    volumes:
+      - ./puente-gps.js:/puente-gps.js:ro
+      - gps-datos:/datos
+    mem_limit: 120m
+    logging: *registros
+
 volumes:
   n8n-data:
+  gps-datos:
