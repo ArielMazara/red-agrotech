@@ -1,39 +1,13 @@
 // Lee y revisa lo que se manda a Riego. La factura de luz también se lee desde IVA.
 const { fallar } = require('./errores');
 const { hoy } = require('./fechas');
-const { errorFecha, errorTexto, esIdValido } = require('./validar');
+const { leerId, leerNumero, leerPeriodo, leerTexto, vacio } = require('./leer');
+const { esIdValido } = require('./validar');
 
 const MAXIMO_HORAS = 7 * 24;
 const MAXIMO_DIAS_FACTURA = 100;
 // El reloj del celular puede estar unos minutos adelantado.
 const TOLERANCIA_MS = 5 * 60000;
-
-const vacio = v => v === undefined || v === null || v === '';
-
-function leerNumero(valor, campo, { max = 1e7, cero = false, opcional = true } = {}) {
-  if (vacio(valor)) return opcional ? null : fallar(`Falta ${campo}`);
-  const n = Number(valor);
-  if (!Number.isFinite(n) || n < 0 || (n === 0 && !cero) || n > max) fallar(`${campo} no es un número válido`);
-  return n;
-}
-
-function leerFecha(valor, campo) {
-  if (vacio(valor)) fallar(`Falta ${campo}`);
-  const error = errorFecha(valor, campo);
-  if (error) fallar(error);
-  return String(valor).slice(0, 10);
-}
-
-function leerId(valor, mensaje) {
-  if (!esIdValido(valor)) fallar(mensaje);
-  return Number(valor);
-}
-
-function leerTexto(valor, max, campo) {
-  const error = errorTexto(valor, max, campo);
-  if (error) fallar(error);
-  return (valor || '').trim() || null;
-}
 
 // Un momento con su zona horaria, como lo arma toISOString() en el navegador.
 function leerMomento(valor, campo) {
@@ -44,13 +18,6 @@ function leerMomento(valor, campo) {
   if (Number.isNaN(momento.getTime())) fallar(`${campo} no es una fecha válida`);
   if (momento.getTime() > Date.now() + TOLERANCIA_MS) fallar('Un riego no puede ser futuro');
   return momento;
-}
-
-function leerPeriodo(b) {
-  const desde = leerFecha(b.desde, 'desde');
-  const hasta = leerFecha(b.hasta, 'hasta');
-  if (desde > hasta) fallar('El período termina antes de empezar');
-  return { desde, hasta };
 }
 
 function leerPozo(b) {
@@ -108,10 +75,6 @@ function leerFacturaDeLuz(b) {
 
 module.exports = {
   leerFacturaDeLuz,
-  leerFecha,
-  leerId,
-  leerNumero,
-  leerPeriodo,
   leerPeriodoFacturado,
   leerPozo,
   leerRiego

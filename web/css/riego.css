@@ -1,4 +1,4 @@
-/* Lo propio de Riego. Tablas, paneles y formularios salen de iva.css. */
+/* Lo que comparten Riego y Combustible. Tablas, paneles y formularios salen de iva.css. */
 .cabecera select {
   width: auto;
   margin: 0;
@@ -27,6 +27,9 @@
 .ahora.andando {
   border-color: var(--marca);
   background: var(--marca-suave);
+}
+.ahora progress {
+  width: min(320px, 100%);
 }
 .cifras {
   display: grid;
@@ -165,6 +168,9 @@ legend {
   justify-content: space-between;
   color: var(--tinta-2);
   font-size: 13px;
+}
+.papel.ahora > div {
+  min-width: 0;
 }
 @media (max-width: 760px) {
   .cifras {

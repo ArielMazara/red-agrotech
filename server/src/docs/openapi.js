@@ -38,6 +38,7 @@ const parteLuz = {
   type: 'object',
   properties: { loteId: { type: 'integer' }, nombre: { type: 'string' }, monto: { type: 'number' } }
 };
+const E409Carga = error('El vehículo está de baja, el gasto ya está unido a otra cosa o el mes contable está cerrado');
 const E409Riego = error('Se superpone con otro, la bomba ya está andando o la luz de esa fecha ya está facturada');
 
 const mensaje = { type: 'object', properties: { message: { type: 'string' } } };
@@ -234,6 +235,13 @@ const bienCuerpo = {
     fechaCompra: fecha,
     valorCompra: { type: 'number' },
     serviceCadaMeses: { type: 'integer', minimum: 1, maximum: 60 },
+    mideUso: {
+      type: 'string',
+      enum: ['horas', 'km'],
+      nullable: true,
+      description: 'Vacío: km un vehículo y horas el resto'
+    },
+    capacidadTanque: { type: 'number', nullable: true, description: 'Litros' },
     serviceCadaHoras: { type: 'integer', minimum: 1, description: 'Horas de bombeo, para la bomba de un pozo' },
     ultimoService: fecha,
     seguroVence: fecha,
@@ -265,6 +273,7 @@ const insumoCuerpo = {
     bienId: { type: 'integer', nullable: true, description: 'Bien de la maquinaria (completa maquina)' },
     principioActivo: { type: 'string', maxLength: 120 },
     carenciaDias: { type: 'integer', minimum: 0 },
+    capacidad: { type: 'number', nullable: true, description: 'Cuánto entra, si es el tanque de la finca' },
     stockMinimo: { type: 'number', minimum: 0, description: 'Avisa por N8N al llegar a este stock' },
     activo: { type: 'boolean' }
   }
@@ -460,6 +469,68 @@ const schemas = {
       m3: { type: 'number', nullable: true },
       costo: { type: 'number', nullable: true, description: 'Estimado, sin impuestos ni cargos fijos' },
       ahorro: { type: 'number', nullable: true, description: 'Lo que costaba menos en el horario barato' }
+    }
+  },
+  DatosCarga: {
+    type: 'object',
+    required: ['bienId', 'fecha', 'litros'],
+    properties: {
+      bienId: { type: 'integer', description: 'El vehículo, en Máquinas' },
+      fecha,
+      litros: { type: 'number' },
+      insumoId: { type: 'integer', nullable: true, description: 'El tanque de la finca. Vacío: estación de servicio' },
+      importe: { ...monto, description: 'Lo pagado en la estación: crea un gasto por cuartel' },
+      estadoPago: { type: 'string', enum: ['pagado', 'programado'] },
+      fechaPago: fecha,
+      gastoIds: { type: 'array', items: { type: 'integer' }, description: 'Gastos ya cargados, en vez de importe' },
+      lectura: { type: 'number', nullable: true, description: 'Horómetro o cuentakilómetros' },
+      lleno: { type: 'boolean', default: true, description: 'El tanque del vehículo quedó lleno' },
+      reinicia: { type: 'boolean', default: false, description: 'Se cambió el horómetro' },
+      loteIds: {
+        type: 'array',
+        items: { type: 'integer' },
+        description: 'Dónde trabajó desde la carga anterior. Vacío: todos los de la finca'
+      },
+      notas: { type: 'string', maxLength: 300, nullable: true }
+    }
+  },
+  Carga: {
+    type: 'object',
+    properties: {
+      id: { type: 'integer' },
+      bien_id: { type: 'integer' },
+      vehiculo: { type: 'string' },
+      mide: { type: 'string', enum: ['horas', 'km'] },
+      fecha,
+      litros: { type: 'number' },
+      insumo_id: { type: 'integer', nullable: true },
+      lectura: { type: 'number', nullable: true },
+      lleno: { type: 'boolean' },
+      costo: { type: 'number', nullable: true, description: 'Del tanque: litros por el precio de la última compra' },
+      lotes: { type: 'array', items: { type: 'object' } },
+      medicion: {
+        type: 'object',
+        nullable: true,
+        description: 'Desde la carga anterior con tanque lleno',
+        properties: {
+          consumo: { type: 'number', description: 'Litros por hora o cada 100 km' },
+          habitual: { type: 'number', nullable: true, description: 'Valor del medio de las 5 mediciones anteriores' },
+          desvio: { type: 'number', nullable: true },
+          raro: { type: 'boolean', description: 'Más de 20 % arriba o abajo de lo habitual' }
+        }
+      }
+    }
+  },
+  CompraCombustible: {
+    type: 'object',
+    properties: {
+      id: { type: 'integer' },
+      fecha,
+      litros: { type: 'number' },
+      total: { type: 'number' },
+      actual: { type: 'array', items: { type: 'object' }, description: 'Cuánto tiene hoy cada cuartel' },
+      segunUso: { type: 'array', items: { type: 'object' }, description: 'Cuánto le toca según las cargas' },
+      repartida: { type: 'boolean' }
     }
   },
   DatosFacturaLuz: {
@@ -3603,6 +3674,70 @@ const paths = {
       }
     }
   },
+  '/combustible': {
+    get: {
+      tags: ['Combustible'],
+      summary: 'Tanques, vehículos con su consumo, cargas, costo por cuartel y compras de un período',
+      parameters: [
+        { name: 'desde', in: 'query', schema: fecha, description: 'Si no viene, el mes actual' },
+        { name: 'hasta', in: 'query', schema: fecha }
+      ],
+      responses: {
+        200: ok('Combustible', {
+          type: 'object',
+          properties: {
+            desde: fecha,
+            hasta: fecha,
+            tanques: { type: 'array', items: { type: 'object' } },
+            vehiculos: { type: 'array', items: { type: 'object' } },
+            cargas: lista('Carga'),
+            cuarteles: { type: 'array', items: { type: 'object' } },
+            compras: lista('CompraCombustible')
+          }
+        }),
+        400: E400,
+        401: E401
+      }
+    }
+  },
+  '/combustible/cargas': {
+    post: {
+      tags: ['Combustible'],
+      summary: 'Anotar una carga',
+      description: 'Del tanque solo descuenta stock: el gasto es la compra. De una estación crea o une su gasto.',
+      requestBody: cuerpo(ref('DatosCarga')),
+      responses: { 201: ok('Carga', ref('Carga')), 400: E400, 401: E401, 404: E404, 409: E409Carga }
+    }
+  },
+  '/combustible/cargas/{id}': {
+    put: {
+      tags: ['Combustible'],
+      summary: 'Corregir una carga: se manda completa',
+      parameters: [idPath],
+      requestBody: cuerpo(ref('DatosCarga')),
+      responses: { 200: ok('Carga', ref('Carga')), 400: E400, 401: E401, 404: E404, 409: E409Carga }
+    },
+    delete: {
+      tags: ['Combustible'],
+      summary: 'Borrar una carga y el gasto que creó',
+      parameters: [idPath],
+      responses: { 200: ok('Borrada', borrado), 401: E401, 404: E404, 409: E409Carga }
+    }
+  },
+  '/combustible/compras/{id}/reparto': {
+    post: {
+      tags: ['Combustible'],
+      summary: 'Repartir el gasto de una compra entre los cuarteles donde se usó',
+      description: 'Cuenta las cargas del tanque desde esa compra hasta la siguiente. El total no cambia.',
+      parameters: [idPath],
+      responses: {
+        200: ok('Compra', ref('CompraCombustible')),
+        401: E401,
+        404: E404,
+        409: error('No tiene gasto, no hay cargas o el mes contable está cerrado')
+      }
+    }
+  },
   '/documentos': {
     get: {
       tags: ['Documentos'],
@@ -3766,6 +3901,7 @@ module.exports = {
     { name: 'IVA', description: 'Comprobantes, posición mensual estimada y cierre de períodos' },
     { name: 'Contabilidad', description: 'Plan de cuentas, libro diario, mayor, sumas y saldos y cierre mensual' },
     { name: 'Documentos', description: 'Fotos y PDF de comprobantes, contratos y extractos' },
+    { name: 'Combustible', description: 'Cargas, consumo por vehículo, costo por cuartel y tanque de la finca' },
     { name: 'Riego', description: 'Riegos por pozo, costo por cuartel, factura de luz y estado del pozo' },
     { name: 'Historial' }
   ],

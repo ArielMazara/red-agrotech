@@ -5,17 +5,10 @@ const { conBloqueo, fallar } = require('../services/iva');
 const { registrarEvento } = require('../services/historial');
 const { redondear } = require('../services/repartoGastos');
 const { hoy, fechaCorta } = require('../services/fechas');
-const { errorFecha, errorOpcion, esIdValido, validarIdParam } = require('../services/validar');
+const { esIdValido, validarIdParam } = require('../services/validar');
+const { leerFecha, leerNumero, leerPago, leerPeriodo } = require('../services/leer');
 const riego = require('../services/riego');
-const {
-  leerFacturaDeLuz,
-  leerFecha,
-  leerNumero,
-  leerPeriodo,
-  leerPeriodoFacturado,
-  leerPozo,
-  leerRiego
-} = require('../services/riegoDatos');
+const { leerFacturaDeLuz, leerPeriodoFacturado, leerPozo, leerRiego } = require('../services/riegoDatos');
 
 router.param('id', validarIdParam);
 
@@ -267,14 +260,6 @@ router.get('/reparto', async (req, res) => {
   const f = leerPeriodoFacturado(req.query);
   res.json(await riego.repartirFactura(req.productorId, { ...f, total: leerTotal(req.query.total) }));
 });
-
-function leerPago(b) {
-  const estado = b.estadoPago || 'pagado';
-  const error = errorOpcion(estado, ['pagado', 'programado'], 'estadoPago') || errorFecha(b.fechaPago, 'fechaPago');
-  if (error) fallar(error);
-  if (estado === 'programado' && !b.fechaPago) fallar('Falta la fecha de vencimiento');
-  return { estado, fecha: b.fechaPago ? String(b.fechaPago).slice(0, 10) : hoy() };
-}
 
 // Con gastoIds se une a gastos que ya estaban cargados; sin ellos, crea un gasto por cuartel.
 router.post('/facturas', async (req, res) => {

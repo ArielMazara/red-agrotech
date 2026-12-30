@@ -11,6 +11,7 @@ const { registrarEvento } = require('../services/historial');
 
 const TIPOS = ['tractor', 'implemento', 'vehiculo', 'herramienta', 'instalacion', 'otro'];
 const ESTADOS = ['bueno', 'reparacion', 'baja'];
+const MIDE_USO = ['horas', 'km'];
 
 router.param('id', validarIdParam);
 
@@ -56,13 +57,23 @@ function leerBien(body, parcial = false) {
     if (!Number.isInteger(n) || n < min || n > max) return { error: `${campo} no es un número válido` };
     datos[columna] = n;
   }
-  if (viene('valorCompra')) {
-    if (body.valorCompra === null || body.valorCompra === '') datos.valor_compra = null;
-    else {
-      const n = Number(body.valorCompra);
-      if (!Number.isFinite(n) || n <= 0 || n >= 1e12) return { error: 'valorCompra debe ser mayor a 0' };
-      datos.valor_compra = n;
+  for (const [campo, columna, max] of [
+    ['valorCompra', 'valor_compra', 1e12],
+    ['capacidadTanque', 'capacidad_tanque', 1e5]
+  ]) {
+    if (!viene(campo)) continue;
+    if (body[campo] === null || body[campo] === '') {
+      datos[columna] = null;
+      continue;
     }
+    const n = Number(body[campo]);
+    if (!Number.isFinite(n) || n <= 0 || n >= max) return { error: `${campo} debe ser mayor a 0` };
+    datos[columna] = n;
+  }
+  if (viene('mideUso')) {
+    const e = body.mideUso ? errorOpcion(body.mideUso, MIDE_USO, 'mideUso') : null;
+    if (e) return { error: e };
+    datos.mide_uso = body.mideUso || null;
   }
   for (const [campo, columna] of [
     ['fechaCompra', 'fecha_compra'],
@@ -92,6 +103,7 @@ async function bienesDe(productorId, id = null) {
   const { rows } = await db.query(
     `SELECT b.id, b.finca_id, f.nombre AS finca, b.nombre, b.tipo, b.marca, b.modelo, b.anio, b.serie, b.cantidad,
             b.estado, b.fecha_compra, b.valor_compra, b.notas, b.service_cada_meses, b.service_cada_horas, b.ultimo_service,
+            b.mide_uso, b.capacidad_tanque::float,
             b.seguro_vence, b.patente_vence, ${HORAS_DE_USO} AS horas_uso,
             CASE WHEN b.service_cada_meses IS NOT NULL AND b.ultimo_service IS NOT NULL
                  THEN (b.ultimo_service + make_interval(months => b.service_cada_meses))::date END AS proximo_service,
@@ -155,6 +167,13 @@ router.patch('/:id', async (req, res) => {
 // Borra el bien con su historial de services y los gastos que armaron. Los repuestos quedan en el
 // stock, sin bien. Para lo que se vendió o se rompió conviene "de baja", que guarda la historia.
 router.delete('/:id', async (req, res) => {
+  const { rows: cargas } = await db.query(
+    'SELECT 1 FROM cargas_combustible WHERE bien_id = $1 AND productor_id = $2 LIMIT 1',
+    [Number(req.params.id), req.productorId]
+  );
+  if (cargas.length) {
+    return res.status(409).json({ error: 'Tiene cargas de combustible: dalo de baja en vez de borrarlo' });
+  }
   const { rows } = await db.query('DELETE FROM bienes WHERE id = $1 AND productor_id = $2 RETURNING id', [
     Number(req.params.id),
     req.productorId

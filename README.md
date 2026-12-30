@@ -305,6 +305,7 @@ Probado end-to-end (Postgres real vía Docker): registro → login → gastos �
 | `config_facturacion`, `conexiones_arca`, `clientes_fiscales`, `facturas` | Facturación ARCA: datos del emisor, certificados cifrados, clientes y facturas con su CAE (ver [migración 017](server/migrations/017-facturacion.sql)) |
 | `documentos` | Fotos y PDF: datos, movimiento al que corresponden y dónde está el archivo (ver [migración 018](server/migrations/018-documentos.sql)) |
 | `pozos`, `tarifas_riego`, `riegos`, `riego_lotes`, `facturas_luz`, `factura_luz_lotes`, `mediciones_pozo` | Riego: pozos, precio de la luz, riegos por cuartel, facturas repartidas y mediciones (ver [migración 019](server/migrations/019-riego.sql)) |
+| `cargas_combustible`, `carga_combustible_lotes` | Combustible: cargas de cada vehículo y los cuarteles donde trabajó (ver [migración 020](server/migrations/020-combustible.sql)) |
 | `envios` | Envíos de materia prima a la fábrica o la bodega, con su DTV-e y los kg de balanza (ver [migración 002](server/migrations/002-envios.sql)) |
 
 El esquema completo está en [`server/schema.sql`](server/schema.sql).
@@ -783,6 +784,20 @@ Para empezar: agregar el pozo y cargar el precio del kWh de la factura.
 
 El diseño está en [`docs/diseno/modulo-riego.md`](docs/diseno/modulo-riego.md) y las decisiones en el [ADR 0015](docs/adr/0015-riego.md).
 
+## ⛽ Módulo Combustible
+
+Pantalla `combustible.html`: cuánto consume cada vehículo, cuánto costó y en qué cuartel se usó.
+
+- **Anotar carga:** vehículo, litros y horómetro o kilómetros. Sale del tanque de la finca o de una estación de servicio.
+- **Gastos:** el del tanque es la compra, que se carga en Stock; una carga no crea otro. La de estación crea el suyo o se une a uno ya cargado.
+- **Consumo:** de tanque lleno a tanque lleno. Si se aparta más de 20 % de lo habitual del vehículo, lo marca y avisa por N8N.
+- **Repartir según el uso:** pasa el gasto de una compra a los cuarteles donde se usó, sin cambiar el total.
+- **Medir el tanque:** compara lo que hay con lo que debería haber.
+
+Las horas y los kilómetros se anotan a mano hasta que esté el módulo GPS.
+
+El diseño está en [`docs/diseno/modulo-combustible.md`](docs/diseno/modulo-combustible.md) y las decisiones en el [ADR 0016](docs/adr/0016-combustible.md).
+
 ## 📷 Escaneo de Facturas con IA
 
 Desde `gastos.html` (Cargar Gasto), el botón **"Escanear factura"** abre la cámara del celular, le saca una foto al ticket/factura y la manda al backend. Ahí, `server/src/services/facturas.js` se la pasa a **Claude Haiku 4.5** (API de Anthropic, con visión) pidiéndole que devuelva un JSON con un ítem por cada producto o servicio distinto de la factura — porque pueden pertenecer a cuarteles distintos. El productor revisa la lista (puede editar concepto/monto, sacar ítems mal leídos) y le asigna un cuartel a cada uno antes de confirmar; ahí recién se crea un gasto por línea vía `POST /api/gastos`.
@@ -833,7 +848,7 @@ La sección "Red de Productores" (`red.html`) lista alertas y ofertas de interca
 
 ## 🗺️ Hoja de ruta (Práctica Supervisada 2027)
 
-Estos módulos se construyen durante la práctica, de enero a marzo de 2027. Los de IVA, Contabilidad, Facturación ARCA, Documentos y Riego por pozo ya están programados y falta validarlos con el contador; los demás todavía no.
+Estos módulos se construyen durante la práctica, de enero a marzo de 2027. Los de IVA, Contabilidad, Facturación ARCA, Documentos, Riego por pozo y Combustible ya están programados y falta validarlos con el contador; los demás todavía no.
 
 | Ariel Mazara: gestión contable y operativa | Agustina Zuniga: trazabilidad y comercialización |
 |--------------------------------------------|--------------------------------------------------|
@@ -841,9 +856,9 @@ Estos módulos se construyen durante la práctica, de enero a marzo de 2027. Los
 | Plan de cuentas y libro diario (programado) | Uso sin conexión en la finca |
 | Facturación electrónica con ARCA (programado) | Lotes de elaboración con costos reales |
 | Carga de documentos en la nube (programado) | Stock de producto terminado |
-| Riego por pozo | Marca propia y etiqueta |
+| Riego por pozo (programado) | Marca propia y etiqueta |
 | Rastreo GPS de vehículos | Cobro con Mercado Pago |
-| Control de combustible (control con GPS) | Control de combustible (carga del chofer) |
+| Control de combustible (programado; falta conectarlo al GPS) | Control de combustible (carga del chofer) |
 | Migración a servicios pagos en la nube | |
 
 AgroTech nunca pide ni guarda la clave fiscal. Los cambios se van anotando en el [CHANGELOG](CHANGELOG.md).

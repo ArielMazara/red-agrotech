@@ -223,6 +223,12 @@ const AgroAPI = (function () {
     crearFacturaLuz: datos => post('/riego/facturas', datos),
     borrarFacturaLuz: id => del(`/riego/facturas/${id}`),
 
+    getCombustible: (desde, hasta) => get(`/combustible?desde=${desde}&hasta=${hasta}`),
+    crearCarga: datos => post('/combustible/cargas', datos),
+    corregirCarga: (id, datos) => put(`/combustible/cargas/${id}`, datos),
+    borrarCarga: id => del(`/combustible/cargas/${id}`),
+    repartirCompra: id => post(`/combustible/compras/${id}/reparto`, {}),
+
     getConfigContable: () => get('/contabilidad/config'),
     guardarConfigContable: datos => put('/contabilidad/config', datos),
     getCuentas: () => get('/contabilidad/cuentas'),

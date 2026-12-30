@@ -58,7 +58,8 @@ router.get('/exportar', async (req, res) => {
     tarifasRiego,
     medicionesPozo,
     riegos,
-    facturasLuz
+    facturasLuz,
+    cargasCombustible
   ] = await Promise.all([
     consulta('SELECT id, nombre, email, telefono, zona, cultivo_principal, creado_en FROM productores WHERE id = $1'),
     consulta('SELECT * FROM fincas WHERE productor_id = $1 ORDER BY id'),
@@ -131,6 +132,11 @@ router.get('/exportar', async (req, res) => {
       `SELECT f.*, (SELECT json_agg(json_build_object('lote_id', l.lote_id, 'monto', l.monto))
                     FROM factura_luz_lotes l WHERE l.factura_id = f.id) AS reparto
        FROM facturas_luz f WHERE f.productor_id = $1 ORDER BY f.desde`
+    ),
+    consulta(
+      `SELECT c.*, (SELECT json_agg(json_build_object('lote_id', l.lote_id, 'superficie', l.superficie))
+                    FROM carga_combustible_lotes l WHERE l.carga_id = c.id) AS cuarteles
+       FROM cargas_combustible c WHERE c.productor_id = $1 ORDER BY c.fecha, c.id`
     )
   ]);
 
@@ -191,7 +197,8 @@ router.get('/exportar', async (req, res) => {
       })),
       riegos,
       facturasDeLuz: facturasLuz
-    }
+    },
+    cargasDeCombustible: cargasCombustible
   });
 });
 

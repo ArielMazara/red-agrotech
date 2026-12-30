@@ -8,8 +8,13 @@ const { hoy } = require('../services/fechas');
 
 const ESTADOS = ['pagado', 'programado'];
 const MEDIOS = ['banco', 'efectivo'];
-// El reparto de la factura quedaría distinto en Riego y en Gastos.
-const DE_FACTURA_LUZ = 'Es parte de una factura de luz repartida: para cambiarlo, borrá primero esa factura en Riego';
+// El reparto quedaría distinto en Riego o en Combustible que en Gastos.
+const errorRepartido = g =>
+  g.factura_luz_id
+    ? 'Es parte de una factura de luz repartida: para cambiarlo, borrá primero esa factura en Riego'
+    : g.carga_combustible_id
+      ? 'Es de una carga de combustible: corregila o borrala en Combustible'
+      : null;
 const errorMedio = medio => (medio ? errorOpcion(medio, MEDIOS, 'medioPago') : null);
 
 router.use(validarFiltrosId('fincaId', 'loteId'));
@@ -38,7 +43,7 @@ router.get('/', async (req, res) => {
   }
 
   const { rows } = await db.query(
-    `SELECT g.id, g.lote_id, g.concepto, g.monto, g.estado, g.fecha, g.medio_pago, g.pagado_en, g.creado_en, g.movimiento_stock_id, g.comprobante_id, g.factura_luz_id FROM gastos g ${join}
+    `SELECT g.id, g.lote_id, g.concepto, g.monto, g.estado, g.fecha, g.medio_pago, g.pagado_en, g.creado_en, g.movimiento_stock_id, g.comprobante_id, g.factura_luz_id, g.carga_combustible_id FROM gastos g ${join}
      WHERE ${condiciones.join(' AND ')} ORDER BY g.creado_en DESC`,
     params
   );
@@ -94,7 +99,7 @@ router.patch('/:id', async (req, res) => {
   if (!Number.isInteger(id) || id <= 0) return res.status(404).json({ error: 'Gasto no encontrado' });
 
   const { rows: actual } = await db.query(
-    'SELECT lote_id, concepto, monto, estado, fecha, medio_pago, pagado_en, factura_luz_id FROM gastos WHERE id = $1 AND productor_id = $2',
+    'SELECT lote_id, concepto, monto, estado, fecha, medio_pago, pagado_en, factura_luz_id, carga_combustible_id FROM gastos WHERE id = $1 AND productor_id = $2',
     [id, req.productorId]
   );
   if (actual.length === 0) return res.status(404).json({ error: 'Gasto no encontrado' });
@@ -112,8 +117,8 @@ router.patch('/:id', async (req, res) => {
     pagadoEn = req.body.pagadoEn || g.pagado_en || hoy();
   }
 
-  if (g.factura_luz_id && (loteId !== g.lote_id || monto !== Number(g.monto))) {
-    return res.status(409).json({ error: DE_FACTURA_LUZ });
+  if (errorRepartido(g) && (loteId !== g.lote_id || monto !== Number(g.monto))) {
+    return res.status(409).json({ error: errorRepartido(g) });
   }
   if (!concepto) return res.status(400).json({ error: 'El concepto no puede quedar vacío' });
   if (!Number.isFinite(monto) || monto <= 0) return res.status(400).json({ error: 'El monto debe ser mayor a 0' });
@@ -145,11 +150,11 @@ router.delete('/:id', async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id) || id <= 0) return res.status(404).json({ error: 'Gasto no encontrado' });
 
-  const { rows: unido } = await db.query(
-    'SELECT 1 FROM gastos WHERE id = $1 AND productor_id = $2 AND factura_luz_id IS NOT NULL',
+  const { rows: actual } = await db.query(
+    'SELECT factura_luz_id, carga_combustible_id FROM gastos WHERE id = $1 AND productor_id = $2',
     [id, req.productorId]
   );
-  if (unido.length) return res.status(409).json({ error: DE_FACTURA_LUZ });
+  if (actual[0] && errorRepartido(actual[0])) return res.status(409).json({ error: errorRepartido(actual[0]) });
   const { rows } = await db.query(
     'DELETE FROM gastos WHERE id = $1 AND productor_id = $2 RETURNING id, lote_id, concepto, monto',
     [id, req.productorId]

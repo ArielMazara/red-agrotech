@@ -27,6 +27,7 @@
   <h2>Finca</h2>
   <a href="campo.html" aria-current="page">Campo</a>
   <a href="riego.html">Riego</a>
+  <a href="combustible.html">Combustible</a>
   <a href="envios.html">Envíos</a>
   <a href="ventas.html">Ventas</a>
   <h2>Comunidad</h2>
@@ -331,6 +332,10 @@
             </div>
             <p class="form-hint" style="margin-top:-6px;margin-bottom:10px;">Te avisa por N8N 15 días antes del service y 30 días antes del seguro y la patente.</p>
           </div>
+          <div class="grid-2" id="b-caja-combustible">
+            <div class="form-group"><label class="form-label" for="b-mide">El consumo se mide en</label><select class="form-select" id="b-mide"><option value="">Lo habitual para su tipo</option><option value="horas">Litros por hora</option><option value="km">Litros cada 100 km</option></select></div>
+            <div class="form-group"><label class="form-label" for="b-tanque">Tanque de combustible (litros)</label><input type="number" class="form-input" id="b-tanque" min="0" step="any" placeholder="Opcional"></div>
+          </div>
           <div class="form-group"><label class="form-label" for="b-notas">Notas</label><textarea class="form-input" id="b-notas" rows="2" maxlength="500"></textarea></div>
           <div class="acciones">
             <button type="submit" class="btn btn-sm btn-primary" id="btn-guardar-bien">Agregar</button>
@@ -387,12 +392,12 @@
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.js"></script>
 <script src="js/util.js?v=1"></script>
-<script src="js/api.js?v=33"></script>
+<script src="js/api.js?v=34"></script>
 <script src="js/icons.js?v=4"></script>
 <script src="js/shared.js?v=18"></script>
 <script src="js/campo-cosecha.js?v=4"></script>
-<script src="js/campo-stock.js?v=6"></script>
-<script src="js/campo-maquinaria.js?v=4"></script>
+<script src="js/campo-stock.js?v=7"></script>
+<script src="js/campo-maquinaria.js?v=5"></script>
 <script src="js/paginas/campo.js?v=3"></script>
 </body>
 </html>
