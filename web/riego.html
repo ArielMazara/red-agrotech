@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12251e">
+  <title>AgroTech — Riego</title>
+  <link rel="manifest" href="manifest.json?v=2">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="css/tema.css?v=2">
+  <link rel="stylesheet" href="css/iva.css?v=6">
+  <link rel="stylesheet" href="css/riego.css?v=1">
+</head>
+<body>
+<nav class="lateral" aria-label="Menú principal">
+  <div class="logo">AgroTech</div>
+  <a href="index.html">Inicio</a>
+  <h2>Finanzas</h2>
+  <a href="gastos.html">Gastos</a>
+  <a href="ingresos.html">Ingresos</a>
+  <a href="balance.html">Balance</a>
+  <a href="facturas.html">Facturas</a>
+  <a href="iva.html">IVA</a>
+  <a href="contabilidad.html">Contabilidad</a>
+  <a href="documentos.html">Documentos</a>
+  <a href="inversiones.html">Inversiones</a>
+  <h2>Finca</h2>
+  <a href="campo.html">Campo</a>
+  <a href="riego.html" aria-current="page">Riego</a>
+  <a href="envios.html">Envíos</a>
+  <a href="ventas.html">Ventas</a>
+  <h2>Comunidad</h2>
+  <a href="red.html">Red de productores</a>
+  <h2>Cuenta</h2>
+  <a href="n8n.html">WhatsApp y email</a>
+  <a href="configuracion.html">Configuración</a>
+</nav>
+
+<main>
+  <p class="aviso" id="error-carga" role="alert" hidden></p>
+
+  <div id="ver-riego" hidden>
+    <header class="cabecera"><h1>Riego</h1><select id="temporada" aria-label="Temporada"></select>
+      <div class="acciones" id="acciones-riego"><button type="button" class="btn" data-accion="pozo">Pozo y bomba</button><button type="button" class="btn" data-accion="factura">Cargar factura de luz</button><button type="button" class="btn" data-accion="pasado">Anotar uno pasado</button></div></header>
+    <div class="papel vacio" id="sin-pozo" hidden><p>Para anotar riegos, primero cargá tu pozo.</p><br><button type="button" class="btn p" data-accion="nuevo-pozo">Agregar pozo</button></div>
+    <div id="con-pozo">
+      <div id="ahora"></div>
+      <dl class="papel cifras" id="cifras"></dl>
+      <div class="dos">
+        <div>
+          <section><h2 class="t">Costo por cuartel</h2><div class="papel rueda" id="cuarteles"></div></section>
+          <section><div class="titulo-lista"><h2 class="t">Riegos</h2><button type="button" class="enlace" data-accion="planilla" id="btn-planilla">Descargar planilla</button></div><div class="papel rueda" id="riegos"></div></section>
+        </div>
+        <div>
+          <section><h2 class="t">Para revisar</h2><ul class="papel pend" id="pendientes"></ul></section>
+          <section><h2 class="t">Facturas de luz</h2><ul class="papel pend" id="facturas"></ul></section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="ver-pozo" hidden>
+    <header class="cabecera"><h1>Pozo y bomba</h1><select id="elegir-pozo" aria-label="Pozo"></select>
+      <div class="acciones"><button type="button" class="btn" data-accion="nuevo-pozo">Agregar otro pozo</button><button type="button" class="btn" data-accion="volver">Volver a Riego</button></div></header>
+    <div class="dos">
+      <div>
+        <section><div class="titulo-lista"><h2 class="t">Precio de la luz</h2><button type="button" class="enlace" data-accion="tarifa">Cargar precio</button></div><div class="papel rueda" id="tarifas"></div></section>
+        <section><div class="titulo-lista"><h2 class="t">Mediciones</h2><button type="button" class="enlace" data-accion="medicion">Anotar medición</button></div><div class="papel rueda" id="mediciones"></div></section>
+      </div>
+      <div>
+        <section><h2 class="t">Service de la bomba</h2><div class="papel interior" id="service"></div></section>
+        <section><h2 class="t">Datos</h2><div class="papel interior" id="datos-pozo"></div></section>
+      </div>
+    </div>
+  </div>
+</main>
+
+<nav class="inferior" aria-label="Menú">
+  <a href="index.html">Inicio</a>
+  <a href="gastos.html">Gastos</a>
+  <a href="ingresos.html">Ingresos</a>
+  <a href="iva.html">IVA</a>
+  <a href="configuracion.html" aria-current="page">Más</a>
+</nav>
+
+<dialog id="dlg-riego" class="panel" aria-labelledby="titulo-riego"><form id="form-riego" novalidate>
+  <div class="cabecera" style="margin:0"><h2 id="titulo-riego" style="font-size:20px;font-weight:600"></h2><button type="button" class="btn" data-cerrar style="margin-left:auto">Cancelar</button></div>
+  <label id="caja-pozo">Pozo<select name="pozo"></select></label>
+  <fieldset id="cuales"><legend>Qué cuarteles</legend><div id="lotes"></div></fieldset>
+  <div class="fila"><label>Empieza<input name="inicio" type="datetime-local"></label><label data-fin>Termina<input name="fin" type="datetime-local"></label></div>
+  <div class="fila"><label>Medidor al empezar<input name="lecturaInicial" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Opcional"></label><label data-fin>Medidor al terminar<input name="lecturaFinal" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Opcional"></label></div>
+  <label>Notas (opcional)<input name="notas" maxlength="300" autocomplete="off"></label>
+  <div class="cuadro" id="cuenta" aria-live="polite"></div>
+  <p class="error" role="alert"></p>
+  <div class="pie"><button type="button" class="btn peligro" data-accion="borrar-riego" id="btn-borrar-riego">Borrar</button><button class="btn p"></button></div>
+</form></dialog>
+
+<dialog id="dlg-factura" class="panel" aria-labelledby="titulo-factura"><form id="form-factura" novalidate>
+  <div class="cabecera" style="margin:0"><h2 id="titulo-factura" style="font-size:20px;font-weight:600">Factura de luz</h2><button type="button" class="btn" data-cerrar style="margin-left:auto">Cancelar</button></div>
+  <p class="nota">Si la factura suma crédito fiscal, cargala en <a class="enlace" href="iva.html">IVA</a> con «Repartir según el riego»: queda también acá.</p>
+  <label id="caja-pozo-factura">Pozo<select name="pozo"></select></label>
+  <div class="fila"><label>Consumo desde<input name="desde" type="date"></label><label>Hasta<input name="hasta" type="date"></label></div>
+  <label>En tus gastos<select name="modo"><option value="crear">Crear un gasto por cuartel</option><option value="unir">Ya cargué el gasto</option></select></label>
+  <div class="lista-unir" id="gastos-luz" hidden></div>
+  <div class="fila"><label>Total<input name="total" type="number" min="0" step="0.01" inputmode="decimal"></label><label>kWh facturados<input name="kwh" type="number" min="0" step="0.01" inputmode="decimal"></label></div>
+  <div class="fila" id="caja-pago"><label>Pago<select name="estadoPago"><option value="pagado">Pagada</option><option value="programado">A pagar</option></select></label><label><span id="rotulo-pago">Fecha de pago</span><input name="fechaPago" type="date"></label></div>
+  <p class="aviso" id="falta" style="margin:0" hidden></p>
+  <div id="reparto"></div>
+  <p class="error" role="alert"></p>
+  <div class="pie"><button class="btn p">Guardar factura</button></div>
+</form></dialog>
+
+<dialog id="dlg-pozo" class="panel" aria-labelledby="titulo-pozo"><form id="form-pozo" novalidate>
+  <div class="cabecera" style="margin:0"><h2 id="titulo-pozo" style="font-size:20px;font-weight:600"></h2><button type="button" class="btn" data-cerrar style="margin-left:auto">Cancelar</button></div>
+  <div class="fila"><label>Nombre<input name="nombre" maxlength="80" autocomplete="off"></label><label>Finca<select name="finca"></select></label></div>
+  <label>Bomba<select name="bomba"></select></label>
+  <label>Consumo de la bomba (kW)<input name="kw" type="number" min="0" step="0.01" inputmode="decimal"></label>
+  <div class="cuadro">
+    <b>Medir el consumo real</b>
+    <p class="nota">Anotá el medidor, dejá la bomba andando y volvé a anotarlo.</p>
+    <div class="fila"><label>Primera lectura<input name="l1" type="number" min="0" step="0.01" inputmode="decimal"></label><label>Segunda lectura<input name="l2" type="number" min="0" step="0.01" inputmode="decimal"></label></div>
+    <label>Minutos entre las dos<input name="minutos" type="number" min="1" step="1" inputmode="numeric"></label>
+  </div>
+  <p class="nota">Si todavía no lo mediste, poné la potencia de la chapa. 1 HP son 0,75 kW.</p>
+  <div class="fila"><label>Caudal (m³ por hora)<input name="caudal" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Opcional"></label><label>N.º de perforación<input name="perforacion" maxlength="40" placeholder="Opcional" autocomplete="off"></label></div>
+  <p class="nota" id="nota-pozo">El consumo y el caudal nuevos valen también para los riegos que no tienen factura.</p>
+  <p class="error" role="alert"></p>
+  <div class="pie"><button type="button" class="btn peligro" data-accion="borrar-pozo" id="btn-borrar-pozo">Borrar</button><button class="btn p">Guardar pozo</button></div>
+</form></dialog>
+
+<dialog id="dlg-tarifa" class="panel" aria-labelledby="titulo-tarifa"><form id="form-tarifa" novalidate>
+  <div class="cabecera" style="margin:0"><h2 id="titulo-tarifa" style="font-size:20px;font-weight:600">Precio de la luz</h2><button type="button" class="btn" data-cerrar style="margin-left:auto">Cancelar</button></div>
+  <p class="nota">Copialo de tu factura. En Mendoza lo fija el EPRE y cambia varias veces por año.</p>
+  <label>Vale desde<input name="desde" type="date"></label>
+  <div class="fila"><label>Horario caro ($ por kWh)<input name="alta" type="number" min="0" step="0.0001" inputmode="decimal"></label><label>Horario barato ($ por kWh)<input name="baja" type="number" min="0" step="0.0001" inputmode="decimal"></label></div>
+  <div class="fila"><label>El caro empieza (hora)<input name="de" type="number" min="0" max="23" step="1" inputmode="numeric"></label><label>Y termina (hora)<input name="a" type="number" min="1" max="24" step="1" inputmode="numeric"></label></div>
+  <p class="error" role="alert"></p>
+  <div class="pie"><button class="btn p">Guardar precio</button></div>
+</form></dialog>
+
+<dialog id="dlg-medicion" class="panel" aria-labelledby="titulo-medicion"><form id="form-medicion" novalidate>
+  <div class="cabecera" style="margin:0"><h2 id="titulo-medicion" style="font-size:20px;font-weight:600">Anotar medición</h2><button type="button" class="btn" data-cerrar style="margin-left:auto">Cancelar</button></div>
+  <label>Fecha<input name="fecha" type="date"></label>
+  <div class="fila"><label>Agua, bomba parada (m)<input name="nivelParada" type="number" min="0" step="0.01" inputmode="decimal"></label><label>Agua, bomba andando (m)<input name="nivelAndando" type="number" min="0" step="0.01" inputmode="decimal"></label></div>
+  <div class="fila"><label>Caudal (m³ por hora)<input name="caudal" type="number" min="0" step="0.01" inputmode="decimal"></label><label>Amperes<input name="amperes" type="number" min="0" step="0.01" inputmode="decimal"></label></div>
+  <p class="nota">Cargá lo que hayas medido. El nivel son los metros desde la boca del pozo hasta el agua.</p>
+  <p class="error" role="alert"></p>
+  <div class="pie"><button class="btn p">Guardar medición</button></div>
+</form></dialog>
+
+<dialog id="dlg-confirmar" class="caja" aria-labelledby="titulo-confirmar"><form method="dialog">
+  <h2 id="titulo-confirmar" style="font-size:18px;font-weight:600"></h2>
+  <p class="nota" id="texto-confirmar"></p>
+  <div class="acciones"><button class="btn" value="no">Cancelar</button><button class="btn p" value="si" id="si-confirmar"></button></div>
+</form></dialog>
+
+<script src="js/util.js?v=1"></script>
+<script src="js/api.js?v=33"></script>
+<script src="js/icons.js?v=4"></script>
+<script src="js/shared.js?v=18"></script>
+<script src="js/contable.js?v=1"></script>
+<script src="js/archivos.js?v=1"></script>
+<script src="js/paginas/riego.js?v=1"></script>
+</body>
+</html>

@@ -53,7 +53,12 @@ router.get('/exportar', async (req, res) => {
     asientos,
     lineasAsiento,
     periodosContables,
-    documentos
+    documentos,
+    pozos,
+    tarifasRiego,
+    medicionesPozo,
+    riegos,
+    facturasLuz
   ] = await Promise.all([
     consulta('SELECT id, nombre, email, telefono, zona, cultivo_principal, creado_en FROM productores WHERE id = $1'),
     consulta('SELECT * FROM fincas WHERE productor_id = $1 ORDER BY id'),
@@ -109,6 +114,23 @@ router.get('/exportar', async (req, res) => {
       `SELECT id, tipo, fecha, cuit, nombre, detalle, archivo, formato, tamano, comprobante_id, gasto_id, ingreso_id,
               envio_id, certificacion_id, creado_en
        FROM documentos WHERE productor_id = $1 ORDER BY fecha, id`
+    ),
+    consulta('SELECT * FROM pozos WHERE productor_id = $1 ORDER BY id'),
+    consulta(
+      'SELECT t.* FROM tarifas_riego t JOIN pozos p ON p.id = t.pozo_id WHERE p.productor_id = $1 ORDER BY t.desde'
+    ),
+    consulta(
+      'SELECT m.* FROM mediciones_pozo m JOIN pozos p ON p.id = m.pozo_id WHERE p.productor_id = $1 ORDER BY m.fecha, m.id'
+    ),
+    consulta(
+      `SELECT r.*, (SELECT json_agg(json_build_object('lote_id', l.lote_id, 'superficie', l.superficie))
+                    FROM riego_lotes l WHERE l.riego_id = r.id) AS cuarteles
+       FROM riegos r WHERE r.productor_id = $1 ORDER BY r.inicio`
+    ),
+    consulta(
+      `SELECT f.*, (SELECT json_agg(json_build_object('lote_id', l.lote_id, 'monto', l.monto))
+                    FROM factura_luz_lotes l WHERE l.factura_id = f.id) AS reparto
+       FROM facturas_luz f WHERE f.productor_id = $1 ORDER BY f.desde`
     )
   ]);
 
@@ -160,7 +182,16 @@ router.get('/exportar', async (req, res) => {
       asientos: asientos.map(a => ({ ...a, lineas: lineasAsiento.filter(l => l.asiento_id === a.id) })),
       mesesCerrados: periodosContables
     },
-    documentos
+    documentos,
+    riego: {
+      pozos: pozos.map(p => ({
+        ...p,
+        tarifas: tarifasRiego.filter(t => t.pozo_id === p.id),
+        mediciones: medicionesPozo.filter(m => m.pozo_id === p.id)
+      })),
+      riegos,
+      facturasDeLuz: facturasLuz
+    }
   });
 });
 

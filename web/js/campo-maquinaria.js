@@ -47,9 +47,15 @@ document.addEventListener('DOMContentLoaded', async function () {
     return `<p class="form-hint" style="color:${color};">${que} ${AT.formatDate(f)}${d < 0 ? ' (vencido)' : d === 0 ? ' (hoy)' : ` (en ${d} días)`}</p>`;
   }
 
+  // La bomba de un pozo lleva service por horas: avisa al 90 %, igual que N8N.
+  const cercaPorHoras = b => b.service_cada_horas && b.horas_uso >= b.service_cada_horas * 0.9;
+  const horasDeBombeo = b =>
+    `${Math.floor(b.horas_uso).toLocaleString('es-AR')} de ${b.service_cada_horas.toLocaleString('es-AR')} horas de bombeo`;
+
   function renderAvisos() {
     const avisos = [];
     for (const b of bienes.filter(x => x.estado !== 'baja')) {
+      if (cercaPorHoras(b)) avisos.push(`${escapeHtml(b.nombre)}: ${horasDeBombeo(b)}`);
       for (const [f, que, antes] of [
         [b.proximo_service, 'service', 15],
         [b.seguro_vence, 'seguro', 30],
@@ -80,6 +86,7 @@ document.addEventListener('DOMContentLoaded', async function () {
           ${datos.length ? `<p class="form-hint">${datos.map(escapeHtml).join(' · ')}</p>` : ''}
           ${b.ultimo_service ? `<p class="form-hint">Último service: ${AT.formatDate(b.ultimo_service)}${b.service_cada_meses ? ` · cada ${b.service_cada_meses} meses` : ''}</p>` : b.service_cada_meses ? '<p class="form-hint">Cargá el último service para calcular el próximo.</p>' : ''}
           ${fechaConAviso(b.proximo_service, 'Próximo service:', 15)}
+          ${b.service_cada_horas ? `<p class="form-hint"${cercaPorHoras(b) ? ' style="color:var(--warning-600);"' : ''}>Desde el último service: ${horasDeBombeo(b)}</p>` : ''}
           ${fechaConAviso(b.seguro_vence, 'Seguro vence el', 30)}
           ${fechaConAviso(b.patente_vence, 'Patente / VTV vence el', 30)}
           ${gastado ? `<p class="form-hint">Últimos 12 meses: ${plata(gastado)} (repuestos ${plata(b.gasto_repuestos)}, services ${plata(b.gasto_services)})</p>` : ''}
@@ -256,6 +263,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     'b-fecha-compra': 'fecha_compra',
     'b-valor': 'valor_compra',
     'b-service-cada': 'service_cada_meses',
+    'b-service-horas': 'service_cada_horas',
     'b-ultimo-service': 'ultimo_service',
     'b-seguro': 'seguro_vence',
     'b-patente': 'patente_vence',
@@ -276,7 +284,7 @@ document.addEventListener('DOMContentLoaded', async function () {
               : id === 'b-estado'
                 ? 'bueno'
                 : ''
-          : /fecha|service$|vence/.test(col) && col !== 'service_cada_meses'
+          : /fecha|service$|vence/.test(col) && !col.startsWith('service_cada')
             ? String(v).slice(0, 10)
             : v;
     }
@@ -309,6 +317,7 @@ document.addEventListener('DOMContentLoaded', async function () {
       fechaCompra: valor('b-fecha-compra') || null,
       valorCompra: valor('b-valor') || null,
       serviceCadaMeses: valor('b-service-cada') || null,
+      serviceCadaHoras: valor('b-service-horas') || null,
       ultimoService: valor('b-ultimo-service') || null,
       seguroVence: valor('b-seguro') || null,
       patenteVence: valor('b-patente') || null,
@@ -326,9 +335,11 @@ document.addEventListener('DOMContentLoaded', async function () {
     }
   });
   $('b-tipo').addEventListener('change', () => {
-    // A las herramientas no se les hace service ni tienen patente.
-    const conService = !['herramienta', 'instalacion'].includes(valor('b-tipo'));
-    $('b-mantenimiento').style.display = conService ? '' : 'none';
+    // Una herramienta no lleva service. Una instalación (la bomba) sí, pero no tiene patente.
+    const instalacion = valor('b-tipo') === 'instalacion';
+    $('b-mantenimiento').style.display = valor('b-tipo') === 'herramienta' ? 'none' : '';
+    $('b-caja-horas').style.display = instalacion ? '' : 'none';
+    $('b-caja-vencimientos').style.display = instalacion ? 'none' : '';
   });
 
   await cargar();

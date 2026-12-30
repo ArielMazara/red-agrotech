@@ -1,0 +1,194 @@
+/* Lo propio de Riego. Tablas, paneles y formularios salen de iva.css. */
+.cabecera select {
+  width: auto;
+  margin: 0;
+}
+.ahora {
+  padding: 20px 22px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 28px;
+  align-items: center;
+  margin-bottom: 28px;
+}
+.ahora p {
+  color: var(--tinta-2);
+  font-size: 14px;
+}
+.ahora b {
+  font-size: 18px;
+  font-weight: 600;
+  display: block;
+}
+.ahora .btn {
+  margin-left: auto;
+  padding: 13px 24px;
+}
+.ahora.andando {
+  border-color: var(--marca);
+  background: var(--marca-suave);
+}
+.cifras {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-bottom: 28px;
+}
+.cifras div {
+  padding: 16px 18px;
+  border-left: 1px solid var(--linea);
+}
+.cifras div:first-child {
+  border: 0;
+}
+.cifras dt {
+  color: var(--tinta-2);
+  font-size: 14px;
+}
+.cifras dd {
+  margin: 2px 0 0;
+  font-size: 21px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.cifras small {
+  color: var(--tinta-2);
+  font-size: 13px;
+}
+.cifras .caro dd {
+  color: var(--alerta);
+}
+section:not([hidden]) + section {
+  margin-top: 28px;
+}
+.titulo-lista {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+}
+td .enlace {
+  padding: 0;
+  text-align: left;
+}
+.caro-t {
+  color: var(--alerta);
+  font-weight: 500;
+}
+.solo-celular {
+  display: none;
+}
+.interior {
+  padding: 16px 18px;
+}
+progress {
+  width: 100%;
+  height: 8px;
+  margin: 8px 0;
+  accent-color: var(--marca);
+}
+.datos {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px 18px;
+  margin-bottom: 10px;
+}
+.datos dt {
+  color: var(--tinta-2);
+}
+.datos dd {
+  margin: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.panel .cabecera {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+}
+legend {
+  font-size: 14px;
+  font-weight: 500;
+  padding: 0 0 6px;
+}
+#cuales {
+  display: block;
+}
+.elegir {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  font-weight: 400;
+  margin-bottom: 6px;
+}
+.elegir input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--marca);
+}
+.elegir span {
+  margin-left: auto;
+  color: var(--tinta-2);
+}
+.cuadro {
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  padding: 14px 16px;
+  display: grid;
+  gap: 6px;
+}
+.banda {
+  display: grid;
+  grid-template-columns: repeat(24, 1fr);
+  height: 26px;
+  border-radius: 4px;
+  overflow: hidden;
+  margin: 4px 0;
+}
+.banda i {
+  background: var(--marca-suave);
+  border-right: 1px solid var(--papel);
+}
+.banda i.c {
+  background: var(--alerta-suave);
+}
+.banda i.r {
+  background: var(--marca);
+}
+.banda i.r.c {
+  background: var(--alerta);
+}
+.horas {
+  display: flex;
+  justify-content: space-between;
+  color: var(--tinta-2);
+  font-size: 13px;
+}
+@media (max-width: 760px) {
+  .cifras {
+    grid-template-columns: 1fr 1fr;
+  }
+  .cifras div:nth-child(3) {
+    border-left: 0;
+  }
+  .cifras div:nth-child(n + 3) {
+    border-top: 1px solid var(--linea);
+  }
+  .ahora .btn {
+    width: 100%;
+    margin: 0;
+  }
+  .sec {
+    display: none;
+  }
+  .solo-celular {
+    display: block;
+  }
+  #ver-pozo th,
+  #ver-pozo td {
+    padding-left: 9px;
+    padding-right: 9px;
+  }
+}

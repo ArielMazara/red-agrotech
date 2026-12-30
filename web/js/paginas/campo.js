@@ -253,7 +253,7 @@ document.addEventListener('DOMContentLoaded', async function () {
           <p>${detalle(r) || '<span class="form-hint">Sin detalle</span>'}</p>
           ${r.observaciones ? `<p class="form-hint">${escapeHtml(r.observaciones)}</p>` : ''}
         </div>
-        <button type="button" class="btn-icono" data-borrar="${r.id}" aria-label="Borrar registro">${AgroIcons.svg('trash')}</button>
+        ${r.riego_id ? '<a class="form-hint" href="riego.html">De Riego</a>' : `<button type="button" class="btn-icono" data-borrar="${r.id}" aria-label="Borrar registro">${AgroIcons.svg('trash')}</button>`}
       </div>`
       )
       .join('');

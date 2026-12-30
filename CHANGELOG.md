@@ -16,6 +16,10 @@ y remito R, simulador "¿vendo la fruta o la elaboro?" y vitrina pública con QR
 
 ### Agregado
 
+- Módulo Riego por pozo (`riego.html`, `/api/riego`): riegos con horas, kWh, m³ y costo estimado por horario de la
+  luz; costo por cuartel y por hectárea; factura de luz repartida según lo que regó cada cuartel, también desde
+  IVA; precio de la luz con vigencia, mediciones del pozo y service de la bomba por horas, con aviso de N8N. Cada
+  riego queda en el Cuaderno de campo. Requiere `server/migrations/019-riego.sql`.
 - Carpeta `nube/`: N8N con Cloudflare Tunnel para un servidor, respaldo diario de base, documentos y N8N con
   restauración de prueba semanal, y manual de recuperación. Todavía no está contratado.
 - Clave compartida entre la API y N8N (`N8N_CLAVE_WEBHOOK`): los webhooks aceptan solo los pedidos de la API.

@@ -363,6 +363,13 @@ fieldset {
 .tilde span {
   flex: 1;
 }
+.caja-luz {
+  display: grid;
+  gap: 12px;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  padding: 14px 16px;
+}
 .lista-unir {
   display: grid;
   gap: 10px;
