@@ -16,6 +16,11 @@ y remito R, simulador "¿vendo la fruta o la elaboro?" y vitrina pública con QR
 
 ### Agregado
 
+- Módulo GPS (`gps.html`, `/api/gps`): última posición y recorrido de cada vehículo con el celular del chofer o un
+  rastreador, límites de la finca y los cuarteles, aviso si sale fuera de horario, seguimiento de envíos y planilla de
+  uso. En Combustible propone los kilómetros y los cuarteles, y marca una carga sin movimiento. Traccar y un puente que
+  no pierde puntos se suman a `nube/`. Requiere `server/migrations/021-gps.sql`, `GPS_CLAVE` y `GPS_SERVIDOR`, y volver a
+  importar el flujo de N8N.
 - Módulo Combustible (`combustible.html`, `/api/combustible`): cargas desde el tanque de la finca o en estación,
   consumo por hora o cada 100 km de cada vehículo, costo por cuartel, medición del tanque y reparto del gasto de la
   compra según el uso. Avisa por N8N si un consumo se sale de lo normal: hay que volver a importar el flujo.

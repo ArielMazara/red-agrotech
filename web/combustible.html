@@ -28,6 +28,7 @@
   <a href="campo.html">Campo</a>
   <a href="riego.html">Riego</a>
   <a href="combustible.html" aria-current="page">Combustible</a>
+  <a href="gps.html">GPS</a>
   <a href="envios.html">Envíos</a>
   <a href="ventas.html">Ventas</a>
   <h2>Comunidad</h2>
@@ -81,6 +82,7 @@
     <div class="fila" id="caja-pago"><label>Pago<select name="estadoPago"><option value="pagado">Pagado</option><option value="programado">A pagar</option></select></label><label id="caja-vence">Vencimiento<input name="fechaPago" type="date"></label></div>
   </div>
   <label><span id="rotulo-lectura"></span><input name="lectura" type="number" min="0" inputmode="decimal" step="0.1"></label>
+  <div class="cuadro" id="segun-gps" hidden></div>
   <div><label class="elegir"><input type="checkbox" name="lleno" checked>El tanque del vehículo quedó lleno</label>
   <label class="elegir"><input type="checkbox" name="reinicia"><span id="rotulo-reinicia" style="margin:0;color:inherit"></span></label></div>
   <fieldset id="cuales"><legend>Dónde trabajó desde la carga anterior</legend><div id="lotes"></div><p class="nota">Si no elegís ninguno, se reparte entre todos los de la finca.</p></fieldset>
@@ -123,11 +125,11 @@
 </form></dialog>
 
 <script src="js/util.js?v=1"></script>
-<script src="js/api.js?v=34"></script>
+<script src="js/api.js?v=35"></script>
 <script src="js/icons.js?v=4"></script>
 <script src="js/shared.js?v=18"></script>
 <script src="js/contable.js?v=1"></script>
 <script src="js/archivos.js?v=1"></script>
-<script src="js/paginas/combustible.js?v=1"></script>
+<script src="js/paginas/combustible.js?v=2"></script>
 </body>
 </html>

@@ -4,6 +4,7 @@ const { iniciarSchedulerCheques } = require('./jobs/cheques-scheduler');
 const { iniciarSchedulerCertificaciones } = require('./jobs/certificaciones-scheduler');
 const { iniciarSchedulerClima } = require('./jobs/clima-scheduler');
 const { iniciarSchedulerBienes } = require('./jobs/bienes-scheduler');
+const { iniciarSchedulerGps } = require('./jobs/gps-scheduler');
 
 const port = process.env.PORT || 3000;
 app.listen(port, () => {
@@ -12,4 +13,5 @@ app.listen(port, () => {
   iniciarSchedulerCertificaciones();
   iniciarSchedulerClima();
   iniciarSchedulerBienes();
+  iniciarSchedulerGps();
 });

@@ -1,0 +1,151 @@
+/* Lo propio de GPS: el mapa y la lista de vehículos. Lo demás sale de iva.css y riego.css. */
+.cabecera input[type='date'] {
+  width: auto;
+  margin: 0;
+}
+.mapa {
+  overflow: hidden;
+}
+#mapa {
+  height: min(58vh, 520px);
+  background: var(--fondo);
+  /* Los controles de Leaflet llegan a z-index 1000: quedan debajo del menú del celular. */
+  isolation: isolate;
+  font: inherit;
+}
+#mapa.marcando {
+  cursor: crosshair;
+}
+[data-theme='dark'] .leaflet-tile-pane {
+  filter: brightness(0.65) saturate(0.6);
+}
+.leaflet-container a {
+  color: #0b6349;
+}
+.g-finca,
+.g-nuevo {
+  stroke: var(--marca);
+  stroke-width: 2.5;
+  stroke-dasharray: 8 5;
+  fill: none;
+}
+.g-cuartel {
+  stroke: var(--marca);
+  stroke-width: 1;
+  fill: var(--marca);
+  fill-opacity: 0.14;
+}
+.g-recorrido {
+  stroke: var(--marca);
+  stroke-width: 4;
+}
+.g-hueco {
+  stroke: var(--marca);
+  stroke-width: 4;
+  stroke-dasharray: 2 9;
+}
+.g-esquina,
+.g-pin {
+  stroke: var(--papel);
+  stroke-width: 3;
+  fill: var(--marca);
+  fill-opacity: 1;
+}
+.g-esquina {
+  stroke: var(--marca);
+  fill: var(--papel);
+}
+.g-pin.quieto {
+  fill: var(--tinta-2);
+}
+.g-pin.fuera {
+  fill: var(--alerta);
+}
+.pie-mapa {
+  padding: 14px 18px;
+  border-top: 1px solid var(--linea);
+  display: grid;
+  gap: 10px;
+}
+.pie-mapa:empty {
+  display: none;
+}
+.pie-mapa input[type='range'] {
+  padding: 0;
+  accent-color: var(--marca);
+}
+.pie-mapa .acciones {
+  margin: 0;
+}
+.lista {
+  list-style: none;
+  padding: 0;
+}
+.lista li + li {
+  border-top: 1px solid var(--linea);
+}
+.lista li {
+  display: flex;
+  align-items: stretch;
+}
+.lista .elegido {
+  background: var(--marca-suave);
+}
+.lista .ver {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: 0;
+  text-align: left;
+  padding: 13px 0 13px 18px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 12px;
+}
+.lista b {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.lista small {
+  color: var(--tinta-2);
+  font-size: 14px;
+  grid-column: 1 / -1;
+}
+.lista .enlace {
+  padding: 13px 18px;
+}
+.pend .btn {
+  margin-top: 8px;
+}
+.pend select {
+  margin-top: 8px;
+}
+.cuadro code {
+  font: inherit;
+  font-weight: 600;
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+.cuadro ol {
+  padding-left: 20px;
+  color: var(--tinta-2);
+  font-size: 14px;
+  display: grid;
+  gap: 4px;
+}
+textarea {
+  width: 100%;
+  margin-top: 5px;
+  padding: 9px 11px;
+  border: 1px solid var(--linea-fuerte);
+  border-radius: var(--radio);
+  background: var(--papel);
+  color: inherit;
+  font: inherit;
+  font-weight: 400;
+}
+@media (max-width: 760px) {
+  #mapa {
+    height: 46vh;
+  }
+}

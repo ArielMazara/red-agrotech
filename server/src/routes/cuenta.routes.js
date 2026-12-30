@@ -59,7 +59,11 @@ router.get('/exportar', async (req, res) => {
     medicionesPozo,
     riegos,
     facturasLuz,
-    cargasCombustible
+    cargasCombustible,
+    configGps,
+    equiposGps,
+    diasGps,
+    posicionesGps
   ] = await Promise.all([
     consulta('SELECT id, nombre, email, telefono, zona, cultivo_principal, creado_en FROM productores WHERE id = $1'),
     consulta('SELECT * FROM fincas WHERE productor_id = $1 ORDER BY id'),
@@ -137,6 +141,19 @@ router.get('/exportar', async (req, res) => {
       `SELECT c.*, (SELECT json_agg(json_build_object('lote_id', l.lote_id, 'superficie', l.superficie))
                     FROM carga_combustible_lotes l WHERE l.carga_id = c.id) AS cuarteles
        FROM cargas_combustible c WHERE c.productor_id = $1 ORDER BY c.fecha, c.id`
+    ),
+    consulta('SELECT desde, hasta, domingos FROM config_gps WHERE productor_id = $1'),
+    consulta('SELECT * FROM equipos_gps WHERE productor_id = $1 ORDER BY id'),
+    consulta(
+      `SELECT d.equipo_id, d.dia, d.km, d.minutos, d.minutos_sin_senal,
+              (SELECT json_agg(json_build_object('lote_id', l.lote_id, 'minutos', l.minutos))
+               FROM dia_gps_lotes l WHERE l.equipo_id = d.equipo_id AND l.dia = d.dia) AS cuarteles
+       FROM dias_gps d JOIN equipos_gps e ON e.id = d.equipo_id WHERE e.productor_id = $1 ORDER BY d.dia`
+    ),
+    // Son muchos: van juntos por equipo, como [momento, latitud, longitud].
+    consulta(
+      `SELECT p.equipo_id, json_agg(json_build_array(p.momento, p.latitud, p.longitud) ORDER BY p.momento) AS puntos
+       FROM posiciones_gps p JOIN equipos_gps e ON e.id = p.equipo_id WHERE e.productor_id = $1 GROUP BY p.equipo_id`
     )
   ]);
 
@@ -198,7 +215,15 @@ router.get('/exportar', async (req, res) => {
       riegos,
       facturasDeLuz: facturasLuz
     },
-    cargasDeCombustible: cargasCombustible
+    cargasDeCombustible: cargasCombustible,
+    gps: {
+      horario: configGps[0] || null,
+      equipos: equiposGps.map(e => ({
+        ...e,
+        dias: diasGps.filter(d => d.equipo_id === e.id),
+        posiciones: posicionesGps.find(p => p.equipo_id === e.id)?.puntos || []
+      }))
+    }
   });
 });
 

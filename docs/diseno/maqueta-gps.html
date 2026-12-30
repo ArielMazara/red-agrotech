@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgroTech — Maqueta de GPS</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root {
+  --fondo: #f5f7f6; --papel: #ffffff; --linea: #dde3e0; --linea-fuerte: #b9c4bf;
+  --tinta: #15201b; --tinta-2: #52605a; --marca: #0b6349; --marca-suave: #e5f0eb; --sobre-marca: #ffffff;
+  --lateral: #12251e; --lateral-texto: #b7c7bf; --lateral-activo: #1f3b30;
+  --alerta: #8a5200; --alerta-suave: #fbf1df; --error: #a3301f; --barra-2: #a9b8b1;
+  --radio: 6px;
+}
+[data-theme='dark'] {
+  --fondo: #0f1614; --papel: #17211d; --linea: #2a3732; --linea-fuerte: #465650;
+  --tinta: #ecf2ef; --tinta-2: #a3b2ab; --marca: #63c39f; --marca-suave: #1c3a2f; --sobre-marca: #0c1a14;
+  --lateral: #0b110f; --lateral-activo: #1b2b25; --alerta: #e8b765; --alerta-suave: #33291a; --error: #f0917f; --barra-2: #53655d;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+body { font: 400 15px/1.45 'IBM Plex Sans', system-ui, sans-serif; color: var(--tinta); background: var(--fondo); display: grid; grid-template-columns: 224px minmax(0, 1fr); min-height: 100vh; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--marca); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+
+/* Menú */
+.lateral { background: var(--lateral); color: var(--lateral-texto); padding: 22px 12px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+.logo { color: #fff; font-size: 19px; font-weight: 600; padding: 0 12px 20px; }
+.lateral h2 { font-size: 13px; font-weight: 400; padding: 18px 12px 6px; color: #84988e; }
+.lateral button { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 8px 12px; border-radius: var(--radio); color: inherit; }
+.lateral button:hover { background: var(--lateral-activo); }
+.lateral button[aria-current] { background: var(--lateral-activo); color: #fff; font-weight: 500; }
+.inferior { display: none; }
+
+/* Página */
+main { padding: 28px 36px 60px; max-width: 1240px; width: 100%; }
+.cabecera { display: flex; flex-wrap: wrap; gap: 14px 20px; align-items: center; margin-bottom: 22px; }
+h1 { font-size: 26px; font-weight: 600; letter-spacing: -0.01em; }
+h2.t { font-size: 17px; font-weight: 600; margin-bottom: 12px; }
+.estado { color: var(--tinta-2); }
+.acciones { margin-left: auto; display: flex; gap: 10px; flex-wrap: wrap; }
+.btn { border: 1px solid var(--linea-fuerte); background: var(--papel); border-radius: var(--radio); padding: 9px 15px; font-weight: 500; }
+.btn:hover { border-color: var(--tinta-2); }
+.btn.p { background: var(--marca); border-color: var(--marca); color: var(--sobre-marca); }
+.btn.p:hover { filter: brightness(1.1); }
+.dos { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr); gap: 36px; align-items: start; }
+.papel { background: var(--papel); border: 1px solid var(--linea); border-radius: var(--radio); }
+.papel + section { margin-top: 32px; }
+
+/* Tablas */
+.rueda { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-weight: 500; color: var(--tinta-2); font-size: 13px; padding: 11px 14px; border-bottom: 1px solid var(--linea-fuerte); white-space: nowrap; }
+th.num { text-align: right; }
+td { padding: 11px 14px; border-bottom: 1px solid var(--linea); vertical-align: top; }
+td small { color: var(--tinta-2); font-size: 13px; display: block; }
+tbody tr:hover { background: color-mix(in srgb, var(--marca-suave) 45%, transparent); }
+tfoot td { font-weight: 600; border: 0; border-top: 1px solid var(--linea-fuerte); }
+
+/* Pendientes y barras */
+.pend { list-style: none; padding: 0; }
+.pend li { padding: 14px 18px; border-bottom: 1px solid var(--linea); }
+.pend li:last-child { border: 0; }
+.pend b { font-weight: 600; display: block; }
+.pend p { color: var(--tinta-2); font-size: 14px; }
+.enlace { background: none; border: 0; padding: 4px 0 0; color: var(--marca); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Formulario */
+dialog { border: 0; padding: 0; margin: 0 0 0 auto; height: 100vh; max-height: none; width: min(560px, 100vw); max-width: none; background: var(--papel); color: var(--tinta); }
+dialog::backdrop { background: rgb(10 20 16 / 0.45); }
+dialog form { display: flex; flex-direction: column; min-height: 100%; padding: 24px; gap: 18px; }
+.fila { display: grid; gap: 14px; grid-template-columns: 1fr 1fr; }
+label { display: block; font-size: 14px; font-weight: 500; }
+input, select { width: 100%; margin-top: 5px; padding: 9px 11px; border: 1px solid var(--linea-fuerte); border-radius: var(--radio); background: var(--papel); font-weight: 400; font-size: 15px; }
+.nota { color: var(--tinta-2); font-size: 14px; }
+.error { color: var(--error); font-size: 14px; font-weight: 500; }
+.aviso { background: var(--alerta-suave); color: var(--alerta); border-radius: var(--radio); padding: 11px 16px; margin-bottom: 20px; font-size: 14px; }
+#toast { position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%); background: var(--tinta); color: var(--papel); padding: 11px 18px; border-radius: var(--radio); }
+
+@media (max-width: 1000px) {
+  .dos { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  body { display: block; padding-bottom: 66px; }
+  .lateral { display: none; }
+  .inferior { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; inset: auto 0 0; background: var(--papel); border-top: 1px solid var(--linea); z-index: 2; }
+  .inferior button { background: none; border: 0; padding: 16px 2px; font-size: 14px; color: var(--tinta-2); }
+  .inferior button[aria-current] { color: var(--marca); font-weight: 600; box-shadow: inset 0 2px var(--marca); }
+  main { padding: 18px 16px 30px; }
+  .acciones { margin: 0; width: 100%; }
+  .acciones .btn { flex: 1; }
+  #toast { bottom: 80px; width: max-content; max-width: 90vw; }
+}
+@media (prefers-reduced-motion: no-preference) { dialog[open] { animation: entra 0.18s ease-out; } @keyframes entra { from { transform: translateX(24px); opacity: 0; } } }
+
+/* Riego */
+.ahora { padding: 20px 22px; display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; margin-bottom: 28px; }
+.ahora p { color: var(--tinta-2); font-size: 14px; } .ahora b { font-size: 18px; font-weight: 600; display: block; }
+.ahora .btn { margin-left: auto; padding: 13px 24px; }
+.ahora.andando { border-color: var(--marca); background: var(--marca-suave); }
+.cifras { display: grid; grid-template-columns: repeat(4, 1fr); margin-bottom: 28px; }
+.cifras div { padding: 16px 18px; border-left: 1px solid var(--linea); } .cifras div:first-child { border: 0; }
+.cifras dt { color: var(--tinta-2); font-size: 14px; } .cifras dd { margin: 2px 0 0; font-size: 21px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cifras small { color: var(--tinta-2); font-size: 13px; } .cifras .caro dd { color: var(--alerta); }
+section + section { margin-top: 28px; }
+.caro-t { color: var(--alerta); font-weight: 500; }
+.cuadro { border: 1px solid var(--linea); border-radius: var(--radio); padding: 14px 16px; display: grid; gap: 6px; }
+fieldset { border: 0; padding: 0; } legend { font-size: 14px; font-weight: 500; padding: 0 0 6px; }
+.chk { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--linea); border-radius: var(--radio); font-weight: 400; margin-bottom: 6px; }
+.chk input { width: 18px; height: 18px; margin: 0; accent-color: var(--marca); } .chk span { margin-left: auto; color: var(--tinta-2); }
+.botones { display: flex; gap: 10px; margin-top: auto; } .botones .p { flex: 1; }
+progress { width: 100%; height: 8px; margin: 8px 0; accent-color: var(--marca); }
+.datos { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 18px; } .datos dt { color: var(--tinta-2); } .datos dd { margin: 0; text-align: right; }
+.ahora progress { width: min(320px, 100%); }
+.cel { display: none !important; }
+@media (max-width: 760px) {
+  .cifras { grid-template-columns: 1fr 1fr; } .cifras div:nth-child(3) { border-left: 0; } .cifras div:nth-child(n + 3) { border-top: 1px solid var(--linea); }
+  .ahora .btn { width: 100%; margin: 0; }
+  .sec { display: none; } .cel { display: block !important; }
+  td, th { padding-left: 12px; padding-right: 12px; }
+}
+
+/* GPS */
+.mapa { position: relative; overflow: hidden; }
+.mapa svg { display: block; width: 100%; height: auto; touch-action: manipulation; }
+.mapa .suelo { fill: var(--fondo); } .mapa .ruta { stroke: var(--linea-fuerte); stroke-width: 9; fill: none; }
+.mapa .lim { fill: none; stroke: var(--marca); stroke-width: 2.5; stroke-dasharray: 8 5; }
+.mapa .cua { fill: var(--marca-suave); stroke: var(--marca); stroke-width: 1; }
+.mapa .rec { fill: none; stroke: var(--marca); stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
+.mapa .rec.hueco { stroke-dasharray: 2 9; }
+.mapa text { fill: var(--tinta); font-size: 15px; } .mapa text.sua { fill: var(--tinta-2); font-size: 13px; }
+.mapa .pin circle { fill: var(--marca); stroke: var(--papel); stroke-width: 3; } .mapa .pin.quieto circle { fill: var(--tinta-2); } .mapa .pin.fuera circle { fill: var(--alerta); }
+.mapa .pin { cursor: pointer; } .mapa .pin text { font-weight: 600; paint-order: stroke; stroke: var(--papel); stroke-width: 4px; }
+.mapa .esq { fill: var(--papel); stroke: var(--marca); stroke-width: 3; } .marcando svg { cursor: crosshair; }
+.pie-mapa { padding: 14px 18px; border-top: 1px solid var(--linea); display: grid; gap: 8px; }
+.pie-mapa input[type=range] { padding: 0; accent-color: var(--marca); }
+.lista { list-style: none; padding: 0; } .lista li + li { border-top: 1px solid var(--linea); }
+.lista button { width: 100%; background: none; border: 0; text-align: left; padding: 13px 18px; display: grid; grid-template-columns: 1fr auto; gap: 0 12px; }
+.lista button[aria-pressed=true] { background: var(--marca-suave); } .lista b { font-weight: 600; } .lista small { color: var(--tinta-2); font-size: 14px; grid-column: 1 / -1; }
+textarea { width: 100%; margin-top: 5px; padding: 9px 11px; border: 1px solid var(--linea-fuerte); border-radius: var(--radio); background: var(--papel); color: inherit; font: inherit; }
+@media (max-width: 760px) { .mapa text { font-size: 26px; } .mapa text.sua { font-size: 22px; } .mapa .pin circle { r: 15px; } }
+select.dia { width: auto; margin: 0; }
+</style>
+</head>
+<body>
+<nav class="lateral" aria-label="Menú principal">
+  <div class="logo">AgroTech</div>
+  <button data-no>Inicio</button>
+  <h2>Finanzas</h2>
+  <button data-no>Gastos</button><button data-no>Ingresos</button><button data-no>Balance</button><button data-no>Facturas</button><button data-no>IVA</button><button data-no>Contabilidad</button><button data-no>Documentos</button><button data-no>Inversiones</button>
+  <h2>Finca</h2>
+  <button data-no>Campo</button><button data-no>Riego</button><button data-no>Combustible</button><button aria-current="page">GPS</button><button data-no>Envíos</button><button data-no>Ventas</button>
+  <h2>Cuenta</h2>
+  <button data-no>Configuración</button><button data-tema>Cambiar a oscuro</button>
+</nav>
+
+<main>
+  <p class="aviso">Maqueta con datos y mapa inventados. No guarda nada. En la página real el mapa es de calles, de OpenStreetMap.</p>
+  <header class="cabecera"><h1>GPS</h1><select class="dia" id="dia" aria-label="Día"><option value="0">Hoy</option><option value="1">Ayer</option></select>
+    <div class="acciones"><button class="btn" data-marcar>Marcar límites</button><button class="btn p" data-agregar>Agregar equipo</button></div></header>
+  <div class="dos">
+    <div>
+      <section><div class="papel mapa" id="mapa"><svg id="svg" viewBox="0 0 800 520" role="img" aria-label="Mapa de la finca con los vehículos"></svg><div class="pie-mapa" id="pie"></div></div></section>
+      <section><h2 class="t">Uso del día</h2><div class="papel rueda" id="uso"></div></section>
+    </div>
+    <div>
+      <section><h2 class="t">Vehículos</h2><ul class="papel lista" id="lista"></ul></section>
+      <section><h2 class="t">Para revisar</h2><ul class="papel pend" id="pend"></ul></section>
+      <section><h2 class="t">Envío en camino</h2><ul class="papel pend"><li><b>Durazno, 9.600 kg</b><p>Salió 13:10 hacia Fábrica Ejemplo. Lleva 41 km en 52 minutos.</p><button class="enlace" data-ver="3">Ver en el mapa</button></li></ul></section>
+    </div>
+  </div>
+</main>
+<nav class="inferior" aria-label="Menú"><button data-no>Inicio</button><button data-no>Gastos</button><button data-no>Ingresos</button><button data-no>IVA</button><button aria-current="page">Más</button></nav>
+<dialog id="dlg"><form method="dialog" id="form">
+  <div class="cabecera" style="margin:0"><h2 style="font-size:20px;font-weight:600">Agregar equipo</h2><button type="button" class="btn" data-cerrar style="margin-left:auto">Cancelar</button></div>
+  <label>De quién es<select id="f-de"><option>Tractor viñatero</option><option>Acoplado</option><option value="t">Camión de un transportista</option></select></label>
+  <label>Con qué se sigue<select id="f-tipo"><option value="c">Celular del chofer</option><option value="r">Rastreador magnético</option></select></label>
+  <div class="cuadro" id="f-celu"><b>En el celular</b><p class="nota">1. Instalar «Traccar Client».<br>2. Servidor: https://gps.ejemplo.com.ar<br>3. Código del equipo: <b>agro-7k2m9x4p</b></p></div>
+  <label id="f-imei" hidden>Número IMEI del rastreador<input id="f-num" inputmode="numeric" maxlength="15" placeholder="15 números, en la etiqueta"></label>
+  <label id="f-cuando">Avisar si sale de la finca<select id="f-avisa"><option>Solo fuera del horario de trabajo</option><option>Siempre</option><option>Nunca</option></select></label>
+  <p class="nota" id="f-nota-t" hidden>De un transportista se guarda el recorrido solo durante su envío.</p>
+  <label>Texto para el chofer<textarea rows="4" readonly>AgroTech registra la ubicación de este vehículo mientras la app está prendida, para controlar recorridos y combustible. Los puntos se borran a los 90 días. Podés pedir ver tus datos cuando quieras.</textarea></label>
+  <p class="error" id="f-error" role="alert"></p>
+  <div class="botones"><button class="btn p" id="f-ok">Agregar</button></div>
+</form></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+const $ = id => document.getElementById(id);
+const LIM = [[70, 70], [520, 50], [560, 400], [90, 430]];
+const CUA = [['Malbec', [[95, 95], [290, 86], [300, 235], [100, 245]]], ['Bonarda', [[310, 85], [500, 75], [518, 225], [320, 234]]], ['Durazno', [[102, 265], [530, 245], [540, 380], [112, 405]]]];
+// [x, y, hora]; un hueco de más de 5 minutos va con línea de puntos.
+const V = [
+  { n: 'Tractor grande', bat: 78, dias: [
+    { p: [[110, 415, 7.5], [110, 260, 7.7], [120, 110, 8.2], [150, 110, 8.4], [152, 235, 8.8], [190, 232, 9], [188, 105, 9.5], [230, 104, 9.7], [234, 228, 10.2], [272, 226, 10.4], [268, 98, 10.9]], km: 9.4, h: '3 h 05', sin: '', c: 'Malbec 2 h 50', est: 'En movimiento', cuando: 'Hace 1 minuto' },
+    { p: [[110, 415, 8], [330, 260, 8.3], [340, 370, 9], [390, 365, 9.2], [385, 258, 10], [440, 255, 10.2], [446, 362, 11]], km: 7.1, h: '2 h 40', sin: '', c: 'Durazno 2 h 25', est: 'Quieto', cuando: 'Ayer 11:02' }] },
+  { n: 'Tractor viñatero', bat: 14, dias: [
+    { p: [[330, 380, 8], [330, 230, 8.3], [345, 95, 9], [390, 92, 9.2, 1], [405, 222, 10.1], [450, 218, 10.4]], km: 5.2, h: '1 h 30', sin: '48 min', c: 'Bonarda 1 h 20', est: 'Quieto', cuando: 'Hace 35 minutos' },
+    { p: [[330, 380, 8], [325, 235, 8.4], [500, 215, 9.2], [495, 90, 10]], km: 4.4, h: '1 h 50', sin: '', c: 'Bonarda 1 h 35', est: 'Quieto', cuando: 'Ayer 10:05' }] },
+  { n: 'Camioneta', bat: null, dias: [
+    { p: [[90, 425, 7], [300, 470, 7.2], [620, 455, 7.6], [660, 300, 8], [690, 120, 8.4]], km: 23.8, h: '0 h 55', sin: '', c: 'Fuera de los cuarteles', est: 'Fuera de la finca', cuando: 'Hace 2 minutos', fuera: 1 },
+    { p: [[90, 425, 9], [300, 470, 9.2], [90, 425, 9.6]], km: 6.3, h: '0 h 20', sin: '', c: 'Fuera de los cuarteles', est: 'Quieto', cuando: 'Ayer 9:36' }] },
+  { n: 'Camión del envío', bat: 61, dias: [
+    { p: [[300, 395, 13.2], [300, 470, 13.3], [620, 455, 13.6], [770, 440, 14.05]], km: 41, h: '0 h 52', sin: '', c: 'Fuera de los cuarteles', est: 'En un envío', cuando: 'Hace 1 minuto' }, null] }
+];
+const REV = [['Tractor viñatero: batería 14 %', 'Hay que cargar el rastreador.'], ['Tractor viñatero: cargó, pero no se movió', 'Entre las cargas del 22 y el 24 de diciembre anduvo menos de 1 km, con el equipo funcionando.'], ['Camioneta: salió de la finca a las 7:10', 'Fuera del horario de trabajo. Se avisó por WhatsApp y email.']];
+let dia = 0, elegido = 0, hasta = 100, marcando = null, limite = LIM, reloj;
+const hora = h => { const m = Math.round(h * 60); return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); };
+const pts = l => l.map(p => p[0] + ',' + p[1]).join(' ');
+function cortado(p, parte) {
+  const t = p[0][2] + (p.at(-1)[2] - p[0][2]) * parte / 100, l = p.filter(x => x[2] <= t + 1e-9), s = p[l.length];
+  if (s) { const a = l.at(-1), k = (t - a[2]) / (s[2] - a[2]); l.push([a[0] + (s[0] - a[0]) * k, a[1] + (s[1] - a[1]) * k, t]); }
+  return l;
+}
+function mapa() {
+  const v = V[elegido], d = v.dias[dia];
+  let s = '<rect class="suelo" width="800" height="520"/><path class="ruta" d="M0 480 L300 470 L620 455 L800 438 M620 455 L660 300 L700 0"/><text class="sua" x="20" y="507">Ruta provincial</text>';
+  s += CUA.map(([n, p]) => `<polygon class="cua" points="${pts(p)}"/>`).join('');
+  s += marcando ? `<polyline class="lim" points="${pts(marcando)}"/>` + marcando.map(p => `<circle class="esq" cx="${p[0]}" cy="${p[1]}" r="8"/>`).join('') : `<polygon class="lim" points="${pts(limite)}"/>`;
+  if (!marcando && d) {
+    const r = cortado(d.p, hasta);
+    for (let i = 1; i < r.length; i++) s += `<polyline class="rec${r[i - 1][3] ? ' hueco' : ''}" points="${pts([r[i - 1], r[i]])}"/>`;
+  }
+  s += CUA.map(([n, p]) => `<text x="${p[3][0] + 14}" y="${p[3][1] - 16}">${n}</text>`).join('');
+  if (!marcando) V.forEach((x, i) => {
+    const y = x.dias[dia]; if (!y) return;
+    const [a, b] = i === elegido ? cortado(y.p, hasta).at(-1) : y.p.at(-1);
+    s += `<g class="pin ${y.fuera ? 'fuera' : y.est === 'Quieto' ? 'quieto' : ''}" data-ver="${i}"><circle cx="${a}" cy="${b}" r="${i === elegido ? 11 : 8}"/>${i === elegido ? `<text x="${a > 500 ? a - 17 : a + 17}" y="${b + 5}" ${a > 500 ? 'text-anchor="end"' : ''}>${x.n}</text>` : ''}<title>${x.n}</title></g>`;
+  });
+  $('svg').innerHTML = s;
+  $('mapa').classList.toggle('marcando', !!marcando);
+}
+function pie() {
+  const v = V[elegido], d = v.dias[dia];
+  $('pie').innerHTML = marcando
+    ? `<b>Tocá las esquinas de la finca, en orden</b><p class="nota">${marcando.length} ${marcando.length === 1 ? 'esquina' : 'esquinas'}. Hacen falta al menos 3. En el celular también podés pararte en cada una y tocar «Marcar donde estoy».</p><div class="botones"><button class="btn" data-donde>Marcar donde estoy</button><button class="btn" data-deshacer>Deshacer</button><button class="btn" data-salir>Cancelar</button><button class="btn p" data-guardar>Guardar</button></div>`
+    : d ? `<label>Recorrido de ${v.n}: <span id="hora"></span><input type="range" min="0" max="100" value="${hasta}" id="barra"></label><p class="nota">${d.km.toLocaleString('es-AR')} km, ${d.h} en movimiento.${d.sin ? ` Estuvo ${d.sin} sin señal: es la línea de puntos y no suma.` : ''}</p>`
+    : `<p class="nota">${v.n} no tiene recorrido ese día.</p>`;
+  ponerHora();
+}
+const ponerHora = () => { const d = V[elegido].dias[dia]; if ($('hora') && d) $('hora').textContent = 'hasta las ' + hora(d.p[0][2] + (d.p.at(-1)[2] - d.p[0][2]) * hasta / 100); };
+function dibujar() {
+  mapa(); pie();
+  $('lista').innerHTML = V.map((v, i) => { const d = v.dias[dia]; return `<li><button data-ver="${i}" aria-pressed="${i === elegido}"><b>${v.n}</b><span class="${d && d.fuera ? 'caro-t' : ''}">${d ? d.est : 'Sin datos'}</span><small>${d ? d.cuando : ''}${v.bat && d ? `. Batería ${v.bat} %` : ''}</small></button></li>`; }).join('');
+  const f = V.filter(v => v.dias[dia]);
+  $('uso').innerHTML = '<table><thead><tr><th>Vehículo</th><th class="num">Km</th><th class="num">En movimiento</th><th class="sec">Dónde</th></tr></thead><tbody>' + f.map(v => { const d = v.dias[dia]; return `<tr><td>${v.n}<small class="cel">${d.c}</small></td><td class="num">${d.km.toLocaleString('es-AR')}</td><td class="num">${d.h}</td><td class="sec">${d.c}</td></tr>`; }).join('') + '</tbody></table>';
+  $('pend').innerHTML = REV.map(([a, b]) => `<li><b>${a}</b><p>${b}</p></li>`).join('');
+}
+function toast(t) { $('toast').textContent = t; $('toast').hidden = false; clearTimeout(reloj); reloj = setTimeout(() => ($('toast').hidden = true), 2600); }
+document.addEventListener('click', e => {
+  const b = e.target.closest('button, .pin'), D = b ? b.dataset : {};
+  if (marcando && e.target.closest('#svg')) {
+    const r = $('svg').getBoundingClientRect(); marcando.push([Math.round((e.clientX - r.left) * 800 / r.width), Math.round((e.clientY - r.top) * 520 / r.height)]); mapa(); return pie();
+  }
+  if ('ver' in D) { elegido = +D.ver; hasta = 100; marcando = null; dibujar(); if (innerWidth < 1000) $('mapa').scrollIntoView({ block: 'start' }); }
+  else if ('marcar' in D) { marcando = []; mapa(); pie(); $('mapa').scrollIntoView({ block: 'nearest' }); }
+  else if ('donde' in D) toast('En la maqueta no se usa tu ubicación');
+  else if ('deshacer' in D) { marcando.pop(); mapa(); pie(); }
+  else if ('salir' in D) { marcando = null; dibujar(); }
+  else if ('guardar' in D) { if (marcando.length < 3) return toast('Marcá al menos 3 esquinas'); limite = marcando; marcando = null; dibujar(); toast('Límite cambiado en la maqueta'); }
+  else if ('agregar' in D) { $('form').reset(); tipo(); $('dlg').showModal(); }
+  else if ('cerrar' in D) $('dlg').close();
+  else if ('tema' in D) { const o = document.documentElement.dataset.theme === 'dark'; document.documentElement.dataset.theme = o ? '' : 'dark'; b.textContent = o ? 'Cambiar a oscuro' : 'Cambiar a claro'; }
+  else if ('no' in D) toast('En la maqueta solo funciona GPS');
+});
+document.addEventListener('input', e => { if (e.target.id === 'barra') { hasta = +e.target.value; mapa(); ponerHora(); } });
+$('dia').addEventListener('change', e => { dia = +e.target.value; hasta = 100; marcando = null; dibujar(); });
+function tipo() {
+  const r = $('f-tipo').value === 'r', t = $('f-de').value === 't';
+  $('f-celu').hidden = r; $('f-imei').hidden = !r; $('f-cuando').hidden = t; $('f-nota-t').hidden = !t; $('f-error').textContent = '';
+}
+$('form').addEventListener('input', tipo);
+$('form').addEventListener('submit', e => {
+  if ($('f-tipo').value === 'r' && !/^\d{15}$/.test($('f-num').value)) { e.preventDefault(); $('f-error').textContent = 'El IMEI tiene 15 números.'; return; }
+  toast('Equipo agregado en la maqueta');
+});
+dibujar();
+</script>
+</body>
+</html>

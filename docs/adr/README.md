@@ -22,6 +22,7 @@ el sistema es como es, sin tener que adivinarlo.
 | [0014](0014-documentos.md) | Los documentos van a un almacenamiento privado y la base guarda solo la referencia | Aceptada |
 | [0015](0015-riego.md) | El riego da un costo estimado; el gasto lo crea la factura de luz repartida | Aceptada |
 | [0016](0016-combustible.md) | El gasto del combustible es la compra; la carga dice quién lo usó y dónde | Aceptada |
+| [0017](0017-gps.md) | Traccar entiende los equipos y AgroTech guarda los recorridos | Aceptada |
 
 ## Cómo agregar uno
 

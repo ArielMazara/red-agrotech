@@ -18,10 +18,11 @@ const {
   validarIdParam
 } = require('../services/validar');
 const { registrarEvento } = require('../services/historial');
+const { cerrarEnvio } = require('../services/gps');
 
 const ESTADOS = ['cargado', 'dtv_registrado', 'entregado', 'anulado'];
 
-const COLUMNAS = `id, lote_id, fecha, producto, kg, bins, destino_nombre, destino_cuit, transportista_nombre,
+const COLUMNAS = `id, gps_salida, gps_llegada, gps_km, lote_id, fecha, producto, kg, bins, destino_nombre, destino_cuit, transportista_nombre,
   transportista_cuit, chofer, patente_camion, patente_acoplado, observaciones, estado, dtv_numero,
   dtv_vencimiento, kg_balanza, entregado_en, anulado_motivo, tipo_bin_id, creado_en`;
 
@@ -271,6 +272,7 @@ router.patch('/:id/entregar', async (req, res) => {
      WHERE id = $2 AND productor_id = $3 RETURNING ${COLUMNAS}`,
     [Number(req.body.kgBalanza), id, req.productorId]
   );
+  await cerrarEnvio(id);
   await registrarEvento(req.productorId, 'envio_entregado', rows[0]);
   res.json(rows[0]);
 });
@@ -294,6 +296,7 @@ router.patch('/:id/anular', async (req, res) => {
      WHERE id = $2 AND productor_id = $3 RETURNING ${COLUMNAS}`,
     [(req.body.motivo || '').trim() || null, id, req.productorId]
   );
+  await cerrarEnvio(id);
   await registrarEvento(req.productorId, 'envio_anulado', rows[0]);
   res.json(rows[0]);
 });

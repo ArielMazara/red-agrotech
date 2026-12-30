@@ -306,6 +306,7 @@ Probado end-to-end (Postgres real vía Docker): registro → login → gastos �
 | `documentos` | Fotos y PDF: datos, movimiento al que corresponden y dónde está el archivo (ver [migración 018](server/migrations/018-documentos.sql)) |
 | `pozos`, `tarifas_riego`, `riegos`, `riego_lotes`, `facturas_luz`, `factura_luz_lotes`, `mediciones_pozo` | Riego: pozos, precio de la luz, riegos por cuartel, facturas repartidas y mediciones (ver [migración 019](server/migrations/019-riego.sql)) |
 | `cargas_combustible`, `carga_combustible_lotes` | Combustible: cargas de cada vehículo y los cuarteles donde trabajó (ver [migración 020](server/migrations/020-combustible.sql)) |
+| `equipos_gps`, `posiciones_gps`, `dias_gps`, `dia_gps_lotes`, `config_gps` | GPS: equipos, puntos (90 días), resumen por día y horario de trabajo (ver [migración 021](server/migrations/021-gps.sql)) |
 | `envios` | Envíos de materia prima a la fábrica o la bodega, con su DTV-e y los kg de balanza (ver [migración 002](server/migrations/002-envios.sql)) |
 
 El esquema completo está en [`server/schema.sql`](server/schema.sql).
@@ -794,9 +795,23 @@ Pantalla `combustible.html`: cuánto consume cada vehículo, cuánto costó y en
 - **Repartir según el uso:** pasa el gasto de una compra a los cuarteles donde se usó, sin cambiar el total.
 - **Medir el tanque:** compara lo que hay con lo que debería haber.
 
-Las horas y los kilómetros se anotan a mano hasta que esté el módulo GPS.
+Si el vehículo tiene un equipo GPS, propone los kilómetros y los cuarteles, y marca una carga sin movimiento.
 
 El diseño está en [`docs/diseno/modulo-combustible.md`](docs/diseno/modulo-combustible.md) y las decisiones en el [ADR 0016](docs/adr/0016-combustible.md).
+
+## 📍 Módulo GPS
+
+Pantalla `gps.html`: dónde está cada vehículo, por dónde anduvo y en qué cuartel trabajó.
+
+- **Equipos:** se empieza con un celular y la app Traccar Client, gratis. Después se puede pasar a un rastreador sin perder lo registrado.
+- **Recorrido:** el de cualquier día de los últimos 90. Los tramos sin señal se ven como línea de puntos y no suman kilómetros.
+- **Límites:** la finca y los cuarteles se marcan tocando el mapa o parándose en cada esquina con el celular.
+- **Avisos:** si un vehículo sale de la finca fuera del horario de trabajo, por N8N.
+- **Envíos:** se sigue el camión desde que sale hasta que llega. Del transportista no se guarda nada fuera de ese viaje.
+
+Los puntos pasan por el servidor de [`nube/`](nube/README.md), que todavía no está contratado. Hasta entonces se prueba en la PC.
+
+El diseño está en [`docs/diseno/modulo-gps.md`](docs/diseno/modulo-gps.md) y las decisiones en el [ADR 0017](docs/adr/0017-gps.md).
 
 ## 📷 Escaneo de Facturas con IA
 
@@ -848,7 +863,7 @@ La sección "Red de Productores" (`red.html`) lista alertas y ofertas de interca
 
 ## 🗺️ Hoja de ruta (Práctica Supervisada 2027)
 
-Estos módulos se construyen durante la práctica, de enero a marzo de 2027. Los de IVA, Contabilidad, Facturación ARCA, Documentos, Riego por pozo y Combustible ya están programados y falta validarlos con el contador; los demás todavía no.
+Estos módulos se construyen durante la práctica, de enero a marzo de 2027. Los de IVA, Contabilidad, Facturación ARCA, Documentos, Riego por pozo, Combustible y GPS ya están programados y falta validarlos con el contador; los demás todavía no.
 
 | Ariel Mazara: gestión contable y operativa | Agustina Zuniga: trazabilidad y comercialización |
 |--------------------------------------------|--------------------------------------------------|
@@ -857,8 +872,8 @@ Estos módulos se construyen durante la práctica, de enero a marzo de 2027. Los
 | Facturación electrónica con ARCA (programado) | Lotes de elaboración con costos reales |
 | Carga de documentos en la nube (programado) | Stock de producto terminado |
 | Riego por pozo (programado) | Marca propia y etiqueta |
-| Rastreo GPS de vehículos | Cobro con Mercado Pago |
-| Control de combustible (programado; falta conectarlo al GPS) | Control de combustible (carga del chofer) |
+| Rastreo GPS de vehículos (programado; falta probarlo en la finca) | Cobro con Mercado Pago |
+| Control de combustible (programado) | Control de combustible (carga del chofer) |
 | Migración a servicios pagos en la nube | |
 
 AgroTech nunca pide ni guarda la clave fiscal. Los cambios se van anotando en el [CHANGELOG](CHANGELOG.md).

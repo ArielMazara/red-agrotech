@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12251e">
+  <title>AgroTech — GPS</title>
+  <link rel="manifest" href="manifest.json?v=2">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="css/tema.css?v=2">
+  <link rel="stylesheet" href="css/iva.css?v=6">
+  <link rel="stylesheet" href="css/riego.css?v=2">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=1.9.4">
+  <link rel="stylesheet" href="css/gps.css?v=1">
+</head>
+<body>
+<nav class="lateral" aria-label="Menú principal">
+  <div class="logo">AgroTech</div>
+  <a href="index.html">Inicio</a>
+  <h2>Finanzas</h2>
+  <a href="gastos.html">Gastos</a>
+  <a href="ingresos.html">Ingresos</a>
+  <a href="balance.html">Balance</a>
+  <a href="facturas.html">Facturas</a>
+  <a href="iva.html">IVA</a>
+  <a href="contabilidad.html">Contabilidad</a>
+  <a href="documentos.html">Documentos</a>
+  <a href="inversiones.html">Inversiones</a>
+  <h2>Finca</h2>
+  <a href="campo.html">Campo</a>
+  <a href="riego.html">Riego</a>
+  <a href="combustible.html">Combustible</a>
+  <a href="gps.html" aria-current="page">GPS</a>
+  <a href="envios.html">Envíos</a>
+  <a href="ventas.html">Ventas</a>
+  <h2>Comunidad</h2>
+  <a href="red.html">Red de productores</a>
+  <h2>Cuenta</h2>
+  <a href="n8n.html">WhatsApp y email</a>
+  <a href="configuracion.html">Configuración</a>
+</nav>
+
+<main>
+  <p class="aviso" id="error-carga" role="alert" hidden></p>
+  <p class="aviso" id="sin-servidor" hidden>El servidor de rastreo todavía no está conectado. Ya podés cargar los equipos y marcar los límites; las posiciones van a llegar cuando se conecte.</p>
+
+  <div id="ver-gps">
+    <header class="cabecera"><h1>GPS</h1><input type="date" id="dia" aria-label="Día">
+      <div class="acciones"><button type="button" class="btn" data-accion="horario">Horario</button><button type="button" class="btn" data-accion="marcar">Marcar límites</button><button type="button" class="btn p" data-accion="equipo">Agregar equipo</button></div></header>
+    <div class="dos">
+      <div>
+        <section><div class="papel mapa"><div id="mapa" role="region" aria-label="Mapa"></div><div class="pie-mapa" id="pie"></div></div></section>
+        <section><div class="titulo-lista"><h2 class="t">Uso del día</h2><button type="button" class="enlace" data-accion="planilla" id="btn-planilla">Descargar el mes</button></div><div class="papel rueda" id="uso"></div></section>
+      </div>
+      <div>
+        <section><h2 class="t">Vehículos</h2><ul class="papel lista" id="equipos"></ul></section>
+        <section><h2 class="t">Para revisar</h2><ul class="papel pend" id="pendientes"></ul></section>
+        <section><h2 class="t">Envíos</h2><ul class="papel pend" id="envios"></ul></section>
+      </div>
+    </div>
+  </div>
+</main>
+
+<nav class="inferior" aria-label="Menú">
+  <a href="index.html">Inicio</a>
+  <a href="gastos.html">Gastos</a>
+  <a href="ingresos.html">Ingresos</a>
+  <a href="iva.html">IVA</a>
+  <a href="configuracion.html" aria-current="page">Más</a>
+</nav>
+
+<dialog id="dlg-equipo" class="panel" aria-labelledby="titulo-equipo"><form id="form-equipo" novalidate>
+  <div class="cabecera" style="margin:0"><h2 id="titulo-equipo" style="font-size:20px;font-weight:600"></h2><button type="button" class="btn" data-cerrar style="margin-left:auto">Cerrar</button></div>
+  <label id="caja-vehiculo">De quién es<select name="vehiculo"></select></label>
+  <label id="caja-nombre">Nombre para reconocerlo<input name="nombre" maxlength="80" autocomplete="off" placeholder="Ej: Camión de Luis"></label>
+  <label>Con qué se sigue<select name="tipo"><option value="celular">Celular del chofer</option><option value="rastreador">Rastreador GPS</option></select></label>
+  <div class="cuadro" id="pasos-celular"></div>
+  <label id="caja-imei">IMEI del rastreador<input name="imei" inputmode="numeric" maxlength="20" autocomplete="off" placeholder="15 números, en la etiqueta"></label>
+  <label id="caja-avisar">Avisar si sale de la finca<select name="avisar"><option value="fuera_horario">Solo fuera del horario de trabajo</option><option value="siempre">Siempre</option><option value="nunca">Nunca</option></select></label>
+  <label>Antes de empezar, avisale al chofer<textarea name="texto" rows="5" readonly></textarea></label>
+  <button type="button" class="enlace" data-accion="copiar" style="justify-self:start;text-align:left;padding:0">Copiar el texto</button>
+  <p class="error" role="alert"></p>
+  <div class="pie"><button type="button" class="btn peligro" data-accion="borrar-equipo" id="btn-borrar-equipo">Borrar</button><button class="btn p" id="btn-guardar-equipo">Agregar</button></div>
+</form></dialog>
+
+<dialog id="dlg-horario" class="panel" aria-labelledby="titulo-horario"><form id="form-horario" novalidate>
+  <div class="cabecera" style="margin:0"><h2 id="titulo-horario" style="font-size:20px;font-weight:600">Horario de trabajo</h2><button type="button" class="btn" data-cerrar style="margin-left:auto">Cerrar</button></div>
+  <div class="fila"><label>Desde<input type="time" name="desde"></label><label>Hasta<input type="time" name="hasta"></label></div>
+  <label class="elegir"><input type="checkbox" name="domingos">También se trabaja los domingos</label>
+  <p class="nota">Si un vehículo sale de la finca fuera de este horario, te llega un aviso por WhatsApp y email.</p>
+  <p class="error" role="alert"></p>
+  <div class="pie"><button class="btn p">Guardar horario</button></div>
+</form></dialog>
+
+<dialog id="dlg-confirmar" class="caja" aria-labelledby="titulo-confirmar"><form method="dialog">
+  <h2 id="titulo-confirmar" style="font-size:18px;font-weight:600"></h2>
+  <p class="nota" id="texto-confirmar"></p>
+  <div class="acciones"><button class="btn" value="no">Cancelar</button><button class="btn p" value="si" id="si-confirmar"></button></div>
+</form></dialog>
+
+<script src="js/util.js?v=1"></script>
+<script src="js/api.js?v=35"></script>
+<script src="js/icons.js?v=4"></script>
+<script src="js/shared.js?v=18"></script>
+<script src="js/contable.js?v=1"></script>
+<script src="js/archivos.js?v=1"></script>
+<script src="vendor/leaflet/leaflet.js?v=1.9.4"></script>
+<script src="js/paginas/gps.js?v=1"></script>
+</body>
+</html>

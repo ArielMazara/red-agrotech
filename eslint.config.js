@@ -5,13 +5,13 @@ const globals = require('globals');
 const prettier = require('eslint-config-prettier');
 
 module.exports = [
-  { ignores: ['**/node_modules/**', 'server/coverage/**'] },
+  { ignores: ['**/node_modules/**', 'server/coverage/**', 'web/vendor/**'] },
 
   js.configs.recommended,
 
   // Backend: Node + CommonJS.
   {
-    files: ['server/**/*.js', 'scripts/**/*.js', 'eslint.config.js'],
+    files: ['server/**/*.js', 'scripts/**/*.js', 'nube/**/*.js', 'eslint.config.js'],
     languageOptions: { sourceType: 'commonjs', globals: { ...globals.node } }
   },
   {
@@ -51,7 +51,9 @@ module.exports = [
         // Librerías de CDN
         Chart: 'readonly',
         JSZip: 'readonly',
-        QRCode: 'readonly'
+        QRCode: 'readonly',
+        // En web/vendor
+        L: 'readonly'
       }
     }
   },

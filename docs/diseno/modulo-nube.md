@@ -36,7 +36,7 @@ Precios de lista en dólares por mes, consultados el 29/12/2026. No incluyen los
 ### Por qué un servidor de 2 GB
 
 - N8N usa hoy unos 450 MB de memoria. Con 1 GB quedaría justo.
-- El módulo GPS necesita un servidor propio para Traccar, porque Render solo recibe tráfico web. La idea es usar este mismo; al llegar a ese módulo se mide si alcanza o hay que pasar a 4 GB (24,00).
+- El módulo GPS necesita un servidor propio para Traccar, porque Render solo recibe tráfico web. La idea es usar este mismo; medido en la PC usa entre 200 y 280 MB, así que alcanza el de 2 GB.
 - N8N Cloud cuesta 20 euros por mes pagando el año, con 2.500 ejecuciones, y no sirve para Traccar.
 
 Proveedor propuesto: **DigitalOcean**. No tiene centros de datos en Sudamérica; para N8N no importa, porque los avisos no necesitan respuesta inmediata. Hetzner, en Estados Unidos, sale 17,99 euros por 2 GB. No se pudieron comprobar los precios de Vultr.
