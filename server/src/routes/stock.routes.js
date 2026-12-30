@@ -45,7 +45,8 @@ function leerInsumo(body, parcial = false) {
   }
   for (const [campo, columna, entero] of [
     ['carenciaDias', 'carencia_dias', true],
-    ['stockMinimo', 'stock_minimo', false]
+    ['stockMinimo', 'stock_minimo', false],
+    ['capacidad', 'capacidad', false]
   ]) {
     if (!viene(campo)) continue;
     if (body[campo] === null || body[campo] === '') {
@@ -54,7 +55,7 @@ function leerInsumo(body, parcial = false) {
     }
     const n = Number(body[campo]);
     const valido = entero ? Number.isInteger(n) && n >= 0 && n <= 3650 : Number.isFinite(n) && n >= 0 && n < MAX;
-    if (!valido) return { error: `${campo} no es un número válido` };
+    if (!valido || (campo === 'capacidad' && n === 0)) return { error: `${campo} no es un número válido` };
     datos[columna] = n;
   }
   if (viene('activo')) datos.activo = !!body.activo;
@@ -207,7 +208,7 @@ router.delete('/insumos/:id', async (req, res) => {
 router.get('/insumos/:id/movimientos', async (req, res) => {
   const id = Number(req.params.id);
   const { rows } = await db.query(
-    `SELECT m.id, m.fecha, m.tipo, m.cantidad, m.precio_unitario, m.proveedor, m.nota, m.cuaderno_id,
+    `SELECT m.id, m.fecha, m.tipo, m.cantidad, m.precio_unitario, m.proveedor, m.nota, m.cuaderno_id, m.carga_id,
             l.nombre AS cuartel,
             (SELECT COUNT(*)::int FROM gastos g WHERE g.movimiento_stock_id = m.id) AS gastos,
             (SELECT ROUND(SUM(g.monto), 2) FROM gastos g WHERE g.movimiento_stock_id = m.id) AS importe_gastos
@@ -383,13 +384,14 @@ router.post('/movimientos/:id/gasto', async (req, res) => {
 router.delete('/movimientos/:id', async (req, res) => {
   const id = Number(req.params.id);
   const { rows: actual } = await db.query(
-    'SELECT cuaderno_id FROM movimientos_stock WHERE id = $1 AND productor_id = $2',
+    'SELECT cuaderno_id, carga_id FROM movimientos_stock WHERE id = $1 AND productor_id = $2',
     [id, req.productorId]
   );
   if (!actual[0]) return res.status(404).json({ error: 'Movimiento no encontrado' });
   if (actual[0].cuaderno_id) {
     return res.status(409).json({ error: 'Es una aplicación del cuaderno de campo: borrala desde el cuaderno' });
   }
+  if (actual[0].carga_id) return res.status(409).json({ error: 'Es una carga de un vehículo: borrala en Combustible' });
   // Los gastos que armó la compra se borran con ella; uno que ya existía solo queda desvinculado.
   const { rowCount: gastosBorrados } = await db.query(
     'DELETE FROM gastos WHERE movimiento_stock_id = $1 AND creado_por_stock AND productor_id = $2',

@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgroTech — Maqueta de Combustible</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root {
+  --fondo: #f5f7f6; --papel: #ffffff; --linea: #dde3e0; --linea-fuerte: #b9c4bf;
+  --tinta: #15201b; --tinta-2: #52605a; --marca: #0b6349; --marca-suave: #e5f0eb; --sobre-marca: #ffffff;
+  --lateral: #12251e; --lateral-texto: #b7c7bf; --lateral-activo: #1f3b30;
+  --alerta: #8a5200; --alerta-suave: #fbf1df; --error: #a3301f; --barra-2: #a9b8b1;
+  --radio: 6px;
+}
+[data-theme='dark'] {
+  --fondo: #0f1614; --papel: #17211d; --linea: #2a3732; --linea-fuerte: #465650;
+  --tinta: #ecf2ef; --tinta-2: #a3b2ab; --marca: #63c39f; --marca-suave: #1c3a2f; --sobre-marca: #0c1a14;
+  --lateral: #0b110f; --lateral-activo: #1b2b25; --alerta: #e8b765; --alerta-suave: #33291a; --error: #f0917f; --barra-2: #53655d;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+body { font: 400 15px/1.45 'IBM Plex Sans', system-ui, sans-serif; color: var(--tinta); background: var(--fondo); display: grid; grid-template-columns: 224px minmax(0, 1fr); min-height: 100vh; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--marca); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+
+/* Menú */
+.lateral { background: var(--lateral); color: var(--lateral-texto); padding: 22px 12px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+.logo { color: #fff; font-size: 19px; font-weight: 600; padding: 0 12px 20px; }
+.lateral h2 { font-size: 13px; font-weight: 400; padding: 18px 12px 6px; color: #84988e; }
+.lateral button { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 8px 12px; border-radius: var(--radio); color: inherit; }
+.lateral button:hover { background: var(--lateral-activo); }
+.lateral button[aria-current] { background: var(--lateral-activo); color: #fff; font-weight: 500; }
+.inferior { display: none; }
+
+/* Página */
+main { padding: 28px 36px 60px; max-width: 1240px; width: 100%; }
+.cabecera { display: flex; flex-wrap: wrap; gap: 14px 20px; align-items: center; margin-bottom: 22px; }
+h1 { font-size: 26px; font-weight: 600; letter-spacing: -0.01em; }
+h2.t { font-size: 17px; font-weight: 600; margin-bottom: 12px; }
+.estado { color: var(--tinta-2); }
+.acciones { margin-left: auto; display: flex; gap: 10px; flex-wrap: wrap; }
+.btn { border: 1px solid var(--linea-fuerte); background: var(--papel); border-radius: var(--radio); padding: 9px 15px; font-weight: 500; }
+.btn:hover { border-color: var(--tinta-2); }
+.btn.p { background: var(--marca); border-color: var(--marca); color: var(--sobre-marca); }
+.btn.p:hover { filter: brightness(1.1); }
+.dos { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr); gap: 36px; align-items: start; }
+.papel { background: var(--papel); border: 1px solid var(--linea); border-radius: var(--radio); }
+.papel + section { margin-top: 32px; }
+
+/* Tablas */
+.rueda { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-weight: 500; color: var(--tinta-2); font-size: 13px; padding: 11px 14px; border-bottom: 1px solid var(--linea-fuerte); white-space: nowrap; }
+th.num { text-align: right; }
+td { padding: 11px 14px; border-bottom: 1px solid var(--linea); vertical-align: top; }
+td small { color: var(--tinta-2); font-size: 13px; display: block; }
+tbody tr:hover { background: color-mix(in srgb, var(--marca-suave) 45%, transparent); }
+tfoot td { font-weight: 600; border: 0; border-top: 1px solid var(--linea-fuerte); }
+
+/* Pendientes y barras */
+.pend { list-style: none; padding: 0; }
+.pend li { padding: 14px 18px; border-bottom: 1px solid var(--linea); }
+.pend li:last-child { border: 0; }
+.pend b { font-weight: 600; display: block; }
+.pend p { color: var(--tinta-2); font-size: 14px; }
+.enlace { background: none; border: 0; padding: 4px 0 0; color: var(--marca); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Formulario */
+dialog { border: 0; padding: 0; margin: 0 0 0 auto; height: 100vh; max-height: none; width: min(560px, 100vw); max-width: none; background: var(--papel); color: var(--tinta); }
+dialog::backdrop { background: rgb(10 20 16 / 0.45); }
+dialog form { display: flex; flex-direction: column; min-height: 100%; padding: 24px; gap: 18px; }
+.fila { display: grid; gap: 14px; grid-template-columns: 1fr 1fr; }
+label { display: block; font-size: 14px; font-weight: 500; }
+input, select { width: 100%; margin-top: 5px; padding: 9px 11px; border: 1px solid var(--linea-fuerte); border-radius: var(--radio); background: var(--papel); font-weight: 400; font-size: 15px; }
+.nota { color: var(--tinta-2); font-size: 14px; }
+.error { color: var(--error); font-size: 14px; font-weight: 500; }
+.aviso { background: var(--alerta-suave); color: var(--alerta); border-radius: var(--radio); padding: 11px 16px; margin-bottom: 20px; font-size: 14px; }
+#toast { position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%); background: var(--tinta); color: var(--papel); padding: 11px 18px; border-radius: var(--radio); }
+
+@media (max-width: 1000px) {
+  .dos { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  body { display: block; padding-bottom: 66px; }
+  .lateral { display: none; }
+  .inferior { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; inset: auto 0 0; background: var(--papel); border-top: 1px solid var(--linea); z-index: 2; }
+  .inferior button { background: none; border: 0; padding: 16px 2px; font-size: 14px; color: var(--tinta-2); }
+  .inferior button[aria-current] { color: var(--marca); font-weight: 600; box-shadow: inset 0 2px var(--marca); }
+  main { padding: 18px 16px 30px; }
+  .acciones { margin: 0; width: 100%; }
+  .acciones .btn { flex: 1; }
+  #toast { bottom: 80px; width: max-content; max-width: 90vw; }
+}
+@media (prefers-reduced-motion: no-preference) { dialog[open] { animation: entra 0.18s ease-out; } @keyframes entra { from { transform: translateX(24px); opacity: 0; } } }
+
+/* Riego */
+.ahora { padding: 20px 22px; display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; margin-bottom: 28px; }
+.ahora p { color: var(--tinta-2); font-size: 14px; } .ahora b { font-size: 18px; font-weight: 600; display: block; }
+.ahora .btn { margin-left: auto; padding: 13px 24px; }
+.ahora.andando { border-color: var(--marca); background: var(--marca-suave); }
+.cifras { display: grid; grid-template-columns: repeat(4, 1fr); margin-bottom: 28px; }
+.cifras div { padding: 16px 18px; border-left: 1px solid var(--linea); } .cifras div:first-child { border: 0; }
+.cifras dt { color: var(--tinta-2); font-size: 14px; } .cifras dd { margin: 2px 0 0; font-size: 21px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cifras small { color: var(--tinta-2); font-size: 13px; } .cifras .caro dd { color: var(--alerta); }
+section + section { margin-top: 28px; }
+.caro-t { color: var(--alerta); font-weight: 500; }
+.cuadro { border: 1px solid var(--linea); border-radius: var(--radio); padding: 14px 16px; display: grid; gap: 6px; }
+fieldset { border: 0; padding: 0; } legend { font-size: 14px; font-weight: 500; padding: 0 0 6px; }
+.chk { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--linea); border-radius: var(--radio); font-weight: 400; margin-bottom: 6px; }
+.chk input { width: 18px; height: 18px; margin: 0; accent-color: var(--marca); } .chk span { margin-left: auto; color: var(--tinta-2); }
+.botones { display: flex; gap: 10px; margin-top: auto; } .botones .p { flex: 1; }
+progress { width: 100%; height: 8px; margin: 8px 0; accent-color: var(--marca); }
+.datos { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 18px; } .datos dt { color: var(--tinta-2); } .datos dd { margin: 0; text-align: right; }
+.ahora progress { width: min(320px, 100%); }
+.cel { display: none !important; }
+@media (max-width: 760px) {
+  .cifras { grid-template-columns: 1fr 1fr; } .cifras div:nth-child(3) { border-left: 0; } .cifras div:nth-child(n + 3) { border-top: 1px solid var(--linea); }
+  .ahora .btn { width: 100%; margin: 0; }
+  .sec { display: none; } .cel { display: block !important; }
+  td, th { padding-left: 12px; padding-right: 12px; }
+}
+</style>
+</head>
+<body>
+<nav class="lateral" aria-label="Menú principal">
+  <div class="logo">AgroTech</div>
+  <button data-no>Inicio</button>
+  <h2>Finanzas</h2>
+  <button data-no>Gastos</button><button data-no>Ingresos</button><button data-no>Balance</button><button data-no>Facturas</button><button data-no>IVA</button><button data-no>Contabilidad</button><button data-no>Documentos</button><button data-no>Inversiones</button>
+  <h2>Finca</h2>
+  <button data-no>Campo</button><button data-no>Riego</button><button aria-current="page">Combustible</button><button data-no>Envíos</button><button data-no>Ventas</button>
+  <h2>Cuenta</h2>
+  <button data-no>Configuración</button><button data-tema>Cambiar a oscuro</button>
+</nav>
+
+<main>
+  <p class="aviso">Maqueta con datos inventados, también los precios. No guarda nada.</p>
+  <header class="cabecera"><h1>Combustible</h1><span class="estado">Diciembre 2026</span><div class="acciones"><button class="btn" data-medir>Medir el tanque</button><button class="btn" data-reparto>Repartir según el uso</button></div></header>
+  <div class="papel ahora" id="tanque"></div>
+  <dl class="papel cifras" id="cifras"></dl>
+  <div class="dos">
+    <div>
+      <section><h2 class="t">Vehículos</h2><div class="papel rueda" id="vehiculos"></div></section>
+      <section><h2 class="t">Cargas</h2><div class="papel rueda" id="cargas"></div></section>
+    </div>
+    <div>
+      <section><h2 class="t">Para revisar</h2><ul class="papel pend" id="pend"></ul></section>
+      <section><h2 class="t">Costo por cuartel</h2><div class="papel rueda" id="cuarteles"></div></section>
+    </div>
+  </div>
+</main>
+<nav class="inferior" aria-label="Secciones"><button data-no>Inicio</button><button data-no>Gastos</button><button data-no>Ingresos</button><button data-no>IVA</button><button aria-current="page">Más</button></nav>
+
+<dialog id="dlg" aria-labelledby="dlg-t"><form id="form" novalidate>
+  <div class="cabecera" style="margin:0"><h2 id="dlg-t" style="font-size:20px;font-weight:600">Anotar carga</h2><button type="button" class="btn" data-cerrar style="margin-left:auto">Cancelar</button></div>
+  <div class="fila"><label>Vehículo<select name="v" id="sel-v"></select></label><label>Fecha<input name="f" type="date"></label></div>
+  <div class="fila"><label>De dónde<select name="lugar"><option value="t">Tanque de la finca</option><option value="e">Estación de servicio</option></select></label><label>Litros<input name="litros" inputmode="decimal"></label></div>
+  <label id="l-pago" hidden>Total pagado<input name="pago" inputmode="decimal"></label>
+  <label><span id="t-lectura"></span><input name="m" inputmode="decimal"></label>
+  <label class="chk"><input type="checkbox" name="lleno" checked>El tanque del vehículo quedó lleno</label>
+  <fieldset><legend>Dónde trabajó desde la carga anterior</legend><div id="lotes"></div></fieldset>
+  <div class="cuadro" id="cuenta" aria-live="polite"></div>
+  <p class="error" id="err" role="alert"></p>
+  <div class="botones"><button class="btn p">Guardar carga</button></div>
+</form></dialog>
+
+<dialog id="rep" aria-labelledby="rep-t"><form id="form-rep" novalidate>
+  <div class="cabecera" style="margin:0"><h2 id="rep-t" style="font-size:20px;font-weight:600">Repartir según el uso</h2><button type="button" class="btn" data-cerrar style="margin-left:auto">Cancelar</button></div>
+  <p class="nota">Compra del 01/12: 1.000 litros, $ 1.900.000. Hoy está repartida por hectárea.</p>
+  <div class="papel rueda" id="reparto"></div>
+  <p class="nota">El total no cambia, solo cuánto va a cada cuartel. Se puede repetir mientras diciembre esté abierto.</p>
+  <div class="botones"><button class="btn p">Cambiar los gastos</button></div>
+</form></dialog>
+
+<dialog id="med" aria-labelledby="med-t"><form id="form-med" novalidate>
+  <div class="cabecera" style="margin:0"><h2 id="med-t" style="font-size:20px;font-weight:600">Medir el tanque</h2><button type="button" class="btn" data-cerrar style="margin-left:auto">Cancelar</button></div>
+  <label>Litros que hay en el tanque<input name="hay" inputmode="decimal"></label>
+  <div class="cuadro" id="dif" aria-live="polite"></div>
+  <p class="error" id="err-med" role="alert"></p>
+  <div class="botones"><button class="btn p">Guardar medición</button></div>
+</form></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const PRECIO = 1900, COMPRA = 1000, INICIAL = 120, CAPACIDAD = 1500, TOTAL = PRECIO * COMPRA;
+const LOTES = [{ id: 1, n: 'Durazno Norte', ha: 4 }, { id: 2, n: 'Durazno Sur', ha: 3 }, { id: 3, n: 'Malbec', ha: 5 }];
+const VEH = [{ id: 1, n: 'Tractor grande', u: 'h', cap: 70 }, { id: 2, n: 'Tractor viñatero', u: 'h', cap: 50 }, { id: 3, n: 'Camioneta', u: 'km', cap: 80 }];
+// v: vehículo, m: lectura, l: cuarteles, pago: total en la estación
+let cargas = [
+  [1, '02', 40, 3200, [1]], [1, '08', 38, 3208, [1]], [1, '14', 41, 3216.5, [1, 2]], [1, '20', 36, 3224, [2]], [1, '27', 51, 3232, [1]],
+  [2, '03', 30, 1510, [3]], [2, '09', 33, 1518, [3]], [2, '16', 38, 1527, [3]], [2, '23', 33, 1535, [3]], [2, '28', 34, 1543, [3]],
+  [3, '04', 45, 84200, []], [3, '11', 50, 84650, []], [3, '18', 52, 85120, [], 104000], [3, '26', 54, 85600, []]
+].map(([v, d, litros, m, l, pago]) => ({ v, f: '2026-12-' + d, litros, m, l, pago: pago || 0, lleno: true }));
+let ajuste = 0, repartida = false;
+const pesos = n => '$ ' + Math.round(n).toLocaleString('es-AR');
+const num = (n, d = 0) => n.toLocaleString('es-AR', { maximumFractionDigits: d });
+const numero = t => { const s = String(t).trim(); return s ? Number(s.replace(/\./g, '').replace(',', '.')) : NaN; };
+const dia = s => `${s.slice(8, 10)}/${s.slice(5, 7)}`;
+const veh = id => VEH.find(v => v.id === id);
+const consumo = (n, v) => (n ? `${num(n, 1)} ${v.u === 'h' ? 'l/h' : 'l/100 km'}` : 'Sin medir');
+const medio = p => { const s = [...p].sort((a, b) => a - b), k = s.length >> 1; return s.length % 2 ? s[k] : (s[k - 1] + s[k]) / 2; };
+const costo = c => c.pago || c.litros * PRECIO;
+const enTanque = () => INICIAL + COMPRA + ajuste - cargas.filter(c => !c.pago).reduce((s, c) => s + c.litros, 0);
+
+// Consumo entre dos cargas con tanque lleno; las parciales se suman a la siguiente.
+function medir(id, lista = cargas) {
+  const v = veh(id), res = new Map(); let base = null, suma = 0; const previas = [];
+  for (const c of lista.filter(x => x.v === id).sort((a, b) => a.f.localeCompare(b.f) || (a.m || 0) - (b.m || 0))) {
+    if (!(c.m >= 0)) { base = null; suma = 0; continue; }
+    suma += c.litros; if (!c.lleno) continue;
+    if (base !== null && c.m > base) {
+      const x = (suma / (c.m - base)) * (v.u === 'h' ? 1 : 100), p = previas.slice(-5), hab = p.length >= 3 ? medio(p) : null;
+      res.set(c, { x, hab, desvio: hab ? x / hab - 1 : 0, litros: suma, uso: c.m - base }); previas.push(x);
+    }
+    base = c.m; suma = 0;
+  }
+  return res;
+}
+function porCuartel(lista = cargas) {
+  const s = LOTES.map(l => ({ ...l, litros: 0, costo: 0 }));
+  for (const c of lista) { const l = c.l.length ? c.l : LOTES.map(x => x.id), ha = l.reduce((t, i) => t + LOTES.find(x => x.id === i).ha, 0);
+    for (const i of l) { const f = s.find(x => x.id === i); f.litros += (c.litros * f.ha) / ha; f.costo += (costo(c) * f.ha) / ha; } }
+  return s;
+}
+function dibujar() {
+  const hay = enTanque(), litros = cargas.reduce((s, c) => s + c.litros, 0), total = cargas.reduce((s, c) => s + costo(c), 0);
+  const med = new Map(VEH.flatMap(v => [...medir(v.id)])), raras = cargas.filter(c => med.has(c) && Math.abs(med.get(c).desvio) > 0.2);
+  $('tanque').innerHTML = `<div><b>Quedan ${num(hay)} litros en el tanque</b><progress max="${CAPACIDAD}" value="${Math.max(hay, 0)}" aria-label="Litros en el tanque"></progress><p>Entran ${num(CAPACIDAD)}. Última compra: 01/12, a ${pesos(PRECIO)} el litro.</p></div><button class="btn p" data-carga>Anotar carga</button>`;
+  $('cifras').innerHTML = [['Litros cargados', num(litros), `${cargas.length} cargas`], ['Costo por uso', pesos(total), 'Del tanque y de estación'], ['En estación', pesos(cargas.reduce((s, c) => s + c.pago, 0)), 'Ya está en Gastos'], ['Para revisar', raras.length, 'Consumo fuera de lo normal', raras.length ? 'caro' : '']].map(([a, b, c, k]) => `<div class="${k || ''}"><dt>${a}</dt><dd>${b}</dd><small>${c}</small></div>`).join('');
+  $('vehiculos').innerHTML = `<table><thead><tr><th>Vehículo</th><th class="num sec">Litros</th><th class="num">Último consumo</th><th class="num sec">Habitual</th><th class="num">Costo</th></tr></thead><tbody>${VEH.map(v => { const c = cargas.filter(x => x.v === v.id), u = [...medir(v.id).values()].pop(), mal = u && Math.abs(u.desvio) > 0.2; return `<tr><td>${v.n}<small class="cel">${num(c.reduce((s, x) => s + x.litros, 0))} litros</small></td><td class="num sec">${num(c.reduce((s, x) => s + x.litros, 0))}</td><td class="num">${mal ? `<span class="caro-t">${consumo(u.x, v)}</span>` : consumo(u && u.x, v)}</td><td class="num sec">${u && u.hab ? consumo(u.hab, v) : 'Faltan datos'}</td><td class="num">${pesos(c.reduce((s, x) => s + costo(x), 0))}</td></tr>`; }).join('')}</tbody><tfoot><tr><td>Total</td><td class="num sec">${num(litros)}</td><td></td><td class="sec"></td><td class="num">${pesos(total)}</td></tr></tfoot></table>`;
+  const orden = [...cargas].sort((a, b) => b.f.localeCompare(a.f));
+  $('cargas').innerHTML = `<table><thead><tr><th>Carga</th><th class="num">Litros</th><th class="num sec">Lectura</th><th class="num">Consumo</th><th class="num sec">Costo</th></tr></thead><tbody>${orden.map(c => { const v = veh(c.v), x = med.get(c); return `<tr><td>${v.n}<small>${dia(c.f)}, ${c.pago ? 'estación' : 'tanque'}</small></td><td class="num">${num(c.litros, 1)}</td><td class="num sec">${c.m >= 0 ? `${num(c.m, 1)} ${v.u}` : 'Sin lectura'}</td><td class="num">${x ? (Math.abs(x.desvio) > 0.2 ? `<span class="caro-t">${consumo(x.x, v)}</span>` : consumo(x.x, v)) : '-'}</td><td class="num sec">${pesos(costo(c))}</td></tr>`; }).join('')}</tbody></table>`;
+  const q = porCuartel();
+  $('cuarteles').innerHTML = `<table><thead><tr><th>Cuartel</th><th class="num">Litros</th><th class="num">Costo</th></tr></thead><tbody>${q.map(f => `<tr><td>${f.n}<small>${pesos(f.costo / f.ha)} por ha</small></td><td class="num">${num(f.litros)}</td><td class="num">${pesos(f.costo)}</td></tr>`).join('')}</tbody><tfoot><tr><td>Total</td><td class="num">${num(litros)}</td><td class="num">${pesos(total)}</td></tr></tfoot></table>`;
+  const p = raras.map(c => { const x = med.get(c), v = veh(c.v); return `<li><b>${v.n}: consumió ${num(Math.abs(x.desvio) * 100)} % ${x.desvio > 0 ? 'más' : 'menos'}</b><p>Carga del ${dia(c.f)}: ${consumo(x.x, v)}. Lo habitual es ${consumo(x.hab, v)}.</p></li>`; });
+  for (const c of cargas) if (c.litros > veh(c.v).cap) p.push(`<li><b>${veh(c.v).n}: no entran ${num(c.litros, 1)} litros</b><p>Su tanque es de ${veh(c.v).cap}. Revisá la carga del ${dia(c.f)}.</p></li>`);
+  if (ajuste < 0 && -ajuste > 0.03 * litros) p.push(`<li><b>Faltan ${num(-ajuste)} litros en el tanque</b><p>Puede haber cargas sin anotar.</p></li>`);
+  if (hay < 0) p.push('<li><b>Se cargó más de lo que había</b><p>Puede faltar anotar una compra.</p></li>');
+  if (!repartida) p.push('<li><b>Compra del 01/12</b><p>Sus gastos están repartidos por hectárea.</p><button class="enlace" data-reparto>Repartir según el uso</button></li>');
+  $('pend').innerHTML = p.join('') || '<li><p>No hay nada para revisar.</p></li>';
+}
+
+// ---------- Carga ----------
+const F = $('form').elements;
+function leer() { return { v: Number(F.v.value), f: F.f.value, litros: numero(F.litros.value), m: numero(F.m.value), hayM: !!F.m.value.trim(), lleno: F.lleno.checked, pago: F.lugar.value === 'e' ? numero(F.pago.value) : 0, l: [...$('lotes').querySelectorAll('input:checked')].map(i => Number(i.value)) }; }
+function vecinas(c) { const s = cargas.filter(x => x.v === c.v && x.m >= 0), a = s.filter(x => x.f <= c.f).map(x => x.m), d = s.filter(x => x.f > c.f).map(x => x.m); return [a.length ? Math.max(...a) : 0, d.length ? Math.min(...d) : Infinity]; }
+function cuenta() {
+  const v = veh(Number(F.v.value)), c = leer(), [ant] = vecinas(c);
+  $('t-lectura').textContent = v.u === 'h' ? 'Horómetro (horas)' : 'Cuentakilómetros'; F.m.placeholder = `Anterior: ${num(ant, 1)}`;
+  $('l-pago').hidden = F.lugar.value !== 'e';
+  if (!(c.litros > 0)) { $('cuenta').innerHTML = '<p class="nota">Poné los litros para ver el costo.</p>'; return; }
+  const x = medir(c.v, [...cargas, c]).get(c), mal = x && Math.abs(x.desvio) > 0.2;
+  $('cuenta').innerHTML = `<b>${c.pago ? pesos(c.pago) : F.lugar.value === 'e' ? 'Falta el total pagado' : pesos(costo(c))}</b><p class="nota">${x ? `${num(x.litros, 1)} litros en ${num(x.uso, 1)} ${v.u === 'h' ? 'horas' : 'km'}: <span class="${mal ? 'caro-t' : ''}">${consumo(x.x, v)}</span>.${x.hab ? ` Lo habitual es ${consumo(x.hab, v)}.` : ''}` : c.lleno ? 'Con la lectura se calcula el consumo.' : 'Se suma a la próxima carga con tanque lleno.'}</p>${c.litros > v.cap ? `<p class="caro-t">Al tanque le entran ${v.cap} litros.</p>` : ''}`;
+}
+$('form').oninput = () => { $('err').textContent = ''; cuenta(); };
+$('form').onsubmit = e => {
+  e.preventDefault(); const c = leer(), [ant, sig] = vecinas(c), est = F.lugar.value === 'e';
+  const m = !c.f ? 'Falta la fecha.' : c.f > '2026-12-29' ? 'La fecha no puede ser futura.' : !(c.litros > 0) ? 'Los litros tienen que ser mayores a 0.' : est && !(c.pago > 0) ? 'Falta el total pagado.' : c.hayM && Number.isNaN(c.m) ? 'La lectura no es un número.' : c.hayM && c.m < ant ? `La lectura no puede ser menor que la anterior (${num(ant, 1)}).` : c.hayM && c.m > sig ? `La lectura no puede ser mayor que la siguiente (${num(sig, 1)}).` : '';
+  $('err').textContent = m; if (m) return;
+  cargas.push(c); $('dlg').close(); dibujar(); avisar('Carga guardada (simulación)');
+};
+function abrirCarga() {
+  $('form').reset(); $('err').textContent = ''; $('sel-v').innerHTML = VEH.map(v => `<option value="${v.id}">${v.n}</option>`).join(''); F.f.value = '2026-12-29';
+  $('lotes').innerHTML = LOTES.map(l => `<label class="chk"><input type="checkbox" value="${l.id}">${l.n}<span>${l.ha} ha</span></label>`).join('') + '<p class="nota">Si no elegís ninguno, se reparte entre todos.</p>';
+  cuenta(); $('dlg').showModal();
+}
+
+// ---------- Reparto y medición ----------
+function abrirReparto() {
+  const q = porCuartel(cargas.filter(c => !c.pago)), base = q.reduce((s, f) => s + f.costo, 0), ha = LOTES.reduce((s, l) => s + l.ha, 0); let r = TOTAL * 100;
+  $('reparto').innerHTML = `<table><thead><tr><th>Cuartel</th><th class="num">Por hectárea</th><th class="num">Según el uso</th></tr></thead><tbody>${q.map((f, i) => { const c = i === q.length - 1 ? r : Math.round((TOTAL * 100 * f.costo) / base); r -= c; return `<tr><td>${f.n}</td><td class="num">${pesos((TOTAL * f.ha) / ha)}</td><td class="num">${pesos(c / 100)}</td></tr>`; }).join('')}</tbody><tfoot><tr><td>Total</td><td class="num">${pesos(TOTAL)}</td><td class="num">${pesos(TOTAL)}</td></tr></tfoot></table>`;
+  $('rep').showModal();
+}
+$('form-rep').onsubmit = e => { e.preventDefault(); repartida = true; $('rep').close(); dibujar(); avisar('Gastos repartidos (simulación)'); };
+const H = $('form-med').elements;
+function diferencia() { const n = numero(H.hay.value), d = n - enTanque(); $('dif').innerHTML = `<b>Debería haber ${num(enTanque(), 1)} litros</b><p class="nota">${Number.isNaN(n) ? 'Poné lo que mediste para comparar.' : d === 0 ? 'Coincide.' : d < 0 ? `Faltan ${num(-d, 1)} litros.` : `Sobran ${num(d, 1)} litros.`}</p>`; }
+$('form-med').oninput = () => { $('err-med').textContent = ''; diferencia(); };
+$('form-med').onsubmit = e => { e.preventDefault(); const n = numero(H.hay.value); $('err-med').textContent = !(n >= 0) ? 'Poné los litros que mediste.' : n > CAPACIDAD ? `En el tanque entran ${num(CAPACIDAD)} litros.` : ''; if ($('err-med').textContent) return; ajuste += n - enTanque(); $('med').close(); dibujar(); avisar('Medición guardada (simulación)'); };
+
+let tt; const avisar = s => { $('toast').textContent = s; $('toast').hidden = false; clearTimeout(tt); tt = setTimeout(() => ($('toast').hidden = true), 3200); };
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if ('carga' in d) abrirCarga(); else if ('reparto' in d) abrirReparto(); else if ('medir' in d) { $('form-med').reset(); $('err-med').textContent = ''; diferencia(); $('med').showModal(); }
+  else if ('cerrar' in d) b.closest('dialog').close();
+  else if ('no' in d) avisar('Esa parte no está en la maqueta');
+  else if ('tema' in d) { const o = document.documentElement.dataset.theme !== 'dark'; document.documentElement.dataset.theme = o ? 'dark' : 'light'; b.textContent = o ? 'Cambiar a claro' : 'Cambiar a oscuro'; }
+});
+dibujar();
+</script>
+</body>
+</html>

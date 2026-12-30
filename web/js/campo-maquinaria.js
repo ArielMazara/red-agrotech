@@ -264,6 +264,8 @@ document.addEventListener('DOMContentLoaded', async function () {
     'b-valor': 'valor_compra',
     'b-service-cada': 'service_cada_meses',
     'b-service-horas': 'service_cada_horas',
+    'b-mide': 'mide_uso',
+    'b-tanque': 'capacidad_tanque',
     'b-ultimo-service': 'ultimo_service',
     'b-seguro': 'seguro_vence',
     'b-patente': 'patente_vence',
@@ -318,6 +320,8 @@ document.addEventListener('DOMContentLoaded', async function () {
       valorCompra: valor('b-valor') || null,
       serviceCadaMeses: valor('b-service-cada') || null,
       serviceCadaHoras: valor('b-service-horas') || null,
+      mideUso: valor('b-mide') || null,
+      capacidadTanque: valor('b-tanque') || null,
       ultimoService: valor('b-ultimo-service') || null,
       seguroVence: valor('b-seguro') || null,
       patenteVence: valor('b-patente') || null,
@@ -337,6 +341,7 @@ document.addEventListener('DOMContentLoaded', async function () {
   $('b-tipo').addEventListener('change', () => {
     // Una herramienta no lleva service. Una instalación (la bomba) sí, pero no tiene patente.
     const instalacion = valor('b-tipo') === 'instalacion';
+    $('b-caja-combustible').style.display = valor('b-tipo') === 'herramienta' ? 'none' : '';
     $('b-mantenimiento').style.display = valor('b-tipo') === 'herramienta' ? 'none' : '';
     $('b-caja-horas').style.display = instalacion ? '' : 'none';
     $('b-caja-vencimientos').style.display = instalacion ? 'none' : '';

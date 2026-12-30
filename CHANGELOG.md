@@ -16,6 +16,10 @@ y remito R, simulador "¿vendo la fruta o la elaboro?" y vitrina pública con QR
 
 ### Agregado
 
+- Módulo Combustible (`combustible.html`, `/api/combustible`): cargas desde el tanque de la finca o en estación,
+  consumo por hora o cada 100 km de cada vehículo, costo por cuartel, medición del tanque y reparto del gasto de la
+  compra según el uso. Avisa por N8N si un consumo se sale de lo normal: hay que volver a importar el flujo.
+  Requiere `server/migrations/020-combustible.sql`.
 - Módulo Riego por pozo (`riego.html`, `/api/riego`): riegos con horas, kWh, m³ y costo estimado por horario de la
   luz; costo por cuartel y por hectárea; factura de luz repartida según lo que regó cada cuartel, también desde
   IVA; precio de la luz con vigencia, mediciones del pozo y service de la bomba por horas, con aviso de N8N. Cada

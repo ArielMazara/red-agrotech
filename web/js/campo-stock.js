@@ -183,7 +183,7 @@ document.addEventListener('DOMContentLoaded', async function () {
                     </div>
                     <div style="display:flex;align-items:center;gap:6px;">
                       <b style="font-size:0.875rem;">${Number(m.cantidad) > 0 ? '+' : ''}${num(m.cantidad)} ${i.unidad}</b>
-                      ${m.cuaderno_id ? '' : `<button type="button" class="btn-icono" data-borrar-mov="${m.id}" data-con-gasto="${m.gastos || 0}" aria-label="Borrar movimiento">${AgroIcons.svg('trash')}</button>`}
+                      ${m.carga_id ? '<a class="form-hint" href="combustible.html">De Combustible</a>' : m.cuaderno_id ? '' : `<button type="button" class="btn-icono" data-borrar-mov="${m.id}" data-con-gasto="${m.gastos || 0}" aria-label="Borrar movimiento">${AgroIcons.svg('trash')}</button>`}
                     </div>
                   </div>
                   ${

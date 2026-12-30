@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12251e">
+  <title>AgroTech — Combustible</title>
+  <link rel="manifest" href="manifest.json?v=2">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="css/tema.css?v=2">
+  <link rel="stylesheet" href="css/iva.css?v=6">
+  <link rel="stylesheet" href="css/riego.css?v=2">
+</head>
+<body>
+<nav class="lateral" aria-label="Menú principal">
+  <div class="logo">AgroTech</div>
+  <a href="index.html">Inicio</a>
+  <h2>Finanzas</h2>
+  <a href="gastos.html">Gastos</a>
+  <a href="ingresos.html">Ingresos</a>
+  <a href="balance.html">Balance</a>
+  <a href="facturas.html">Facturas</a>
+  <a href="iva.html">IVA</a>
+  <a href="contabilidad.html">Contabilidad</a>
+  <a href="documentos.html">Documentos</a>
+  <a href="inversiones.html">Inversiones</a>
+  <h2>Finca</h2>
+  <a href="campo.html">Campo</a>
+  <a href="riego.html">Riego</a>
+  <a href="combustible.html" aria-current="page">Combustible</a>
+  <a href="envios.html">Envíos</a>
+  <a href="ventas.html">Ventas</a>
+  <h2>Comunidad</h2>
+  <a href="red.html">Red de productores</a>
+  <h2>Cuenta</h2>
+  <a href="n8n.html">WhatsApp y email</a>
+  <a href="configuracion.html">Configuración</a>
+</nav>
+
+<main>
+  <p class="aviso" id="error-carga" role="alert" hidden></p>
+
+  <div id="ver-combustible" hidden>
+    <header class="cabecera"><h1>Combustible</h1><select id="periodo" aria-label="Período"></select>
+      <div class="acciones"><a class="btn" href="campo.html?tab=stock">Cargar una compra</a><button type="button" class="btn p" data-accion="carga" id="btn-carga">Anotar carga</button></div></header>
+    <div class="papel vacio" id="sin-vehiculos" hidden><p>Para anotar cargas, primero agregá tus tractores y vehículos.</p><br><a class="btn p" href="campo.html?tab=maquinas">Ir a Máquinas</a></div>
+    <div id="tanques"></div>
+    <div id="con-vehiculos">
+      <dl class="papel cifras" id="cifras"></dl>
+      <div class="dos">
+        <div>
+          <section><h2 class="t">Vehículos</h2><div class="papel rueda" id="vehiculos"></div></section>
+          <section><div class="titulo-lista"><h2 class="t">Cargas</h2><button type="button" class="enlace" data-accion="planilla" id="btn-planilla">Descargar planilla</button></div><div class="papel rueda" id="cargas"></div></section>
+        </div>
+        <div>
+          <section><h2 class="t">Para revisar</h2><ul class="papel pend" id="pendientes"></ul></section>
+          <section><h2 class="t">Costo por cuartel</h2><div class="papel rueda" id="cuarteles"></div></section>
+          <section><h2 class="t">Compras para el tanque</h2><ul class="papel pend" id="compras"></ul></section>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<nav class="inferior" aria-label="Menú">
+  <a href="index.html">Inicio</a>
+  <a href="gastos.html">Gastos</a>
+  <a href="ingresos.html">Ingresos</a>
+  <a href="iva.html">IVA</a>
+  <a href="configuracion.html" aria-current="page">Más</a>
+</nav>
+
+<dialog id="dlg-carga" class="panel" aria-labelledby="titulo-carga"><form id="form-carga" novalidate>
+  <div class="cabecera" style="margin:0"><h2 id="titulo-carga" style="font-size:20px;font-weight:600"></h2><button type="button" class="btn" data-cerrar style="margin-left:auto">Cancelar</button></div>
+  <div class="fila"><label>Vehículo<select name="vehiculo"></select></label><label>Fecha<input name="fecha" type="date"></label></div>
+  <div class="fila"><label>De dónde<select name="lugar"></select></label><label>Litros<input name="litros" type="number" min="0" inputmode="decimal" step="0.01"></label></div>
+  <div id="caja-estacion" style="display:grid;gap:18px">
+    <label id="caja-modo">En tus gastos<select name="modo"><option value="crear">Crear el gasto</option><option value="unir">Ya cargué el gasto</option></select></label>
+    <div class="lista-unir" id="gastos-sueltos" hidden></div>
+    <label id="caja-importe">Total pagado<input name="importe" type="number" min="0" inputmode="decimal" step="0.01"></label>
+    <div class="fila" id="caja-pago"><label>Pago<select name="estadoPago"><option value="pagado">Pagado</option><option value="programado">A pagar</option></select></label><label id="caja-vence">Vencimiento<input name="fechaPago" type="date"></label></div>
+  </div>
+  <label><span id="rotulo-lectura"></span><input name="lectura" type="number" min="0" inputmode="decimal" step="0.1"></label>
+  <div><label class="elegir"><input type="checkbox" name="lleno" checked>El tanque del vehículo quedó lleno</label>
+  <label class="elegir"><input type="checkbox" name="reinicia"><span id="rotulo-reinicia" style="margin:0;color:inherit"></span></label></div>
+  <fieldset id="cuales"><legend>Dónde trabajó desde la carga anterior</legend><div id="lotes"></div><p class="nota">Si no elegís ninguno, se reparte entre todos los de la finca.</p></fieldset>
+  <label>Notas (opcional)<input name="notas" maxlength="300" autocomplete="off"></label>
+  <div class="cuadro" id="cuenta" aria-live="polite"></div>
+  <p class="error" role="alert"></p>
+  <div class="pie"><button type="button" class="btn peligro" data-accion="borrar-carga" id="btn-borrar-carga">Borrar</button><button class="btn p">Guardar carga</button></div>
+</form></dialog>
+
+<dialog id="dlg-tanque" class="panel" aria-labelledby="titulo-tanque"><form id="form-tanque" novalidate>
+  <div class="cabecera" style="margin:0"><h2 id="titulo-tanque" style="font-size:20px;font-weight:600"></h2><button type="button" class="btn" data-cerrar style="margin-left:auto">Cancelar</button></div>
+  <label>Nombre<input name="nombre" maxlength="120" autocomplete="off"></label>
+  <div class="fila"><label>Litros que entran<input name="capacidad" type="number" min="0" inputmode="decimal" step="1" placeholder="Opcional"></label><label>Avisar cuando queden<input name="minimo" type="number" min="0" inputmode="decimal" step="1" placeholder="Opcional"></label></div>
+  <p class="nota">El tanque es un insumo de Stock. Las compras de gasoil se cargan ahí, con su gasto.</p>
+  <p class="error" role="alert"></p>
+  <div class="pie"><button class="btn p">Guardar tanque</button></div>
+</form></dialog>
+
+<dialog id="dlg-medir" class="panel" aria-labelledby="titulo-medir"><form id="form-medir" novalidate>
+  <div class="cabecera" style="margin:0"><h2 id="titulo-medir" style="font-size:20px;font-weight:600">Medir el tanque</h2><button type="button" class="btn" data-cerrar style="margin-left:auto">Cancelar</button></div>
+  <label>Litros que hay<input name="hay" type="number" min="0" inputmode="decimal" step="0.1"></label>
+  <div class="cuadro" id="diferencia" aria-live="polite"></div>
+  <p class="error" role="alert"></p>
+  <div class="pie"><button class="btn p">Guardar medición</button></div>
+</form></dialog>
+
+<dialog id="dlg-reparto" class="panel" aria-labelledby="titulo-reparto"><form id="form-reparto" novalidate>
+  <div class="cabecera" style="margin:0"><h2 id="titulo-reparto" style="font-size:20px;font-weight:600">Repartir según el uso</h2><button type="button" class="btn" data-cerrar style="margin-left:auto">Cancelar</button></div>
+  <p class="nota" id="nota-reparto"></p>
+  <div class="papel rueda" id="tabla-reparto"></div>
+  <p class="nota">El total no cambia, solo cuánto va a cada cuartel. Se puede repetir mientras el mes de la compra esté abierto en Contabilidad.</p>
+  <p class="error" role="alert"></p>
+  <div class="pie"><button class="btn p">Cambiar los gastos</button></div>
+</form></dialog>
+
+<dialog id="dlg-confirmar" class="caja" aria-labelledby="titulo-confirmar"><form method="dialog">
+  <h2 id="titulo-confirmar" style="font-size:18px;font-weight:600"></h2>
+  <p class="nota" id="texto-confirmar"></p>
+  <div class="acciones"><button class="btn" value="no">Cancelar</button><button class="btn p" value="si" id="si-confirmar"></button></div>
+</form></dialog>
+
+<script src="js/util.js?v=1"></script>
+<script src="js/api.js?v=34"></script>
+<script src="js/icons.js?v=4"></script>
+<script src="js/shared.js?v=18"></script>
+<script src="js/contable.js?v=1"></script>
+<script src="js/archivos.js?v=1"></script>
+<script src="js/paginas/combustible.js?v=1"></script>
+</body>
+</html>
