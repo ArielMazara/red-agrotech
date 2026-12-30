@@ -6,6 +6,7 @@ const db = require('../db');
 const { errorFecha, errorOpcion, errorTexto, esIdValido, validarIdParam } = require('../services/validar');
 const { leerGasto, partesDelGasto, redondear } = require('../services/repartoGastos');
 const { hoy } = require('../services/fechas');
+const { HORAS_DE_USO } = require('../services/riego');
 const { registrarEvento } = require('../services/historial');
 
 const TIPOS = ['tractor', 'implemento', 'vehiculo', 'herramienta', 'instalacion', 'otro'];
@@ -43,7 +44,8 @@ function leerBien(body, parcial = false) {
   for (const [campo, columna, min, max] of [
     ['anio', 'anio', 1900, 2100],
     ['cantidad', 'cantidad', 1, 100000],
-    ['serviceCadaMeses', 'service_cada_meses', 1, 60]
+    ['serviceCadaMeses', 'service_cada_meses', 1, 60],
+    ['serviceCadaHoras', 'service_cada_horas', 1, 100000]
   ]) {
     if (!viene(campo)) continue;
     if ((body[campo] === null || body[campo] === '') && campo !== 'cantidad') {
@@ -89,8 +91,8 @@ function leerBien(body, parcial = false) {
 async function bienesDe(productorId, id = null) {
   const { rows } = await db.query(
     `SELECT b.id, b.finca_id, f.nombre AS finca, b.nombre, b.tipo, b.marca, b.modelo, b.anio, b.serie, b.cantidad,
-            b.estado, b.fecha_compra, b.valor_compra, b.notas, b.service_cada_meses, b.ultimo_service,
-            b.seguro_vence, b.patente_vence,
+            b.estado, b.fecha_compra, b.valor_compra, b.notas, b.service_cada_meses, b.service_cada_horas, b.ultimo_service,
+            b.seguro_vence, b.patente_vence, ${HORAS_DE_USO} AS horas_uso,
             CASE WHEN b.service_cada_meses IS NOT NULL AND b.ultimo_service IS NOT NULL
                  THEN (b.ultimo_service + make_interval(months => b.service_cada_meses))::date END AS proximo_service,
             COALESCE((SELECT ROUND(SUM(m.cantidad * m.precio_unitario), 2) FROM insumos i

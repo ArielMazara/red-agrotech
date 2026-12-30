@@ -20,7 +20,8 @@ const TIPOS = ['aplicacion', 'fertilizacion', 'riego', 'poda', 'raleo', 'cosecha
 const ANALISIS = ['suelo', 'agua', 'foliar', 'residuos'];
 const COLUMNAS = `id, lote_id, fecha, tipo, producto, principio_activo, dosis, unidad_dosis, cantidad, unidad_cantidad,
   motivo, operador, equipo, carencia_dias, reingreso_horas, analisis, laboratorio, ph, conductividad, materia_organica,
-  apto, documento_url, insumo_id, cantidad_insumo, observaciones, creado_en`;
+  apto, documento_url, insumo_id, cantidad_insumo, observaciones, riego_id, creado_en`;
+const DE_RIEGO = 'Este registro viene de Riego: corregilo o borralo ahí';
 const CON_INSUMO = ['aplicacion', 'fertilizacion'];
 
 function leerCantidadInsumo(valor) {
@@ -222,10 +223,11 @@ router.post('/', async (req, res) => {
 router.patch('/:id', async (req, res) => {
   const id = Number(req.params.id);
   const { rows: actual } = await db.query(
-    'SELECT tipo, analisis, insumo_id FROM cuaderno_campo WHERE id = $1 AND productor_id = $2',
+    'SELECT tipo, analisis, insumo_id, riego_id FROM cuaderno_campo WHERE id = $1 AND productor_id = $2',
     [id, req.productorId]
   );
   if (!actual[0]) return res.status(404).json({ error: 'Registro no encontrado' });
+  if (actual[0].riego_id) return res.status(409).json({ error: DE_RIEGO });
   const { error, datos } = leerRegistro(
     { ...req.body, tipoActual: actual[0].tipo, analisisActual: actual[0].analisis },
     true
@@ -265,6 +267,11 @@ router.patch('/:id', async (req, res) => {
 });
 
 router.delete('/:id', async (req, res) => {
+  const { rows: deRiego } = await db.query(
+    'SELECT 1 FROM cuaderno_campo WHERE id = $1 AND productor_id = $2 AND riego_id IS NOT NULL',
+    [Number(req.params.id), req.productorId]
+  );
+  if (deRiego.length) return res.status(409).json({ error: DE_RIEGO });
   const { rows } = await db.query('DELETE FROM cuaderno_campo WHERE id = $1 AND productor_id = $2 RETURNING id', [
     Number(req.params.id),
     req.productorId

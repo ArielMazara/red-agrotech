@@ -33,6 +33,13 @@ const zonaQuery = {
   description: 'Filtra por zona'
 };
 
+const filaPath = { name: 'fila', in: 'path', required: true, schema: { type: 'integer', minimum: 1 } };
+const parteLuz = {
+  type: 'object',
+  properties: { loteId: { type: 'integer' }, nombre: { type: 'string' }, monto: { type: 'number' } }
+};
+const E409Riego = error('Se superpone con otro, la bomba ya está andando o la luz de esa fecha ya está facturada');
+
 const mensaje = { type: 'object', properties: { message: { type: 'string' } } };
 const fecha = { type: 'string', format: 'date', example: '2026-11-15' };
 const monto = { type: 'number', minimum: 0, exclusiveMinimum: true, example: 150000 };
@@ -227,6 +234,7 @@ const bienCuerpo = {
     fechaCompra: fecha,
     valorCompra: { type: 'number' },
     serviceCadaMeses: { type: 'integer', minimum: 1, maximum: 60 },
+    serviceCadaHoras: { type: 'integer', minimum: 1, description: 'Horas de bombeo, para la bomba de un pozo' },
     ultimoService: fecha,
     seguroVence: fecha,
     patenteVence: fecha,
@@ -394,6 +402,83 @@ const schemas = {
           id: { type: 'integer' }
         }
       }
+    }
+  },
+  DatosPozo: {
+    type: 'object',
+    required: ['nombre', 'fincaId', 'kw'],
+    properties: {
+      nombre: { type: 'string', maxLength: 80 },
+      fincaId: { type: 'integer' },
+      bienId: { type: 'integer', nullable: true, description: 'La bomba, en Máquinas' },
+      kw: { type: 'number', description: 'Lo que toma la bomba de la red' },
+      caudal: { type: 'number', nullable: true, description: 'm³ por hora' },
+      perforacion: { type: 'string', maxLength: 40, nullable: true }
+    }
+  },
+  Pozo: {
+    type: 'object',
+    properties: {
+      id: { type: 'integer' },
+      finca_id: { type: 'integer' },
+      nombre: { type: 'string' },
+      kw: { type: 'number' },
+      caudal: { type: 'number', nullable: true },
+      bomba: { type: 'string', nullable: true },
+      horas_uso: { type: 'number', description: 'Horas de bombeo desde el último service' },
+      service_cada_horas: { type: 'integer', nullable: true },
+      tarifas: { type: 'array', items: { type: 'object' } },
+      mediciones: { type: 'array', items: { type: 'object' } },
+      consumo: { type: 'object', nullable: true, description: 'kW del último riego medido contra el promedio' }
+    }
+  },
+  DatosRiego: {
+    type: 'object',
+    required: ['pozoId', 'loteIds', 'inicio'],
+    properties: {
+      pozoId: { type: 'integer' },
+      loteIds: { type: 'array', items: { type: 'integer' } },
+      inicio: { type: 'string', format: 'date-time' },
+      fin: { type: 'string', format: 'date-time', nullable: true, description: 'Vacío: la bomba está andando' },
+      lecturaInicial: { type: 'number', nullable: true, description: 'Lectura del medidor, en kWh' },
+      lecturaFinal: { type: 'number', nullable: true },
+      notas: { type: 'string', maxLength: 300, nullable: true }
+    }
+  },
+  Riego: {
+    type: 'object',
+    properties: {
+      id: { type: 'integer' },
+      pozo_id: { type: 'integer' },
+      inicio: { type: 'string', format: 'date-time' },
+      fin: { type: 'string', format: 'date-time', nullable: true },
+      lotes: { type: 'array', items: { type: 'object' } },
+      factura_id: { type: 'integer', nullable: true },
+      horas: { type: 'number', description: 'Desde acá, solo en GET /riego y con el riego terminado' },
+      horasCaras: { type: 'number' },
+      kwh: { type: 'number' },
+      m3: { type: 'number', nullable: true },
+      costo: { type: 'number', nullable: true, description: 'Estimado, sin impuestos ni cargos fijos' },
+      ahorro: { type: 'number', nullable: true, description: 'Lo que costaba menos en el horario barato' }
+    }
+  },
+  DatosFacturaLuz: {
+    type: 'object',
+    required: ['pozoId', 'desde', 'hasta', 'kwh'],
+    properties: { pozoId: { type: 'integer' }, desde: fecha, hasta: fecha, kwh: { type: 'number' } }
+  },
+  FacturaLuz: {
+    type: 'object',
+    properties: {
+      id: { type: 'integer' },
+      pozo_id: { type: 'integer' },
+      desde: fecha,
+      hasta: fecha,
+      kwh: { type: 'number' },
+      total: { type: 'number' },
+      comprobante_id: { type: 'integer', nullable: true },
+      creo_gastos: { type: 'boolean' },
+      partes: { type: 'array', items: parteLuz }
     }
   },
   Documento: {
@@ -2796,6 +2881,7 @@ const paths = {
             items: { type: 'object', properties: { loteId: { type: 'integer' }, monto } },
             description: 'Tiene que sumar el total'
           },
+          riego: { ...ref('DatosFacturaLuz'), description: 'Si es la luz de un pozo: el reparto queda en Riego' },
           estadoPago: { type: 'string', enum: ['pagado', 'programado'] },
           fechaPago: fecha,
           gastoIds: { type: 'array', items: { type: 'integer' } },
@@ -3316,6 +3402,207 @@ const paths = {
   },
 
   // ---------- Documentos ----------
+  '/riego': {
+    get: {
+      tags: ['Riego'],
+      summary: 'Pozos, riegos, facturas de luz y costo por cuartel de una temporada',
+      parameters: [
+        { name: 'desde', in: 'query', schema: fecha, description: 'Si no viene, la temporada actual (1/7 al 30/6)' },
+        { name: 'hasta', in: 'query', schema: fecha }
+      ],
+      responses: {
+        200: ok('Riego', {
+          type: 'object',
+          properties: {
+            desde: fecha,
+            hasta: fecha,
+            pozos: lista('Pozo'),
+            enCurso: lista('Riego'),
+            riegos: lista('Riego'),
+            facturas: lista('FacturaLuz'),
+            cuarteles: {
+              type: 'array',
+              items: { type: 'object' },
+              description:
+                'Horas, kWh, m³ y costo de cada cuartel: `facturado` más `estimado` (lo que no tiene factura)'
+            }
+          }
+        }),
+        400: E400,
+        401: E401
+      }
+    }
+  },
+  '/riego/pozos': {
+    post: {
+      tags: ['Riego'],
+      summary: 'Agregar un pozo',
+      description: 'Sin bienId crea la bomba en Máquinas, donde van su service y sus avisos.',
+      requestBody: cuerpo(ref('DatosPozo')),
+      responses: { 201: ok('Pozo', ref('Pozo')), 400: E400, 401: E401, 404: E404 }
+    }
+  },
+  '/riego/pozos/{id}': {
+    put: {
+      tags: ['Riego'],
+      summary: 'Corregir un pozo',
+      description: 'Los kW y el caudal nuevos valen también para los riegos sin factura.',
+      parameters: [idPath],
+      requestBody: cuerpo(ref('DatosPozo')),
+      responses: { 200: ok('Pozo', ref('Pozo')), 400: E400, 401: E401, 404: E404 }
+    },
+    delete: {
+      tags: ['Riego'],
+      summary: 'Borrar un pozo sin riegos ni facturas',
+      parameters: [idPath],
+      responses: { 200: ok('Borrado', borrado), 401: E401, 404: E404, 409: error('Tiene riegos o facturas') }
+    }
+  },
+  '/riego/pozos/{id}/tarifas': {
+    post: {
+      tags: ['Riego'],
+      summary: 'Cargar el precio de la luz desde una fecha (o corregir el de esa fecha)',
+      parameters: [idPath],
+      requestBody: cuerpo({
+        type: 'object',
+        required: ['desde', 'precioAlta', 'precioBaja', 'altaDesde', 'altaHasta'],
+        properties: {
+          desde: fecha,
+          precioAlta: { type: 'number', description: '$ por kWh en el horario caro' },
+          precioBaja: { type: 'number' },
+          altaDesde: { type: 'integer', minimum: 0, maximum: 23, example: 14 },
+          altaHasta: { type: 'integer', minimum: 1, maximum: 24, example: 23 }
+        }
+      }),
+      responses: { 201: ok('Pozo', ref('Pozo')), 400: E400, 401: E401, 404: E404 }
+    }
+  },
+  '/riego/pozos/{id}/tarifas/{fila}': {
+    delete: {
+      tags: ['Riego'],
+      summary: 'Borrar una tarifa',
+      parameters: [idPath, filaPath],
+      responses: { 200: ok('Pozo', ref('Pozo')), 401: E401, 404: E404 }
+    }
+  },
+  '/riego/pozos/{id}/mediciones': {
+    post: {
+      tags: ['Riego'],
+      summary: 'Anotar nivel del agua, caudal o amperes',
+      parameters: [idPath],
+      requestBody: cuerpo({
+        type: 'object',
+        required: ['fecha'],
+        properties: {
+          fecha,
+          nivelParada: { type: 'number', description: 'Metros hasta el agua con la bomba parada' },
+          nivelAndando: { type: 'number', description: 'Metros hasta el agua con la bomba andando' },
+          caudal: { type: 'number', description: 'm³ por hora' },
+          amperes: { type: 'number' }
+        }
+      }),
+      responses: { 201: ok('Pozo', ref('Pozo')), 400: E400, 401: E401, 404: E404 }
+    }
+  },
+  '/riego/pozos/{id}/mediciones/{fila}': {
+    delete: {
+      tags: ['Riego'],
+      summary: 'Borrar una medición',
+      parameters: [idPath, filaPath],
+      responses: { 200: ok('Pozo', ref('Pozo')), 401: E401, 404: E404 }
+    }
+  },
+  '/riego/riegos': {
+    post: {
+      tags: ['Riego'],
+      summary: 'Empezar un riego (sin fin) o anotar uno terminado',
+      description: 'Al terminar queda también en el Cuaderno de campo.',
+      requestBody: cuerpo(ref('DatosRiego')),
+      responses: { 201: ok('Riego', ref('Riego')), 400: E400, 401: E401, 404: E404, 409: E409Riego }
+    }
+  },
+  '/riego/riegos/{id}': {
+    put: {
+      tags: ['Riego'],
+      summary: 'Terminar o corregir un riego: se manda completo',
+      parameters: [idPath],
+      requestBody: cuerpo(ref('DatosRiego')),
+      responses: { 200: ok('Riego', ref('Riego')), 400: E400, 401: E401, 404: E404, 409: E409Riego }
+    },
+    delete: {
+      tags: ['Riego'],
+      summary: 'Borrar un riego sin factura',
+      parameters: [idPath],
+      responses: { 200: ok('Borrado', borrado), 401: E401, 404: E404, 409: E409Riego }
+    }
+  },
+  '/riego/reparto': {
+    get: {
+      tags: ['Riego'],
+      summary: 'Cuánto le toca a cada cuartel de una factura de luz: no guarda nada',
+      parameters: [
+        { name: 'pozoId', in: 'query', required: true, schema: { type: 'integer' } },
+        { name: 'desde', in: 'query', required: true, schema: fecha },
+        { name: 'hasta', in: 'query', required: true, schema: fecha },
+        { name: 'total', in: 'query', required: true, schema: monto }
+      ],
+      responses: {
+        200: ok('Reparto', {
+          type: 'object',
+          properties: {
+            base: { type: 'string', enum: ['riego', 'superficie'], description: 'superficie si no hay riegos' },
+            kwhRegistrados: { type: 'number' },
+            partes: { type: 'array', items: parteLuz }
+          }
+        }),
+        400: E400,
+        401: E401,
+        404: E404,
+        409: error('Hay un riego en curso en ese período')
+      }
+    }
+  },
+  '/riego/facturas': {
+    post: {
+      tags: ['Riego'],
+      summary: 'Cargar la factura de luz y repartirla',
+      description: 'Crea un gasto por cuartel. Con gastoIds se une a gastos ya cargados y el total sale de ellos.',
+      requestBody: cuerpo({
+        allOf: [
+          ref('DatosFacturaLuz'),
+          {
+            type: 'object',
+            properties: {
+              total: monto,
+              estadoPago: { type: 'string', enum: ['pagado', 'programado'] },
+              fechaPago: fecha,
+              gastoIds: { type: 'array', items: { type: 'integer' } }
+            }
+          }
+        ]
+      }),
+      responses: {
+        201: ok('Factura', ref('FacturaLuz')),
+        400: E400,
+        401: E401,
+        404: E404,
+        409: error('Se superpone con otra, hay un riego en curso o el mes contable está cerrado')
+      }
+    }
+  },
+  '/riego/facturas/{id}': {
+    delete: {
+      tags: ['Riego'],
+      summary: 'Borrar una factura de luz y los gastos que creó',
+      parameters: [idPath],
+      responses: {
+        200: ok('Borrada', borrado),
+        401: E401,
+        404: E404,
+        409: error('Sus gastos están en un comprobante o en un mes contable cerrado')
+      }
+    }
+  },
   '/documentos': {
     get: {
       tags: ['Documentos'],
@@ -3479,6 +3766,7 @@ module.exports = {
     { name: 'IVA', description: 'Comprobantes, posición mensual estimada y cierre de períodos' },
     { name: 'Contabilidad', description: 'Plan de cuentas, libro diario, mayor, sumas y saldos y cierre mensual' },
     { name: 'Documentos', description: 'Fotos y PDF de comprobantes, contratos y extractos' },
+    { name: 'Riego', description: 'Riegos por pozo, costo por cuartel, factura de luz y estado del pozo' },
     { name: 'Historial' }
   ],
   components: {

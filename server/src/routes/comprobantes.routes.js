@@ -5,6 +5,8 @@ const { iaLimiter } = require('../middleware/rateLimit');
 const { errorFecha, errorOpcion, esIdValido, validarIdParam } = require('../services/validar');
 const { PERIODO, aPesos, conBloqueo, exigirAbierto, fallar } = require('../services/iva');
 const { importe, leerComprobante, leerFactura, Anthropic } = require('../services/comprobantes');
+const { guardarFactura } = require('../services/riego');
+const { leerFacturaDeLuz } = require('../services/riegoDatos');
 const { registrarEvento } = require('../services/historial');
 
 router.param('id', validarIdParam);
@@ -124,6 +126,9 @@ const evento = (cliente, productorId, tipo, c) =>
 router.post('/', async (req, res) => {
   const c = leerComprobante(req.body);
   const reparto = leerReparto(req.body, c);
+  // Si es la luz de un pozo, el mismo reparto queda como costo real en Riego.
+  const luz = req.body.riego === undefined ? null : leerFacturaDeLuz(req.body.riego);
+  if (luz && !reparto) fallar('Para unir la luz a Riego, repartila entre los cuarteles');
   const gastoIds = leerIds(req.body, 'gastoIds');
   const ingresoIds = leerIds(req.body, 'ingresoIds');
   if (reparto && gastoIds.length) fallar('Elegí entre unir gastos ya cargados o crear gastos nuevos');
@@ -151,11 +156,21 @@ router.post('/', async (req, res) => {
     await guardarAlicuotas(cliente, id, c.alicuotas);
     await unir(cliente, 'gastos', gastoIds, id, req.productorId);
     await unir(cliente, 'ingresos', ingresoIds, id, req.productorId);
+    const luzId = luz
+      ? await guardarFactura(cliente, req.productorId, {
+          ...luz,
+          total: aPesos(c.total),
+          comprobanteId: id,
+          creoGastos: false,
+          partes: reparto.partes.map(p => ({ loteId: p.loteId, monto: aPesos(p.monto) }))
+        })
+      : null;
     for (const p of reparto ? reparto.partes : []) {
       await cliente.query(
-        `INSERT INTO gastos (productor_id, lote_id, concepto, monto, estado, fecha, comprobante_id, creado_por_comprobante)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, true)`,
-        [req.productorId, p.loteId, c.detalle, aPesos(p.monto), reparto.estado, reparto.fecha, id]
+        `INSERT INTO gastos (productor_id, lote_id, concepto, monto, estado, fecha, comprobante_id, creado_por_comprobante,
+                             factura_luz_id)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, true, $8)`,
+        [req.productorId, p.loteId, c.detalle, aPesos(p.monto), reparto.estado, reparto.fecha, id, luzId]
       );
     }
     const nuevo = await buscar(id, req.productorId, cliente);
@@ -231,6 +246,12 @@ router.post('/:id/anular', async (req, res) => {
     exigirSinCae(actual);
     await exigirAbierto(req.productorId, actual.periodo, cliente);
     await cliente.query('UPDATE comprobantes SET anulado_en = now() WHERE id = $1', [id]);
+    // Sin el comprobante, el costo real de Riego vuelve a ser el estimado.
+    await cliente.query(
+      `DELETE FROM facturas_luz WHERE NOT creo_gastos
+         AND id IN (SELECT factura_luz_id FROM gastos WHERE comprobante_id = $1)`,
+      [id]
+    );
     await cliente.query('DELETE FROM gastos WHERE comprobante_id = $1 AND creado_por_comprobante', [id]);
     await cliente.query('UPDATE gastos SET comprobante_id = NULL WHERE comprobante_id = $1', [id]);
     await cliente.query('UPDATE ingresos SET comprobante_id = NULL WHERE comprobante_id = $1', [id]);

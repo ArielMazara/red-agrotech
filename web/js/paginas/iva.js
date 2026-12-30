@@ -36,6 +36,9 @@
   };
   let editando = null;
   let lotes = [];
+  let pozos = [];
+  // La luz ya calculada: pozo, período y total con que se repartió.
+  let luz = null;
   let sinUnir = { compra: [], venta: [] };
 
   // ---------- Carga ----------
@@ -444,11 +447,14 @@
   }
 
   async function prepararFormulario() {
-    const [todosLosLotes, gastos, ingresos] = await Promise.all([
+    const [todosLosLotes, gastos, ingresos, riego] = await Promise.all([
       AgroAPI.getLotes(),
       AgroAPI.getGastos(),
-      AgroAPI.getIngresos()
+      AgroAPI.getIngresos(),
+      // Sin Riego se puede cargar igual: solo no se ofrece ese reparto.
+      AgroAPI.getRiego(hoy(), hoy()).catch(() => ({ pozos: [] }))
     ]);
+    pozos = riego.pozos;
     lotes = todosLosLotes.filter(l => l.activo);
     const nombre = id => (todosLosLotes.find(l => l.id === id) || {}).nombre || 'Sin cuartel';
     const preparar = (lista, concepto) =>
@@ -464,6 +470,65 @@
         .slice(0, 60);
     sinUnir = { compra: preparar(gastos), venta: preparar(ingresos, 'Ingreso') };
   }
+
+  // ---------- La luz del pozo se reparte según lo que regó cada cuartel ----------
+  function usarLuz(si) {
+    luz = null;
+    $('btn-luz').hidden = !pozos.length;
+    $('btn-luz').textContent = si ? 'No es la luz del pozo' : 'Repartir según el riego';
+    $('caja-luz').hidden = !si;
+    $('nota-luz').textContent = '';
+  }
+
+  function volverAUnaParte() {
+    $('partes').replaceChildren();
+    if (lotes.length) agregarParte();
+    calcular();
+  }
+
+  async function calcularLuz() {
+    const nota = $('nota-luz');
+    $('error-comprobante').textContent = '';
+    const total = calcular() / 100;
+    const datos = { pozoId: Number(F.luzPozo.value), desde: F.luzDesde.value, hasta: F.luzHasta.value };
+    const kwh = Number(F.luzKwh.value);
+    luz = null;
+    if (!(total > 0)) return (nota.textContent = 'Completá primero los importes de la factura.');
+    if (!datos.desde || !datos.hasta || !(kwh > 0)) return (nota.textContent = 'Completá el período y los kWh.');
+    try {
+      const r = await AgroAPI.getRepartoLuz({ ...datos, total });
+      $('partes').replaceChildren();
+      for (const p of r.partes) {
+        // Un cuartel archivado después de regarlo también lleva su parte.
+        if (!lotes.some(l => l.id === p.loteId)) {
+          lotes.push({ id: p.loteId, nombre: p.nombre });
+        }
+        agregarParte(p.loteId);
+        const parte = $('partes').lastElementChild;
+        parte.querySelector('.monto').value = p.monto.toFixed(2);
+        parte.dataset.manual = '1';
+      }
+      luz = { ...datos, kwh, total };
+      const faltan = kwh - r.kwhRegistrados;
+      nota.textContent =
+        r.base === 'superficie'
+          ? 'No hay riegos anotados en ese período: se repartió por hectárea.'
+          : faltan > kwh * 0.1
+            ? `Repartido. Hay ${numero(Math.round(faltan))} kWh sin registrar: puede faltar anotar algún riego.`
+            : 'Repartido según lo que costó regar cada cuartel.';
+      calcular();
+    } catch (err) {
+      nota.textContent = err.message;
+    }
+  }
+
+  $('btn-luz').addEventListener('click', () => {
+    const abrir = $('caja-luz').hidden;
+    if (!abrir && luz) volverAUnaParte();
+    usarLuz(abrir);
+    if (abrir && !F.detalle.value.trim()) F.detalle.value = 'Luz del pozo';
+  });
+  $('btn-calcular-luz').addEventListener('click', calcularLuz);
 
   async function abrirNuevo({ operacion = 'compra', modo } = {}) {
     try {
@@ -485,6 +550,13 @@
     agregarLinea();
     $('partes').replaceChildren();
     if (lotes.length) agregarParte();
+    opciones(
+      F.luzPozo,
+      pozos.map(p => [String(p.id), p.nombre]),
+      pozos[0] && String(pozos[0].id)
+    );
+    $('caja-luz-pozo').hidden = pozos.length < 2;
+    usarLuz(false);
     dibujarModos(modo);
     mostrarFormulario('Cargar comprobante', true);
   }
@@ -581,6 +653,16 @@
       }));
       datos.estadoPago = F.estadoPago.value;
       datos.fechaPago = F.fechaPago.value || undefined;
+      if (!$('caja-luz').hidden) {
+        const cambio =
+          !luz ||
+          luz.total !== calcular() / 100 ||
+          luz.pozoId !== Number(F.luzPozo.value) ||
+          luz.desde !== F.luzDesde.value ||
+          luz.hasta !== F.luzHasta.value;
+        if (cambio) throw new Error('Tocá «Calcular el reparto» para repartir la luz con estos datos.');
+        datos.riego = { pozoId: luz.pozoId, desde: luz.desde, hasta: luz.hasta, kwh: Number(F.luzKwh.value) };
+      }
     }
     if (F.modo.value === 'unir') {
       const ids = [...$('modo-unir').querySelectorAll('input:checked')].map(i => Number(i.value));

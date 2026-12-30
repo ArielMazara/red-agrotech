@@ -4,6 +4,7 @@
 const db = require('../db');
 const { notificarN8N } = require('../services/n8n');
 const { hoy, fechaCorta } = require('../services/fechas');
+const { HORAS_DE_USO } = require('../services/riego');
 
 const INTERVALO_MS = 6 * 60 * 60 * 1000;
 
@@ -12,6 +13,39 @@ const AVISOS = [
   { que: 'seguro', fecha: 'seguro_vence', columna: 'aviso_seguro', antes: 30, texto: 'el seguro' },
   { que: 'patente', fecha: 'patente_vence', columna: 'aviso_patente', antes: 30, texto: 'la patente / VTV' }
 ];
+
+// Bombas con service por horas de bombeo: avisa una vez al llegar al 90 %.
+const PARTE_AVISO = 0.9;
+async function revisarHoras() {
+  const { rows } = await db.query(
+    `SELECT b.id, b.productor_id, b.nombre, b.service_cada_horas AS cada, b.aviso_horas, ${HORAS_DE_USO} AS horas
+     FROM bienes b WHERE b.estado <> 'baja' AND b.service_cada_horas IS NOT NULL`
+  );
+  let avisos = 0;
+  for (const b of rows) {
+    const cerca = b.horas >= b.cada * PARTE_AVISO;
+    if (cerca === b.aviso_horas) continue;
+    try {
+      if (cerca) {
+        const horas = Math.floor(b.horas).toLocaleString('es-AR');
+        const envio = await notificarN8N(b.productor_id, 'aviso_maquinaria', {
+          bien: b.nombre,
+          que: 'service',
+          horas: b.horas,
+          dias: b.horas >= b.cada ? -1 : 0,
+          texto: `${b.nombre}: lleva ${horas} horas de bombeo desde el último service, que va cada ${b.cada.toLocaleString('es-AR')}.`
+        });
+        if (!envio || !envio.success) continue;
+        avisos += 1;
+      }
+      // Con el service hecho las horas vuelven a empezar y queda listo para el próximo aviso.
+      await db.query('UPDATE bienes SET aviso_horas = $1 WHERE id = $2', [cerca, b.id]);
+    } catch (err) {
+      console.error(`[bienes-scheduler] Error con las horas del bien ${b.id}:`, err.message);
+    }
+  }
+  return avisos;
+}
 
 async function revisarBienes() {
   const { rows } = await db.query(
@@ -23,7 +57,7 @@ async function revisarBienes() {
      FROM bienes WHERE estado <> 'baja'`
   );
   const hoyTexto = hoy();
-  let avisos = 0;
+  let avisos = await revisarHoras();
   for (const b of rows) {
     for (const a of AVISOS) {
       const fecha = b[a.fecha];

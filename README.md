@@ -304,6 +304,7 @@ Probado end-to-end (Postgres real vía Docker): registro → login → gastos �
 | `config_contable`, `cuentas`, `reglas_cuenta`, `asientos`, `lineas_asiento`, `periodos_contables` | Contabilidad: plan de cuentas, palabras que eligen la cuenta, asientos y meses cerrados (ver [migración 016](server/migrations/016-contabilidad.sql)) |
 | `config_facturacion`, `conexiones_arca`, `clientes_fiscales`, `facturas` | Facturación ARCA: datos del emisor, certificados cifrados, clientes y facturas con su CAE (ver [migración 017](server/migrations/017-facturacion.sql)) |
 | `documentos` | Fotos y PDF: datos, movimiento al que corresponden y dónde está el archivo (ver [migración 018](server/migrations/018-documentos.sql)) |
+| `pozos`, `tarifas_riego`, `riegos`, `riego_lotes`, `facturas_luz`, `factura_luz_lotes`, `mediciones_pozo` | Riego: pozos, precio de la luz, riegos por cuartel, facturas repartidas y mediciones (ver [migración 019](server/migrations/019-riego.sql)) |
 | `envios` | Envíos de materia prima a la fábrica o la bodega, con su DTV-e y los kg de balanza (ver [migración 002](server/migrations/002-envios.sql)) |
 
 El esquema completo está en [`server/schema.sql`](server/schema.sql).
@@ -768,6 +769,20 @@ Para activarlo: crear en Supabase Storage el espacio **privado** `documentos` y 
 
 El diseño está en [`docs/diseno/modulo-documentos.md`](docs/diseno/modulo-documentos.md) y las decisiones en el [ADR 0014](docs/adr/0014-documentos.md).
 
+## 💧 Módulo Riego por pozo
+
+Pantalla `riego.html`: cuánto se regó, cuánto costó y cuánto le toca a cada cuartel de la factura de luz.
+
+- **Registrar:** «Empezar riego» y «Terminar», o uno pasado. Queda solo en el Cuaderno de campo.
+- **Costo estimado:** con la lectura del medidor o los kW de la bomba, separando el horario caro del barato.
+- **Factura de luz:** se reparte según lo que costó regar cada cuartel y crea sus gastos. Se carga en Riego o en IVA, una sola vez.
+- **Bomba y pozo:** service por horas de bombeo con aviso de N8N, niveles, caudal y amperes. Marca si la bomba consume más que antes.
+- **Límites:** el estimado no incluye impuestos, los m³ no reemplazan a un caudalímetro y hace falta señal para registrar.
+
+Para empezar: agregar el pozo y cargar el precio del kWh de la factura.
+
+El diseño está en [`docs/diseno/modulo-riego.md`](docs/diseno/modulo-riego.md) y las decisiones en el [ADR 0015](docs/adr/0015-riego.md).
+
 ## 📷 Escaneo de Facturas con IA
 
 Desde `gastos.html` (Cargar Gasto), el botón **"Escanear factura"** abre la cámara del celular, le saca una foto al ticket/factura y la manda al backend. Ahí, `server/src/services/facturas.js` se la pasa a **Claude Haiku 4.5** (API de Anthropic, con visión) pidiéndole que devuelva un JSON con un ítem por cada producto o servicio distinto de la factura — porque pueden pertenecer a cuarteles distintos. El productor revisa la lista (puede editar concepto/monto, sacar ítems mal leídos) y le asigna un cuartel a cada uno antes de confirmar; ahí recién se crea un gasto por línea vía `POST /api/gastos`.
@@ -818,7 +833,7 @@ La sección "Red de Productores" (`red.html`) lista alertas y ofertas de interca
 
 ## 🗺️ Hoja de ruta (Práctica Supervisada 2027)
 
-Estos módulos se construyen durante la práctica, de enero a marzo de 2027. Los de IVA, Contabilidad, Facturación ARCA y Documentos ya están programados y falta validarlos con el contador; los demás todavía no.
+Estos módulos se construyen durante la práctica, de enero a marzo de 2027. Los de IVA, Contabilidad, Facturación ARCA, Documentos y Riego por pozo ya están programados y falta validarlos con el contador; los demás todavía no.
 
 | Ariel Mazara: gestión contable y operativa | Agustina Zuniga: trazabilidad y comercialización |
 |--------------------------------------------|--------------------------------------------------|
