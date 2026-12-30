@@ -3,6 +3,8 @@
 <properties>
   <!-- Traccar solo entiende a los equipos y pasa cada punto al puente. No tiene claves ni guarda historia: su base se
        vacía todos los días. Un equipo nuevo se da de alta solo; AgroTech ignora los que no tiene cargados. -->
+  <!-- Solo avisos y errores: con el nivel normal anotaría la ubicación de cada punto en su registro. -->
+  <entry key='logger.level'>warning</entry>
   <entry key='database.driver'>org.h2.Driver</entry>
   <entry key='database.url'>jdbc:h2:./data/database</entry>
   <entry key='database.user'>sa</entry>
