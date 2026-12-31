@@ -1,5 +1,5 @@
 // Cuentas del GPS, sin base de datos. Un punto es { t, lat, lon, error }: t en milisegundos y error en metros.
-const ERROR_MAXIMO = 100; // m: un punto peor que esto no se usa
+const ERROR_MAXIMO = 50; // m: un punto peor que esto no se usa (suele venir de las antenas, no del GPS)
 const PASO = 15; // m: menos que esto es el temblor del GPS con el vehículo quieto
 const LENTO = 90 * 1000; // ms: si tarda más que esto en hacer un paso, estuvo parado
 const HUECO = 5 * 60 * 1000; // ms sin puntos: no se sabe qué hizo
