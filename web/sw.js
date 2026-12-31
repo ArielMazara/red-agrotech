@@ -1,4 +1,4 @@
-const CACHE_NAME = 'agrotech-v47-2026';
+const CACHE_NAME = 'agrotech-v48-2026';
 const urlsToCache = [
   './',
   './login.html',
