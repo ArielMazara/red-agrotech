@@ -127,8 +127,9 @@ La ubicación de un chofer es un dato personal (Ley 25.326).
 - **Leaflet 1.9.4**, la última versión estable, guardada en la propia página. Es la única dependencia nueva.
 - **Calles de OpenStreetMap**, gratis. Pide mostrar la autoría, no permite bajar el mapa para usarlo sin internet y no garantiza el servicio.
   Alcanza para la práctica; con muchos productores habría que contratar otro.
-- **Satélite:** ayudaría a marcar los cuarteles. Esri publica 2 millones de imágenes gratis, pero falta confirmar si pide cuenta y
-  si las imágenes de la zona sirven. No entra en la primera versión.
+- **Satélite:** la foto Sentinel-2 de 2016 que publica EOX, gratis y sin clave, con licencia CC BY 4.0 y su autoría a la vista. Cada
+  punto son 10 m: alcanza para reconocer la finca, no para afinar un cuartel. El servicio es para uso no comercial y sin garantía.
+  Para vender la app hay que contratar otro. Esri se ve mucho mejor, pero pide cuenta y clave.
 
 ## 11. Tablas
 
@@ -200,4 +201,4 @@ Después, una prueba real: una vuelta por la finca con tu celular, comparando lo
 
 - Traccar: [envío de posiciones](https://www.traccar.org/forward/), [configuración](https://www.traccar.org/configuration-file/), [Docker](https://www.traccar.org/docker/), [equipos compatibles](https://www.traccar.org/devices/) y [app del celular](https://www.traccar.org/client-configuration/).
 - Foro de Traccar: [TK905 atado al fabricante](https://www.traccar.org/forums/topic/tk905-locked/).
-- [Condiciones de uso del mapa de OpenStreetMap](https://operations.osmfoundation.org/policies/tiles/), [Leaflet](https://leafletjs.com/install.html) y [precios de Esri](https://location.arcgis.com/pricing/).
+- [Condiciones de uso del mapa de OpenStreetMap](https://operations.osmfoundation.org/policies/tiles/), [Leaflet](https://leafletjs.com/install.html) [licencia de Sentinel-2 cloudless](https://eox.at/2025/03/sentinel-2-cloudless-2024/) y [precios de Esri](https://location.arcgis.com/pricing/).

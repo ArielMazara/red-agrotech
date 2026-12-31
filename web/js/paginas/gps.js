@@ -43,10 +43,19 @@
   // ---------- Mapa ----------
   const mapa = L.map('mapa', { zoomControl: true }).setView([-33.6, -69.1], 11);
   mapa.attributionControl.setPrefix(false);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  const calles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">Colaboradores de OpenStreetMap</a>'
   }).addTo(mapa);
+  // La capa de 2016 es la única de EOX con licencia CC BY 4.0. Cada punto de la foto son 10 m: más cerca, se agranda.
+  const satelite = L.tileLayer('https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg', {
+    maxZoom: 19,
+    maxNativeZoom: 14,
+    attribution:
+      '<a href="https://s2maps.eu">Sentinel-2 cloudless - https://s2maps.eu</a> by <a href="https://maps.eox.at">EOX IT Services GmbH</a> (Contains modified Copernicus Sentinel data 2016 &amp; 2017)'
+  });
+  L.control.layers({ Calles: calles, Satélite: satelite }, null, { collapsed: false }).addTo(mapa);
+  mapa.on('baselayerchange', e => $('mapa').classList.toggle('satelite', e.layer === satelite));
   const capas = { limites: L.layerGroup(), recorrido: L.layerGroup(), pines: L.layerGroup(), nuevo: L.layerGroup() };
   for (const c of Object.values(capas)) c.addTo(mapa);
   // Los nombres los escribe el productor: van como texto, nunca como HTML.
@@ -316,7 +325,16 @@
   // ---------- Marcar límites ----------
   let marcando = null;
 
-  function empezarMarcado() {
+  // Las esquinas viven solo en la página hasta que se guardan.
+  const perderEsquinas = async () =>
+    !marcando?.puntos.length ||
+    confirmar('¿Descartar las esquinas?', 'Todavía no guardaste este límite: se borra lo que marcaste.', 'Descartar');
+  window.addEventListener('beforeunload', e => {
+    if (marcando?.puntos.length) e.preventDefault();
+  });
+
+  async function empezarMarcado() {
+    if (!(await perderEsquinas())) return;
     const { fincas, lotes } = estado.datos;
     marcando = { de: `fincas-${fincas[0].id}`, puntos: [] };
     marcando.opciones = [
@@ -344,7 +362,7 @@
           `<option value="${o.valor}"${o.valor === marcando.de ? ' selected' : ''}>${escapeHtml(o.nombre)}${o.limite ? ' (ya marcado)' : ''}</option>`
       )
       .join('')}</select></label>
-      <p class="nota">Tocá las esquinas en el mapa, en orden. En el celular también podés pararte en cada una y tocar «Marcar donde estoy». ${n === 1 ? 'Va 1 esquina' : `Van ${n} esquinas`}; hacen falta al menos 3.</p>
+      <p class="nota">Tocá las esquinas en el mapa, en orden. Con «Satélite» se ve el terreno, en una foto de 2016. En el celular también podés pararte en cada una y tocar «Marcar donde estoy». ${n === 1 ? 'Va 1 esquina' : `Van ${n} esquinas`}; hacen falta al menos 3.</p>
       <div class="acciones"><button type="button" class="btn" data-accion="donde-estoy">Marcar donde estoy</button>
       <button type="button" class="btn" data-accion="deshacer"${n ? '' : ' disabled'}>Deshacer</button>
       ${opcion.limite ? '<button type="button" class="btn peligro" data-accion="borrar-limite">Borrar el actual</button>' : ''}
@@ -356,9 +374,12 @@
       L.circleMarker(p, { radius: 7, className: 'g-esquina', interactive: false }).addTo(capas.nuevo);
     }
   }
-  $('pie').addEventListener('change', e => {
+  $('pie').addEventListener('change', async e => {
     if (e.target.id !== 'que-marcar') return;
-    marcando.de = e.target.value;
+    const nuevo = e.target.value;
+    e.target.value = marcando.de;
+    if (!(await perderEsquinas())) return;
+    marcando.de = nuevo;
     marcando.puntos = [];
     dibujarMarcado();
   });
@@ -531,7 +552,8 @@
       marcando.puntos.pop();
       dibujarMarcado();
     },
-    'cancelar-marcado'() {
+    async 'cancelar-marcado'() {
+      if (!(await perderEsquinas())) return;
       terminarMarcado();
       dibujar();
     },

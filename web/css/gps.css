@@ -19,6 +19,39 @@
 [data-theme='dark'] .leaflet-tile-pane {
   filter: brightness(0.65) saturate(0.6);
 }
+/* La foto ya es oscura: se aclara, y las líneas pasan a un color que se distinga del verde. */
+#mapa.satelite .leaflet-tile-pane {
+  filter: brightness(1.35);
+}
+#mapa.satelite :is(.g-finca, .g-nuevo, .g-cuartel, .g-esquina) {
+  stroke: #ffd84d;
+}
+#mapa .leaflet-control-layers {
+  border: 1px solid var(--linea-fuerte);
+  border-radius: var(--radio);
+  background: var(--papel);
+  color: var(--tinta);
+  font-size: 14px;
+}
+#mapa .leaflet-control-layers label {
+  display: block;
+  margin: 0;
+  padding: 4px 0;
+  font-weight: 400;
+}
+#mapa .leaflet-control-layers label > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#mapa .leaflet-control-layers input {
+  position: static;
+  width: auto;
+  margin: 0;
+}
+#mapa .leaflet-control-attribution {
+  font-size: 11px;
+}
 .leaflet-container a {
   color: #0b6349;
 }
