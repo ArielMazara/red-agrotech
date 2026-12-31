@@ -73,7 +73,8 @@ No se pudo confirmar qué modelos se venden hoy en Argentina con esas condicione
 
 ## 5. Horas y kilómetros
 
-- **Kilómetros:** suma de los tramos entre puntos buenos. Un punto con más de 100 m de error no se usa.
+- **Kilómetros:** suma de los tramos entre puntos buenos. Un punto con más de 50 m de error no se usa: con el
+  celular quieto, los que vienen de las antenas saltan y sumarían kilómetros que no hizo.
 - **Horas en movimiento:** tiempo entre puntos mientras se mueve. Un hueco de más de 5 minutos figura como «sin señal» y no suma.
 - **No son horas de motor.** Un rastreador magnético o un celular no saben si el motor está prendido con el tractor quieto. Por eso
   el horómetro sigue mandando en los tractores y las dos cifras se muestran con nombre distinto.

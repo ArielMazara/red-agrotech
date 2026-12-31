@@ -93,6 +93,13 @@ describe('Cuentas', () => {
     expect(r.km).toBeCloseTo(0.3, 2);
   });
 
+  test('un celular quieto que alterna entre el GPS y las antenas no suma', () => {
+    const puntos = Array.from({ length: 40 }, (_, i) => (i % 2 ? p(i / 4, 250, 0, 60 + i) : p(i / 4, 0, 0, 20)));
+    const r = calculo.recorrer(puntos);
+    expect(r.km).toBe(0);
+    expect(r.minutos).toBe(0);
+  });
+
   test('adentro y afuera, también con una forma en L', () => {
     const ele = [en(0, 0), en(0, 300), en(100, 300), en(100, 100), en(300, 100), en(300, 0)].map(x => [x.lat, x.lon]);
     expect(calculo.adentro(en(50, 250), ele)).toBe(true);

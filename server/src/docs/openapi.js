@@ -490,7 +490,7 @@ const schemas = {
       latitud: { type: 'number' },
       longitud: { type: 'number' },
       velocidad: { type: 'number', description: 'km/h' },
-      error: { type: 'number', description: 'Metros. Con más de 100 no se usa' },
+      error: { type: 'number', description: 'Metros. Con más de 50 no se usa' },
       bateria: { type: 'number', description: 'Porcentaje' }
     }
   },
